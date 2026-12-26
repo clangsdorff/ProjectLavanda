@@ -1,15 +1,16 @@
-From 0cac816ddadb5846f5ad5e63314ceeeccac5018f Mon Sep 17 00:00:00 2001
+From ee99f66b2badf485f24ce6a00b92f288270c81b9 Mon Sep 17 00:00:00 2001
 From: Salvo Giangreco <giangrecosalvo9@gmail.com>
 Date: Thu, 30 Oct 2025 10:50:05 +0100
 Subject: [PATCH] Nuke Knox HDM
 
 UN1CA: this patch is not complete! Please check unica/mods/deknox/customize.sh for more info.
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
  .../samsung/android/knox/hdm/HdmManager.smali | 464 ++----------------
  1 file changed, 54 insertions(+), 410 deletions(-)
 
 diff --git a/smali_classes4/com/samsung/android/knox/hdm/HdmManager.smali b/smali_classes4/com/samsung/android/knox/hdm/HdmManager.smali
-index be7fe1989..52db7ceb5 100644
+index c74217e..d8e3713 100644
 --- a/smali_classes4/com/samsung/android/knox/hdm/HdmManager.smali
 +++ b/smali_classes4/com/samsung/android/knox/hdm/HdmManager.smali
 @@ -35,7 +35,7 @@
@@ -25,7 +26,7 @@ index be7fe1989..52db7ceb5 100644
  
      invoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
  
--    const-string/jumbo v0, "ro.vendor.hdm.hdm_supported_subsystem"
+-    const-string v0, "ro.vendor.hdm.hdm_supported_subsystem"
 -
 -    const-string v1, "none"
 -
@@ -413,7 +414,7 @@ index be7fe1989..52db7ceb5 100644
  
 -    sget-object v0, Lcom/samsung/android/knox/hdm/HdmManager;->TAG:Ljava/lang/String;
 -
--    const-string/jumbo v1, "removeRevocationInfo() on HdmManager.java"
+-    const-string v1, "removeRevocationInfo() on HdmManager.java"
 -
 -    invoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 -
@@ -461,7 +462,7 @@ index be7fe1989..52db7ceb5 100644
  
 -    sget-object v0, Lcom/samsung/android/knox/hdm/HdmManager;->TAG:Ljava/lang/String;
 -
--    const-string/jumbo v1, "setHdmPolicy() on HdmManager.java"
+-    const-string v1, "setHdmPolicy() on HdmManager.java"
 -
 -    invoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 -
@@ -509,7 +510,7 @@ index be7fe1989..52db7ceb5 100644
  
 -    sget-object v0, Lcom/samsung/android/knox/hdm/HdmManager;->TAG:Ljava/lang/String;
 -
--    const-string/jumbo v1, "setHdmTaCmd() on HdmManager.java"
+-    const-string v1, "setHdmTaCmd() on HdmManager.java"
 -
 -    invoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 -
@@ -557,7 +558,7 @@ index be7fe1989..52db7ceb5 100644
  
 -    sget-object v0, Lcom/samsung/android/knox/hdm/HdmManager;->TAG:Ljava/lang/String;
 -
--    const-string/jumbo v1, "setSwBlock() on HdmManager.java"
+-    const-string v1, "setSwBlock() on HdmManager.java"
 -
 -    invoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 -
@@ -605,7 +606,7 @@ index be7fe1989..52db7ceb5 100644
  
 -    sget-object v0, Lcom/samsung/android/knox/hdm/HdmManager;->TAG:Ljava/lang/String;
 -
--    const-string/jumbo v1, "syncRevocationInfo() on HdmManager.java"
+-    const-string v1, "syncRevocationInfo() on HdmManager.java"
 -
 -    invoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 -
@@ -653,7 +654,7 @@ index be7fe1989..52db7ceb5 100644
  
 -    sget-object v0, Lcom/samsung/android/knox/hdm/HdmManager;->TAG:Ljava/lang/String;
 -
--    const-string/jumbo v1, "syncSwBlockFromBoot() on HdmManager.java"
+-    const-string v1, "syncSwBlockFromBoot() on HdmManager.java"
 -
 -    invoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 -
@@ -686,5 +687,5 @@ index be7fe1989..52db7ceb5 100644
      const/4 p0, -0x1
  
 -- 
-2.51.1
+2.56.0
 

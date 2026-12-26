@@ -1,4 +1,4 @@
-From 4f905ad4d81da06588b66e26012db12b3662da60 Mon Sep 17 00:00:00 2001
+From 9e364046c6cf0aa102d55ab5c19845fed501eab8 Mon Sep 17 00:00:00 2001
 From: Salvo Giangreco <giangrecosalvo9@gmail.com>
 Date: Wed, 29 Oct 2025 22:50:07 +0100
 Subject: [PATCH] Nuke Knox DualDAR
@@ -134,5 +134,5 @@ index 8447461..596eccc 100644
  
      return p0
 -- 
-2.51.1
+2.56.0
 

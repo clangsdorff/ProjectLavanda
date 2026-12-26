@@ -1,0 +1,453 @@
+From 3ae50752af053a56f6f47e9e163e0b3f1857ec88 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 00:01:18 +0300
+Subject: [PATCH] Disable Knox DualDAR
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ ...erviceImpl$$ExternalSyntheticLambda0.smali |  40 ---
+ .../EnterpriseDeviceManagerServiceImpl.smali  |  35 --
+ .../locksettings/LockSettingsService$3.smali  | 315 ------------------
+ 3 files changed, 390 deletions(-)
+
+diff --git a/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$$ExternalSyntheticLambda0.smali b/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$$ExternalSyntheticLambda0.smali
+index cf06082..3eb5efd 100644
+--- a/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$$ExternalSyntheticLambda0.smali
++++ b/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$$ExternalSyntheticLambda0.smali
+@@ -126,46 +126,6 @@
+     :pswitch_2
+     sget-object v0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->EXCLUDED_ADMINS:Ljava/util/List;
+ 
+-    new-instance v0, Lcom/android/server/knox/dar/ddar/proxy/DualDARComnService;
+-
+-    iget-object v1, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mContext:Landroid/content/Context;
+-
+-    invoke-direct {v0, v1}, Lcom/android/server/knox/dar/ddar/proxy/DualDARComnService;-><init>(Landroid/content/Context;)V
+-
+-    iget-object v1, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mInjector:Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$Injector;
+-
+-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    const-string/jumbo v1, "knox_adapter_service"
+-
+-    invoke-static {v0, v1}, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$Injector;->addSystemService(Lcom/android/server/enterprise/EnterpriseServiceCallback;Ljava/lang/String;)V
+-
+-    iget-object v2, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mInjector:Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$Injector;
+-
+-    invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    invoke-static {v0, v1}, Lcom/android/server/enterprise/EnterpriseService;->invokeSystemReadyIfNeeded(Lcom/android/server/enterprise/EnterpriseServiceCallback;Ljava/lang/String;)V
+-
+-    new-instance v0, Lcom/android/server/enterprise/dualdar/DualDARPolicy;
+-
+-    iget-object v1, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mContext:Landroid/content/Context;
+-
+-    invoke-direct {v0, v1}, Lcom/android/server/enterprise/dualdar/DualDARPolicy;-><init>(Landroid/content/Context;)V
+-
+-    iget-object v1, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mInjector:Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$Injector;
+-
+-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    const-string v1, "DualDARPolicy"
+-
+-    invoke-static {v0, v1}, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$Injector;->addSystemService(Lcom/android/server/enterprise/EnterpriseServiceCallback;Ljava/lang/String;)V
+-
+-    iget-object p0, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mInjector:Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$Injector;
+-
+-    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    invoke-static {v0, v1}, Lcom/android/server/enterprise/EnterpriseService;->invokeSystemReadyIfNeeded(Lcom/android/server/enterprise/EnterpriseServiceCallback;Ljava/lang/String;)V
+-
+     sget-object p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mServiceAdditionCondition:Landroid/os/ConditionVariable;
+ 
+     invoke-virtual {p0}, Landroid/os/ConditionVariable;->open()V
+diff --git a/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl.smali b/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl.smali
+index d16f112..9546c0d 100644
+--- a/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl.smali
++++ b/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl.smali
+@@ -6935,8 +6935,6 @@
+ .method public final createDeferredServices()V
+     .locals 12
+ 
+-    const-string/jumbo v0, "knox_adapter_service"
+-
+     const-string/jumbo v1, "phone_restriction_policy"
+ 
+     const-string/jumbo v2, "wifi_policy"
+@@ -7447,38 +7445,6 @@
+ 
+     invoke-static {v7, v2}, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$Injector;->addSystemService(Lcom/android/server/enterprise/EnterpriseServiceCallback;Ljava/lang/String;)V
+ 
+-    invoke-static {v0}, Lcom/android/server/enterprise/EnterpriseService;->getPolicyService(Ljava/lang/String;)Ljava/lang/Object;
+-
+-    move-result-object v1
+-
+-    if-nez v1, :cond_2
+-
+-    iget-object v1, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mInjector:Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$Injector;
+-
+-    new-instance v2, Lcom/android/server/knox/dar/ddar/proxy/DualDARComnService;
+-
+-    iget-object v7, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mContext:Landroid/content/Context;
+-
+-    invoke-direct {v2, v7}, Lcom/android/server/knox/dar/ddar/proxy/DualDARComnService;-><init>(Landroid/content/Context;)V
+-
+-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    invoke-static {v2, v0}, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$Injector;->addSystemService(Lcom/android/server/enterprise/EnterpriseServiceCallback;Ljava/lang/String;)V
+-
+-    iget-object v0, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mInjector:Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$Injector;
+-
+-    const-string v1, "DualDARPolicy"
+-
+-    new-instance v2, Lcom/android/server/enterprise/dualdar/DualDARPolicy;
+-
+-    iget-object v7, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mContext:Landroid/content/Context;
+-
+-    invoke-direct {v2, v7}, Lcom/android/server/enterprise/dualdar/DualDARPolicy;-><init>(Landroid/content/Context;)V
+-
+-    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    invoke-static {v2, v1}, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$Injector;->addSystemService(Lcom/android/server/enterprise/EnterpriseServiceCallback;Ljava/lang/String;)V
+-
+     goto :goto_1
+ 
+     :catchall_0
+@@ -7486,7 +7452,6 @@
+ 
+     goto :goto_2
+ 
+-    :cond_2
+     :goto_1
+     new-instance v0, Lcom/samsung/android/knox/ContextInfo;
+ 
+diff --git a/smali/com/android/server/locksettings/LockSettingsService$3.smali b/smali/com/android/server/locksettings/LockSettingsService$3.smali
+index d92fe36..a9783df 100644
+--- a/smali/com/android/server/locksettings/LockSettingsService$3.smali
++++ b/smali/com/android/server/locksettings/LockSettingsService$3.smali
+@@ -78,321 +78,6 @@
+     goto/16 :goto_3
+ 
+     :cond_0
+-    const-string/jumbo p1, "android.intent.action.DUMP_DUALDAR_PASSWORD"
+-
+-    invoke-virtual {p2}, Landroid/content/Intent;->getAction()Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    invoke-virtual {p1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result p1
+-
+-    const-string/jumbo v2, "LockSettingsService.DUALDAR"
+-
+-    const/4 v3, 0x0
+-
+-    if-eqz p1, :cond_2
+-
+-    const-string/jumbo p1, "onReceive :: android.intent.action.DUMP_DUALDAR_PASSWORD"
+-
+-    new-array v4, v3, [Ljava/lang/Object;
+-
+-    invoke-static {v2, p1, v4}, Lcom/android/server/knox/dar/ddar/DDLog;->d(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+-
+-    invoke-virtual {p2, v1, v0}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
+-
+-    move-result p1
+-
+-    const-string/jumbo v0, "path"
+-
+-    invoke-virtual {p2, v0}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object p2
+-
+-    iget-object p0, p0, Lcom/android/server/locksettings/LockSettingsService$3;->this$0:Lcom/android/server/locksettings/LockSettingsService;
+-
+-    iget-object p0, p0, Lcom/android/server/locksettings/LockSettingsService;->mContext:Landroid/content/Context;
+-
+-    invoke-static {p0}, Lcom/android/server/knox/dar/ddar/nativedaemon/DualDARDaemonProxy;->getInstance(Landroid/content/Context;)Lcom/android/server/knox/dar/ddar/nativedaemon/DualDARDaemonProxy;
+-
+-    move-result-object p0
+-
+-    iget-object v0, p0, Lcom/android/server/knox/dar/ddar/nativedaemon/DualDARDaemonProxy;->mConnector:Lcom/android/server/knox/dar/ddar/nativedaemon/DualDarDaemonConnector;
+-
+-    if-nez v0, :cond_1
+-
+-    const-string/jumbo p0, "dumpSecret failed! Error: native interface not yet connected failed"
+-
+-    new-array p1, v3, [Ljava/lang/Object;
+-
+-    const-string p2, "DualDARDaemonProxy"
+-
+-    invoke-static {p2, p0, p1}, Lcom/android/server/knox/dar/ddar/DDLog;->e(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+-
+-    goto/16 :goto_3
+-
+-    :cond_1
+-    const-string/jumbo v0, "dumpSecret() - userId : "
+-
+-    const-string v1, ", filePath : "
+-
+-    invoke-static {p1, v0, v1, p2}, Lcom/android/server/accessibility/AccessibilityManagerService$$ExternalSyntheticOutline0;->m(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    new-array v1, v3, [Ljava/lang/Object;
+-
+-    const-string v2, "DualDARDaemonProxy.DUALDAR"
+-
+-    invoke-static {v2, v0, v1}, Lcom/android/server/knox/dar/ddar/DDLog;->d(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+-
+-    :try_start_0
+-    iget-object v0, p0, Lcom/android/server/knox/dar/ddar/nativedaemon/DualDARDaemonProxy;->mConnector:Lcom/android/server/knox/dar/ddar/nativedaemon/DualDarDaemonConnector;
+-
+-    const-string/jumbo v1, "key"
+-
+-    const-string/jumbo v2, "key_dump"
+-
+-    invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object p1
+-
+-    filled-new-array {p1, p2}, [Ljava/lang/Object;
+-
+-    move-result-object p1
+-
+-    invoke-virtual {v0, v1, v2, p1}, Lcom/android/server/knox/dar/ddar/nativedaemon/DualDarDaemonConnector;->executeSync(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Lcom/android/server/knox/dar/ddar/nativedaemon/NativeDaemonEvent;
+-
+-    move-result-object p1
+-
+-    iput-object p1, p0, Lcom/android/server/knox/dar/ddar/nativedaemon/DualDARDaemonProxy;->mEvent:Lcom/android/server/knox/dar/ddar/nativedaemon/NativeDaemonEvent;
+-
+-    invoke-virtual {p1}, Lcom/android/server/knox/dar/ddar/nativedaemon/NativeDaemonEvent;->isClassOk()Z
+-
+-    move-result p1
+-
+-    if-nez p1, :cond_8
+-
+-    iget-object p0, p0, Lcom/android/server/knox/dar/ddar/nativedaemon/DualDARDaemonProxy;->mEvent:Lcom/android/server/knox/dar/ddar/nativedaemon/NativeDaemonEvent;
+-
+-    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-    :try_end_0
+-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+-
+-    goto/16 :goto_3
+-
+-    :catch_0
+-    move-exception p0
+-
+-    invoke-virtual {p0}, Ljava/lang/Exception;->printStackTrace()V
+-
+-    goto/16 :goto_3
+-
+-    :cond_2
+-    const-string/jumbo p1, "android.intent.action.CHECK_DUALDAR_POLICY_PACKAGES"
+-
+-    invoke-virtual {p2}, Landroid/content/Intent;->getAction()Ljava/lang/String;
+-
+-    move-result-object v4
+-
+-    invoke-virtual {p1, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result p1
+-
+-    if-eqz p1, :cond_8
+-
+-    const-string/jumbo p1, "onReceive :: android.intent.action.CHECK_DUALDAR_POLICY_PACKAGES"
+-
+-    new-array v4, v3, [Ljava/lang/Object;
+-
+-    invoke-static {v2, p1, v4}, Lcom/android/server/knox/dar/ddar/DDLog;->d(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+-
+-    invoke-virtual {p2, v1, v0}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
+-
+-    move-result p1
+-
+-    iget-object p0, p0, Lcom/android/server/locksettings/LockSettingsService$3;->this$0:Lcom/android/server/locksettings/LockSettingsService;
+-
+-    iget-object p0, p0, Lcom/android/server/locksettings/LockSettingsService;->mContext:Landroid/content/Context;
+-
+-    invoke-static {p0}, Lcom/android/server/knox/dar/ddar/DualDarDoPolicyChecker;->getInstance(Landroid/content/Context;)Lcom/android/server/knox/dar/ddar/DualDarDoPolicyChecker;
+-
+-    move-result-object p0
+-
+-    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    const-string p2, "/data/user/"
+-
+-    invoke-static {p1}, Lcom/samsung/android/knox/dar/ddar/DualDarManager;->isOnDeviceOwner(I)Z
+-
+-    move-result v0
+-
+-    const-string v1, "DualDarDoPolicyChecker"
+-
+-    if-nez v0, :cond_3
+-
+-    const-string/jumbo p0, "Not a DualDAR at DO user - "
+-
+-    invoke-static {p1, p0, v1}, Lcom/android/server/ExtendedEthernetServiceImpl$1$$ExternalSyntheticOutline0;->m(ILjava/lang/String;Ljava/lang/String;)V
+-
+-    goto/16 :goto_3
+-
+-    :cond_3
+-    new-instance v0, Ljava/util/ArrayList;
+-
+-    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
+-
+-    new-instance v2, Ljava/util/ArrayList;
+-
+-    invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
+-
+-    sget-object v4, Lcom/android/server/knox/dar/ddar/DualDarDoPolicyChecker;->sContext:Landroid/content/Context;
+-
+-    invoke-static {v4}, Lcom/android/server/knox/dar/EnterprisePartitionManager;->getInstance(Landroid/content/Context;)Lcom/android/server/knox/dar/EnterprisePartitionManager;
+-
+-    move-result-object v4
+-
+-    :try_start_1
+-    new-instance v5, Ljava/io/File;
+-
+-    new-instance v6, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v6, p2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v6, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object p2
+-
+-    invoke-direct {v5, p2}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v5}, Ljava/io/File;->listFiles()[Ljava/io/File;
+-
+-    move-result-object p2
+-
+-    array-length v5, p2
+-
+-    move v6, v3
+-
+-    :goto_0
+-    if-ge v6, v5, :cond_7
+-
+-    aget-object v7, p2, v6
+-
+-    invoke-virtual {v7}, Ljava/io/File;->isDirectory()Z
+-
+-    move-result v8
+-
+-    if-eqz v8, :cond_6
+-
+-    invoke-virtual {v7}, Ljava/io/File;->getName()Ljava/lang/String;
+-
+-    move-result-object v8
+-
+-    iget-object v9, p0, Lcom/android/server/knox/dar/ddar/DualDarDoPolicyChecker;->skippedPackages:Ljava/util/List;
+-
+-    if-eqz v9, :cond_5
+-
+-    check-cast v9, Ljava/util/ArrayList;
+-
+-    invoke-virtual {v9}, Ljava/util/ArrayList;->isEmpty()Z
+-
+-    move-result v9
+-
+-    if-eqz v9, :cond_4
+-
+-    goto :goto_1
+-
+-    :cond_4
+-    iget-object v9, p0, Lcom/android/server/knox/dar/ddar/DualDarDoPolicyChecker;->skippedPackages:Ljava/util/List;
+-
+-    check-cast v9, Ljava/util/ArrayList;
+-
+-    invoke-virtual {v9, v8}, Ljava/util/ArrayList;->contains(Ljava/lang/Object;)Z
+-
+-    move-result v9
+-
+-    goto :goto_2
+-
+-    :cond_5
+-    :goto_1
+-    move v9, v3
+-
+-    :goto_2
+-    if-nez v9, :cond_6
+-
+-    invoke-virtual {v7}, Ljava/io/File;->getCanonicalPath()Ljava/lang/String;
+-
+-    move-result-object v7
+-
+-    invoke-virtual {v4, v7, v0}, Lcom/android/server/knox/dar/EnterprisePartitionManager;->hasDualDARPolicyRecursively(Ljava/lang/String;Ljava/util/List;)Z
+-
+-    move-result v7
+-
+-    if-nez v7, :cond_6
+-
+-    new-instance v7, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v7}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    const-string/jumbo v9, "ddar policy mismatch on user directory : "
+-
+-    invoke-virtual {v7, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v7
+-
+-    invoke-static {v1, v7}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    :cond_6
+-    add-int/lit8 v6, v6, 0x1
+-
+-    goto :goto_0
+-
+-    :cond_7
+-    new-instance p0, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    const-string p2, "/data/media/"
+-
+-    invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    const-string p1, "/Android/data"
+-
+-    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    invoke-virtual {v4, p0, v2}, Lcom/android/server/knox/dar/EnterprisePartitionManager;->hasDualDARPolicyRecursively(Ljava/lang/String;Ljava/util/List;)Z
+-
+-    move-result p0
+-
+-    if-nez p0, :cond_8
+-
+-    const-string/jumbo p0, "ddar policy mismatch on media directory"
+-
+-    invoke-static {v1, p0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-    :try_end_1
+-    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_1
+-
+-    goto :goto_3
+-
+-    :catch_1
+-    move-exception p0
+-
+-    invoke-virtual {p0}, Ljava/lang/Exception;->printStackTrace()V
+-
+-    :cond_8
+     :goto_3
+     return-void
+ 
+-- 
+2.56.0
+

@@ -1,15 +1,16 @@
-From 04bb1eac6043a58b0cb01ce47be769bbedd9749c Mon Sep 17 00:00:00 2001
+From 04f2d0c6a62275774201f2b9251859a05d60f123 Mon Sep 17 00:00:00 2001
 From: Salvo Giangreco <giangrecosalvo9@gmail.com>
 Date: Mon, 22 Sep 2025 09:15:53 +0200
 Subject: [PATCH] Nuke Knox HDM
 
 UN1CA: this patch is not complete! Please check unica/mods/deknox/customize.sh for more info.
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
  .../samsung/android/knox/hdm/HdmManager.smali | 464 ++----------------
  1 file changed, 54 insertions(+), 410 deletions(-)
 
 diff --git a/smali/com/samsung/android/knox/hdm/HdmManager.smali b/smali/com/samsung/android/knox/hdm/HdmManager.smali
-index 9b55c57..d79e443 100644
+index 371fb3a..5b09b77 100644
 --- a/smali/com/samsung/android/knox/hdm/HdmManager.smali
 +++ b/smali/com/samsung/android/knox/hdm/HdmManager.smali
 @@ -35,7 +35,7 @@
@@ -686,5 +687,5 @@ index 9b55c57..d79e443 100644
      const/4 p0, -0x1
  
 -- 
-2.51.1
+2.56.0
 
