@@ -1,4 +1,4 @@
-From f6e94d661f85e32121ed8f183c8c93e016135ab7 Mon Sep 17 00:00:00 2001
+From 88899d449599ad537c366e615ec5c4df75400c25 Mon Sep 17 00:00:00 2001
 From: Salvo Giangreco <giangrecosalvo9@gmail.com>
 Date: Sat, 26 Dec 2026 23:11:30 +0300
 Subject: [PATCH] Introduce HideAppListUtils
@@ -10,13 +10,13 @@ Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
  ...uterEngine$$ExternalSyntheticLambda0.smali |  66 ++++
  .../android/server/pm/ComputerEngine.smali    | 356 +++++++++++++++++-
- .../android/server/wm/ActivityStarter.smali   | 247 +++++++++++-
- 3 files changed, 663 insertions(+), 6 deletions(-)
+ .../android/server/wm/ActivityStarter.smali   | 243 +++++++++++-
+ 3 files changed, 663 insertions(+), 2 deletions(-)
  create mode 100644 smali_classes2/com/android/server/pm/ComputerEngine$$ExternalSyntheticLambda0.smali
 
 diff --git a/smali_classes2/com/android/server/pm/ComputerEngine$$ExternalSyntheticLambda0.smali b/smali_classes2/com/android/server/pm/ComputerEngine$$ExternalSyntheticLambda0.smali
 new file mode 100644
-index 00000000..e87876cc
+index 0000000..e87876c
 --- /dev/null
 +++ b/smali_classes2/com/android/server/pm/ComputerEngine$$ExternalSyntheticLambda0.smali
 @@ -0,0 +1,66 @@
@@ -87,10 +87,10 @@ index 00000000..e87876cc
 +    .end packed-switch
 +.end method
 diff --git a/smali_classes2/com/android/server/pm/ComputerEngine.smali b/smali_classes2/com/android/server/pm/ComputerEngine.smali
-index fab66529..05809f7b 100644
+index b3569b4..f5a5fd3 100644
 --- a/smali_classes2/com/android/server/pm/ComputerEngine.smali
 +++ b/smali_classes2/com/android/server/pm/ComputerEngine.smali
-@@ -1062,6 +1062,20 @@
+@@ -583,6 +583,20 @@
      return-void
  .end method
  
@@ -111,7 +111,7 @@ index fab66529..05809f7b 100644
  .method public static resolveExternalPackageName(Lcom/android/server/pm/pkg/AndroidPackage;)Ljava/lang/String;
      .locals 1
  
-@@ -2824,6 +2838,144 @@
+@@ -1545,6 +1559,144 @@
      return p0
  .end method
  
@@ -256,9 +256,9 @@ index fab66529..05809f7b 100644
  .method public final canPackageQuery(Ljava/lang/String;[Ljava/lang/String;I)[Z
      .locals 10
  
-@@ -18295,6 +18447,10 @@
+@@ -9671,6 +9823,10 @@
+     goto :goto_0
  
-     .line 33
      :cond_3
 +    invoke-interface {v8, v7}, Lcom/android/server/pm/pkg/PackageStateInternal;->getUserStateOrDefault(I)Lcom/android/server/pm/pkg/PackageUserStateInternal;
 +
@@ -266,11 +266,11 @@ index fab66529..05809f7b 100644
 +
      const-wide/16 v1, 0x2000
  
-     .line 34
-@@ -18311,10 +18467,52 @@
+     and-long v1, p2, v1
+@@ -9679,8 +9835,50 @@
  
-     .line 40
-     .line 41
+     cmp-long v1, v1, v10
+ 
 -    if-eqz v1, :cond_4
 +    if-eqz v1, :cond_hma_gpi_sys
 +
@@ -279,7 +279,7 @@ index fab66529..05809f7b 100644
 +    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
 +
 +    move-result v1
-+
+ 
 +    invoke-static {v1}, Landroid/os/UserHandle;->getAppId(I)I
 +
 +    move-result v1
@@ -314,14 +314,12 @@ index fab66529..05809f7b 100644
 +
 +    :cond_hma_gpi_sys
 +    goto :goto_1
- 
-     .line 42
-     .line 43
++
 +    :cond_hma_gpi_next
      invoke-interface {v8}, Lcom/android/server/pm/pkg/PackageState;->isSystem()Z
  
-     .line 44
-@@ -38555,6 +38753,29 @@
+     move-result v1
+@@ -20967,6 +21165,29 @@
      return p0
  .end method
  
@@ -351,7 +349,7 @@ index fab66529..05809f7b 100644
  .method public final isCallerInstallerOfRecord(Lcom/android/server/pm/pkg/AndroidPackage;I)Z
      .locals 0
  
-@@ -38743,6 +38964,63 @@
+@@ -21103,6 +21324,63 @@
      return p0
  .end method
  
@@ -415,7 +413,7 @@ index fab66529..05809f7b 100644
  .method public final isComponentVisibleToInstantApp(ILandroid/content/ComponentName;)Z
      .locals 6
  
-@@ -47702,6 +47980,82 @@
+@@ -27627,6 +27905,82 @@
      return-void
  .end method
  
@@ -499,10 +497,10 @@ index fab66529..05809f7b 100644
      .locals 0
  
 diff --git a/smali_classes2/com/android/server/wm/ActivityStarter.smali b/smali_classes2/com/android/server/wm/ActivityStarter.smali
-index 7f1c91c0..82912c2b 100644
+index 776f706..136192e 100644
 --- a/smali_classes2/com/android/server/wm/ActivityStarter.smali
 +++ b/smali_classes2/com/android/server/wm/ActivityStarter.smali
-@@ -1404,6 +1404,226 @@
+@@ -829,6 +829,226 @@
      return p0
  .end method
  
@@ -729,17 +727,13 @@ index 7f1c91c0..82912c2b 100644
  .method public final canMoveTaskToBottomTask(ILcom/android/server/wm/Task;)Z
      .locals 2
  
-@@ -11081,12 +11301,29 @@
+@@ -6132,8 +6352,29 @@
      :goto_11
      if-nez v0, :cond_25
  
--    .line 776
--    .line 777
 -    if-nez v5, :cond_25
 +    if-eqz v5, :cond_hma_as_arch
- 
--    .line 778
--    .line 779
++
 +    iget v6, v15, Lcom/android/server/wm/ActivityStarter$Request;->callingUid:I
 +
 +    invoke-virtual {v3, v6, v5}, Lcom/android/server/wm/ActivityStarter;->canHideApp(ILandroid/content/pm/ActivityInfo;)Z
@@ -759,11 +753,11 @@ index 7f1c91c0..82912c2b 100644
 +    move-result v6
 +
 +    if-eqz v6, :cond_25
-+
+ 
 +    :cond_hma_as_arch
      sget-object v0, Lcom/android/server/pm/PackageArchiver;->OPACITY_LAYER_FILTER:Landroid/graphics/PorterDuffColorFilter;
  
-     .line 780
+     iget-object v0, v3, Lcom/android/server/wm/ActivityStarter;->mService:Lcom/android/server/wm/ActivityTaskManagerService;
 -- 
 2.56.0
 
