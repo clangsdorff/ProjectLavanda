@@ -1,42 +1,43 @@
-From fa9edbafd515764f1c8cb2192599a1e93732dc12 Mon Sep 17 00:00:00 2001
+From 70ebdc741389482390430d748ae955cc1088a247 Mon Sep 17 00:00:00 2001
 From: utkustnr <utkuustuner@proton.me>
 Date: Fri, 24 Oct 2025 15:11:39 +0200
 Subject: [PATCH] Allow app target SDK bypass
 
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
  .../server/pm/InstallPackageHelper.smali      | 19 +++++++++++++++++++
  1 file changed, 19 insertions(+)
 
 diff --git a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali b/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
-index 3f71014..3d4d7a8 100644
+index c719b7c..e54dd06 100644
 --- a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
 +++ b/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
-@@ -15815,6 +15815,25 @@
+@@ -15655,6 +15655,25 @@
      goto :goto_11
  
-     :cond_15
+     :cond_16
 +    iget-object v0, v1, Lcom/android/server/pm/InstallPackageHelper;->mContext:Landroid/content/Context;
 +
 +    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 +
 +    move-result-object v0
 +
-+    const-string v14, "unica_allow_sdkbypass"
++    const-string v13, "unica_allow_sdkbypass"
 +
-+    invoke-static {v0, v14, v9}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++    invoke-static {v0, v13, v8}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
 +
 +    move-result v0
 +
 +    if-eqz v0, :cond_sdkbypass
 +
-+    move/from16 v0, v24
++    const/4 v0, 0x1
 +
 +    goto :goto_11
 +
 +    :cond_sdkbypass
-     move v0, v9
+     move v0, v8
  
      :goto_11
 -- 
-2.43.0
+2.56.0
 

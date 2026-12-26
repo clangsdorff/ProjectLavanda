@@ -1,17 +1,18 @@
-From ac0f6eee59ec999f7eb5c8fe30fdef30f18c5583 Mon Sep 17 00:00:00 2001
+From 197525299a5b6fe649fa493b6b0a6e1d361ec614 Mon Sep 17 00:00:00 2001
 From: Salvo Giangreco <giangrecosalvo9@gmail.com>
 Date: Fri, 24 Oct 2025 14:45:06 +0200
 Subject: [PATCH] Allow app downgrade
 
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
  .../server/pm/PackageManagerService.smali        | 16 ++++++++++++++++
  1 file changed, 16 insertions(+)
 
 diff --git a/smali_classes2/com/android/server/pm/PackageManagerService.smali b/smali_classes2/com/android/server/pm/PackageManagerService.smali
-index 773266ffc..eb0880764 100644
+index 1d015dd..440e909 100644
 --- a/smali_classes2/com/android/server/pm/PackageManagerService.smali
 +++ b/smali_classes2/com/android/server/pm/PackageManagerService.smali
-@@ -22001,6 +22001,22 @@
+@@ -22851,6 +22851,22 @@
  
      if-nez v0, :cond_b
  
@@ -21,19 +22,19 @@ index 773266ffc..eb0880764 100644
 +
 +    move-result-object v0
 +
-+    const-string v3, "unica_allow_downgrade"
++    const-string v1, "unica_allow_downgrade"
 +
-+    const/4 v4, 0x0
++    const/4 v3, 0x0
 +
-+    invoke-static {v0, v3, v4}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++    invoke-static {v0, v1, v3}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
 +
 +    move-result v0
 +
 +    if-nez v0, :cond_b
 +
      :try_start_3
-     invoke-interface {v10}, Lcom/android/server/pm/pkg/AndroidPackage;->getLongVersionCode()J
+     invoke-interface {v14}, Lcom/android/server/pm/pkg/AndroidPackage;->getLongVersionCode()J
  
 -- 
-2.51.1
+2.56.0
 
