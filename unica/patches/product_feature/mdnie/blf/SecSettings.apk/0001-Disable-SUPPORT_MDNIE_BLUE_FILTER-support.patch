@@ -1,17 +1,18 @@
-From d2f8b86eee3e601fdba47e2c1383b21dff7e63cf Mon Sep 17 00:00:00 2001
+From c784c5bdf8eb7ccd971dc42aa9f769f562ac5a7d Mon Sep 17 00:00:00 2001
 From: Tjari <zadigsm@outlook.com>
 Date: Sat, 30 May 2026 17:00:57 +0700
 Subject: [PATCH] Disable SUPPORT_MDNIE_BLUE_FILTER support
 
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
  .../EyeComfortSeekBarPreference.smali         | 51 ++++++++++++++-----
  1 file changed, 39 insertions(+), 12 deletions(-)
 
-diff --git a/smali_classes4/com/samsung/android/settings/eyecomfort/EyeComfortSeekBarPreference.smali b/smali_classes4/com/samsung/android/settings/eyecomfort/EyeComfortSeekBarPreference.smali
-index 23c40d04..6500f0b6 100644
---- a/smali_classes4/com/samsung/android/settings/eyecomfort/EyeComfortSeekBarPreference.smali
-+++ b/smali_classes4/com/samsung/android/settings/eyecomfort/EyeComfortSeekBarPreference.smali
-@@ -250,19 +250,31 @@
+diff --git a/smali_classes5/com/samsung/android/settings/eyecomfort/EyeComfortSeekBarPreference.smali b/smali_classes5/com/samsung/android/settings/eyecomfort/EyeComfortSeekBarPreference.smali
+index d57db50..95fc8bd 100644
+--- a/smali_classes5/com/samsung/android/settings/eyecomfort/EyeComfortSeekBarPreference.smali
++++ b/smali_classes5/com/samsung/android/settings/eyecomfort/EyeComfortSeekBarPreference.smali
+@@ -248,19 +248,31 @@
  
      if-eqz p3, :cond_2
  
@@ -48,7 +49,7 @@ index 23c40d04..6500f0b6 100644
  
      goto :goto_1
  
-@@ -277,6 +289,7 @@
+@@ -275,6 +287,7 @@
  
      invoke-static {p3, v0, p2}, Landroid/provider/Settings$System;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
  
@@ -56,7 +57,7 @@ index 23c40d04..6500f0b6 100644
      :goto_1
      new-instance p2, Ljava/lang/StringBuilder;
  
-@@ -472,20 +485,34 @@
+@@ -470,20 +483,34 @@
  
      iget-boolean p1, p0, Lcom/samsung/android/settings/eyecomfort/EyeComfortSeekBarPreference;->mEnableControlInSetting:Z
  
@@ -97,7 +98,7 @@ index 23c40d04..6500f0b6 100644
      iput-boolean v0, p0, Lcom/samsung/android/settings/eyecomfort/EyeComfortSeekBarPreference;->mEnableControlInSetting:Z
  
      const-string p0, "EyeComfortSeekBarPreference"
-@@ -494,7 +521,7 @@
+@@ -492,7 +519,7 @@
  
      invoke-static {p0, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
  
@@ -107,5 +108,5 @@ index 23c40d04..6500f0b6 100644
  .end method
  
 -- 
-2.43.0
+2.56.0
 
