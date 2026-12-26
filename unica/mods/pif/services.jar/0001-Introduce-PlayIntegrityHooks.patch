@@ -1,4 +1,4 @@
-From 820911d333a3de99c49c1980a8f0694940998fa3 Mon Sep 17 00:00:00 2001
+From 54c77790b5f04f0a5dc8a77dff8350b682e4a20d Mon Sep 17 00:00:00 2001
 From: Salvo Giangreco <giangrecosalvo9@gmail.com>
 Date: Sat, 26 Dec 2026 23:11:29 +0300
 Subject: [PATCH] Introduce PlayIntegrityHooks
@@ -14,13 +14,13 @@ Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
  1 file changed, 20 insertions(+)
 
 diff --git a/smali_classes2/com/android/server/wm/ActivityTaskManagerService.smali b/smali_classes2/com/android/server/wm/ActivityTaskManagerService.smali
-index 57219f86..41eac6e5 100644
+index 7dcc723..77ee5fe 100644
 --- a/smali_classes2/com/android/server/wm/ActivityTaskManagerService.smali
 +++ b/smali_classes2/com/android/server/wm/ActivityTaskManagerService.smali
-@@ -15636,6 +15636,14 @@
+@@ -8345,10 +8345,20 @@
+ .method public final getFocusedRootTaskInfo()Landroid/app/ActivityTaskManager$RootTaskInfo;
      .locals 5
  
-     .line 1
 +    iget-object v0, p0, Lcom/android/server/wm/ActivityTaskManagerService;->mContext:Landroid/content/Context;
 +
 +    invoke-static {v0}, Lio/mesalabs/unica/PlayIntegrityHooks;->shouldBypassTaskPermission(Landroid/content/Context;)Z
@@ -31,20 +31,17 @@ index 57219f86..41eac6e5 100644
 +
      const-string/jumbo v0, "getFocusedRootTaskInfo()"
  
-     .line 2
-@@ -15643,6 +15651,8 @@
-     .line 4
      invoke-static {v0}, Lcom/android/server/wm/ActivityTaskManagerService;->enforceTaskPermission(Ljava/lang/String;)V
  
 +    :cond_pif_root_task
 +
-     .line 5
-     .line 6
-     .line 7
-@@ -31020,6 +31030,14 @@
+     invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+ 
+     move-result-wide v0
+@@ -16767,10 +16777,20 @@
+ .method public final registerTaskStackListener(Landroid/app/ITaskStackListener;)V
      .locals 2
  
-     .line 1
 +    iget-object v0, p0, Lcom/android/server/wm/ActivityTaskManagerService;->mContext:Landroid/content/Context;
 +
 +    invoke-static {v0}, Lio/mesalabs/unica/PlayIntegrityHooks;->shouldBypassTaskPermission(Landroid/content/Context;)Z
@@ -55,16 +52,13 @@ index 57219f86..41eac6e5 100644
 +
      const-string/jumbo v0, "registerTaskStackListener()"
  
-     .line 2
-@@ -31027,6 +31045,8 @@
-     .line 4
      invoke-static {v0}, Lcom/android/server/wm/ActivityTaskManagerService;->enforceTaskPermission(Ljava/lang/String;)V
  
 +    :cond_pif_task_listener
 +
-     .line 5
-     .line 6
-     .line 7
+     iget-object p0, p0, Lcom/android/server/wm/ActivityTaskManagerService;->mTaskChangeNotificationController:Lcom/android/server/wm/TaskChangeNotificationController;
+ 
+     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 -- 
 2.56.0
 
