@@ -1,0 +1,164 @@
+From 5bc123cccecbce6901dfb1ece8cca6923095771c Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 00:06:47 +0300
+Subject: [PATCH] Disable 80211AX_6GHZ support
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../wifitrackerlib/StandardWifiEntry.smali    | 43 +----------
+ .../android/wifitrackerlib/WifiEntry.smali    | 73 +------------------
+ 2 files changed, 6 insertions(+), 110 deletions(-)
+
+diff --git a/smali_classes2/com/android/wifitrackerlib/StandardWifiEntry.smali b/smali_classes2/com/android/wifitrackerlib/StandardWifiEntry.smali
+index 6f831fc..81e4f5b 100644
+--- a/smali_classes2/com/android/wifitrackerlib/StandardWifiEntry.smali
++++ b/smali_classes2/com/android/wifitrackerlib/StandardWifiEntry.smali
+@@ -4657,48 +4657,11 @@
+ .end method
+ 
+ .method public final declared-synchronized semIs6GHzOnly()Z
+-    .locals 2
+-
+-    monitor-enter p0
+-
+-    :try_start_0
+-    iget-object v0, p0, Lcom/android/wifitrackerlib/StandardWifiEntry;->mTargetScanResults:Ljava/util/List;
+-
+-    invoke-interface {v0}, Ljava/util/List;->stream()Ljava/util/stream/Stream;
+-
+-    move-result-object v0
+-
+-    new-instance v1, Lcom/android/wifitrackerlib/StandardWifiEntry$$ExternalSyntheticLambda8;
+-
+-    invoke-direct {v1}, Ljava/lang/Object;-><init>()V
+-
+-    invoke-interface {v0, v1}, Ljava/util/stream/Stream;->filter(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;
+-
+-    move-result-object v0
+-
+-    invoke-interface {v0}, Ljava/util/stream/Stream;->findAny()Ljava/util/Optional;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {v0}, Ljava/util/Optional;->isEmpty()Z
+-
+-    move-result v0
+-    :try_end_0
+-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+-
+-    monitor-exit p0
+-
+-    return v0
+-
+-    :catchall_0
+-    move-exception v0
++    .locals 0
+ 
+-    :try_start_1
+-    monitor-exit p0
+-    :try_end_1
+-    .catchall {:try_start_1 .. :try_end_1} :catchall_0
++    const/4 p0, 0x0
+ 
+-    throw v0
++    return p0
+ .end method
+ 
+ .method public final semIsAdminRestricted()Z
+diff --git a/smali_classes2/com/android/wifitrackerlib/WifiEntry.smali b/smali_classes2/com/android/wifitrackerlib/WifiEntry.smali
+index 947a5e5..d7d5070 100644
+--- a/smali_classes2/com/android/wifitrackerlib/WifiEntry.smali
++++ b/smali_classes2/com/android/wifitrackerlib/WifiEntry.smali
+@@ -416,54 +416,8 @@
+ .end method
+ 
+ .method public final checkWifi6EStandard(II)Z
+-    .locals 1
+-
+-    sget-object v0, Lcom/samsung/android/wifitrackerlib/SemWifiUtils;->mTelephonyManager:Landroid/telephony/TelephonyManager;
+-
+-    const/16 v0, 0x1725
+-
+-    if-lt p1, v0, :cond_1
+-
+-    const/16 v0, 0x1bd5
+-
+-    if-gt p1, v0, :cond_1
+-
+-    const/4 p1, 0x6
+-
+-    if-lt p2, p1, :cond_0
+-
+-    const/4 p0, 0x1
+-
+-    return p0
+-
+-    :cond_0
+-    new-instance p1, Ljava/lang/StringBuilder;
+-
+-    const-string v0, "invalid Wi-Fi 6E network "
+-
+-    invoke-direct {p1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {p0}, Lcom/android/wifitrackerlib/WifiEntry;->getKey()Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    invoke-virtual {p1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    const-string p0, " standard:"
+-
+-    invoke-virtual {p1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p1, p2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    const-string p1, "WifiEntry."
+-
+-    invoke-static {p1, p0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
++    .locals 0
+ 
+-    :cond_1
+     const/4 p0, 0x0
+ 
+     return p0
+@@ -2007,30 +1961,9 @@
+ .end method
+ 
+ .method public final semIsWifi6ENetwork()Z
+-    .locals 2
+-
+-    iget-object v0, p0, Lcom/android/wifitrackerlib/WifiEntry;->mWifiInfo:Landroid/net/wifi/WifiInfo;
+-
+-    if-eqz v0, :cond_0
+-
+-    invoke-virtual {v0}, Landroid/net/wifi/WifiInfo;->getFrequency()I
+-
+-    move-result v1
+-
+-    invoke-virtual {v0}, Landroid/net/wifi/WifiInfo;->getWifiStandard()I
+-
+-    move-result v0
+-
+-    invoke-virtual {p0, v1, v0}, Lcom/android/wifitrackerlib/WifiEntry;->checkWifi6EStandard(II)Z
+-
+-    move-result p0
+-
+-    return p0
+-
+-    :cond_0
+-    iget-object p0, p0, Lcom/android/wifitrackerlib/WifiEntry;->mSemFlags:Lcom/samsung/android/wifitrackerlib/SemWifiEntryFlags;
++    .locals 0
+ 
+-    iget-boolean p0, p0, Lcom/samsung/android/wifitrackerlib/SemWifiEntryFlags;->has6EStandard:Z
++    const/4 p0, 0x0
+ 
+     return p0
+ .end method
+-- 
+2.56.0
+

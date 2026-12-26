@@ -1,0 +1,214 @@
+From 5819221a6bb9f03bec81fecd8d6ab71d401d227b Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 23:50:14 +0300
+Subject: [PATCH] Disable 80211AX_6GHZ support
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../server/wifi/SemFrameworkFacade.smali      |  2 +-
+ .../server/wifi/SemWifiCoexManager.smali      | 33 ++-----------------
+ .../ap/mde/SemAutohotspotServiceBind.smali    |  4 ++-
+ .../SemWifiApSmartGattClient$2.smali          | 23 ++-----------
+ .../SemWifiApSmartGattClient.smali            | 19 -----------
+ .../wifi/b2b/WifiB2bPolicyManager.smali       | 23 ++++++-------
+ 6 files changed, 19 insertions(+), 85 deletions(-)
+
+diff --git a/smali/com/samsung/android/server/wifi/SemFrameworkFacade.smali b/smali/com/samsung/android/server/wifi/SemFrameworkFacade.smali
+index 4bc8182..7ec528d 100644
+--- a/smali/com/samsung/android/server/wifi/SemFrameworkFacade.smali
++++ b/smali/com/samsung/android/server/wifi/SemFrameworkFacade.smali
+@@ -1562,7 +1562,7 @@
+ .method public isSupported6Ghz()Z
+     .locals 0
+ 
+-    const/4 p0, 0x1
++    const/4 p0, 0x0
+ 
+     return p0
+ .end method
+diff --git a/smali/com/samsung/android/server/wifi/SemWifiCoexManager.smali b/smali/com/samsung/android/server/wifi/SemWifiCoexManager.smali
+index 0d6f861..168f80c 100644
+--- a/smali/com/samsung/android/server/wifi/SemWifiCoexManager.smali
++++ b/smali/com/samsung/android/server/wifi/SemWifiCoexManager.smali
+@@ -1858,38 +1858,9 @@
+ .end method
+ 
+ .method public getWifiUwbCoexMode()Ljava/lang/String;
+-    .locals 2
+-
+-    iget-object v0, p0, Lcom/samsung/android/server/wifi/SemWifiCoexManager;->mWifiManagerProxy:Lcom/samsung/android/server/wifi/SemWifiManagerProxy;
+-
+-    invoke-virtual {v0}, Lcom/samsung/android/server/wifi/SemWifiManagerProxy;->isWifiEnabled()Z
+-
+-    move-result v0
+-
+-    if-eqz v0, :cond_0
+-
+-    iget-object p0, p0, Lcom/samsung/android/server/wifi/SemWifiCoexManager;->mWifiNative:Lcom/samsung/android/server/wifi/halclient/SemWifiNative;
+-
+-    const-string v0, "wlan0"
+-
+-    invoke-virtual {p0, v0}, Lcom/samsung/android/server/wifi/halclient/SemWifiNative;->getWifiUwbCoexMode(Ljava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    const-string v0, "getWifiUwbCoexMode - return str = "
+-
+-    invoke-static {v0, p0}, Lcom/samsung/android/server/wifi/SemClientModeImpl$$ExternalSyntheticOutline0;->m(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    const-string v1, "SemWifiCoexManager"
+-
+-    invoke-static {v1, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    return-object p0
++    .locals 0
+ 
+-    :cond_0
+-    const-string p0, ""
++    const/4 p0, 0x0
+ 
+     return-object p0
+ .end method
+diff --git a/smali/com/samsung/android/server/wifi/ap/mde/SemAutohotspotServiceBind.smali b/smali/com/samsung/android/server/wifi/ap/mde/SemAutohotspotServiceBind.smali
+index 1fc65d9..f9d781e 100644
+--- a/smali/com/samsung/android/server/wifi/ap/mde/SemAutohotspotServiceBind.smali
++++ b/smali/com/samsung/android/server/wifi/ap/mde/SemAutohotspotServiceBind.smali
+@@ -900,10 +900,12 @@
+ 
+     const-string p0, "SEC_PRODUCT_FEATURE_WLAN_SUPPORT_80211AX_6GHZ"
+ 
+-    const/4 v1, 0x1
++    const/4 v1, 0x0
+ 
+     invoke-virtual {v0, p0, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Z)Lorg/json/JSONObject;
+ 
++    const/4 v1, 0x1
++
+     const-string p0, "SEC_PRODUCT_FEATURE_WLAN_SUPPORT_MOBILEAP_DUALAP"
+ 
+     invoke-virtual {v0, p0, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Z)Lorg/json/JSONObject;
+diff --git a/smali/com/samsung/android/server/wifi/ap/smarttethering/SemWifiApSmartGattClient$2.smali b/smali/com/samsung/android/server/wifi/ap/smarttethering/SemWifiApSmartGattClient$2.smali
+index bb901e3..55a882d 100644
+--- a/smali/com/samsung/android/server/wifi/ap/smarttethering/SemWifiApSmartGattClient$2.smali
++++ b/smali/com/samsung/android/server/wifi/ap/smarttethering/SemWifiApSmartGattClient$2.smali
+@@ -2737,30 +2737,13 @@
+ 
+     if-le v5, v10, :cond_2b
+ 
+-    iget-object v10, v1, Lcom/samsung/android/server/wifi/ap/smarttethering/SemWifiApSmartGattClient$2;->this$0:Lcom/samsung/android/server/wifi/ap/smarttethering/SemWifiApSmartGattClient;
+-
+-    iget-object v10, v10, Lcom/samsung/android/server/wifi/ap/smarttethering/SemWifiApSmartGattClient;->mNl80211Manager:Landroid/net/wifi/nl80211/WifiNl80211Manager;
+-
+-    const/16 v12, 0x8
+-
+-    invoke-virtual {v10, v12}, Landroid/net/wifi/nl80211/WifiNl80211Manager;->getChannelsMhzForBand(I)[I
+-
+-    move-result-object v10
+-
+-    array-length v10, v10
+-    :try_end_7
+-    .catch Ljava/lang/Exception; {:try_start_7 .. :try_end_7} :catch_5
+-
+-    if-nez v10, :cond_2c
+-
+-    :try_start_8
+     const-string v10, "SemWifiApSmartGattClient"
+ 
+-    const-string v12, "allowed frequency 6ghz not supported"
++    const-string v12, "SEC_PRODUCT_FEATURE_WLAN_SUPPORT_80211AX_6GHZ not enabled"
+ 
+     invoke-static {v10, v12}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+-    :try_end_8
+-    .catch Ljava/lang/Exception; {:try_start_8 .. :try_end_8} :catch_4
++    :try_end_7
++    .catch Ljava/lang/Exception; {:try_start_7 .. :try_end_7} :catch_5
+ 
+     :goto_d
+     const/4 v10, 0x0
+diff --git a/smali/com/samsung/android/server/wifi/ap/smarttethering/SemWifiApSmartGattClient.smali b/smali/com/samsung/android/server/wifi/ap/smarttethering/SemWifiApSmartGattClient.smali
+index f17cccb..225fc24 100644
+--- a/smali/com/samsung/android/server/wifi/ap/smarttethering/SemWifiApSmartGattClient.smali
++++ b/smali/com/samsung/android/server/wifi/ap/smarttethering/SemWifiApSmartGattClient.smali
+@@ -1491,25 +1491,6 @@
+ 
+     iget-object v0, p0, Lcom/samsung/android/server/wifi/ap/smarttethering/SemWifiApSmartGattClient;->mNl80211Manager:Landroid/net/wifi/nl80211/WifiNl80211Manager;
+ 
+-    const/16 v1, 0x8
+-
+-    invoke-virtual {v0, v1}, Landroid/net/wifi/nl80211/WifiNl80211Manager;->getChannelsMhzForBand(I)[I
+-
+-    move-result-object v0
+-
+-    array-length v0, v0
+-
+-    if-eqz v0, :cond_11
+-
+-    iget v0, p0, Lcom/samsung/android/server/wifi/ap/smarttethering/SemWifiApSmartGattClient;->supportBand:I
+-
+-    or-int/lit8 v0, v0, 0x4
+-
+-    iput v0, p0, Lcom/samsung/android/server/wifi/ap/smarttethering/SemWifiApSmartGattClient;->supportBand:I
+-
+-    :cond_11
+-    iget-object v0, p0, Lcom/samsung/android/server/wifi/ap/smarttethering/SemWifiApSmartGattClient;->mNl80211Manager:Landroid/net/wifi/nl80211/WifiNl80211Manager;
+-
+     invoke-virtual {v0, v11}, Landroid/net/wifi/nl80211/WifiNl80211Manager;->getChannelsMhzForBand(I)[I
+ 
+     move-result-object v0
+diff --git a/smali/com/samsung/android/server/wifi/b2b/WifiB2bPolicyManager.smali b/smali/com/samsung/android/server/wifi/b2b/WifiB2bPolicyManager.smali
+index 42c6ec0..1c9e07d 100644
+--- a/smali/com/samsung/android/server/wifi/b2b/WifiB2bPolicyManager.smali
++++ b/smali/com/samsung/android/server/wifi/b2b/WifiB2bPolicyManager.smali
+@@ -161,9 +161,9 @@
+ 
+     iput-object p1, p0, Lcom/samsung/android/server/wifi/b2b/WifiB2bPolicyManager;->context:Landroid/content/Context;
+ 
+-    const-string v0, "wifi"
++    const-string v1, "wifi"
+ 
+-    invoke-virtual {p1, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
++    invoke-virtual {p1, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+ 
+     move-result-object p1
+ 
+@@ -185,9 +185,16 @@
+ 
+     iput p1, p0, Lcom/samsung/android/server/wifi/b2b/WifiB2bPolicyManager;->supportedBand:I
+ 
++    iget p2, p0, Lcom/samsung/android/server/wifi/b2b/WifiB2bPolicyManager;->setbandDefaultValue:I
++
++    if-gt p1, p2, :cond_0
++
++    iput v0, p0, Lcom/samsung/android/server/wifi/b2b/WifiB2bPolicyManager;->setbandDefaultValue:I
++
++    :cond_0
+     new-instance p1, Ljava/lang/StringBuilder;
+ 
+-    const-string p2, "value of 6ghz secproduct feature :true  setbandDefaultValue "
++    const-string p2, "value of 6ghz secproduct feature :false  setbandDefaultValue "
+ 
+     invoke-direct {p1, p2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+ 
+@@ -2125,16 +2132,6 @@
+     .locals 2
+ 
+     invoke-virtual {p0}, Lcom/samsung/android/server/wifi/b2b/WifiB2bPolicyManager;->getVendorVersion()I
+-
+-    move-result v0
+-
+-    const/16 v1, 0xb
+-
+-    if-ne v0, v1, :cond_0
+-
+-    goto :goto_0
+-
+-    :cond_0
+     invoke-virtual {p0, p1}, Lcom/samsung/android/server/wifi/b2b/WifiB2bPolicyManager;->isPolicyApplied(Ljava/lang/String;)Z
+ 
+     move-result v0
+-- 
+2.56.0
+

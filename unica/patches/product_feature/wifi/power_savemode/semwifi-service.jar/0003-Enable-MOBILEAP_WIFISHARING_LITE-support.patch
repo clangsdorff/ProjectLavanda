@@ -1,18 +1,19 @@
-From e0bd22e824b3e7cb21793cabbd1324e0c738e94c Mon Sep 17 00:00:00 2001
+From 2c41392aff7c21737580a47f910f373389d3448f Mon Sep 17 00:00:00 2001
 From: Salvo Giangreco <giangrecosalvo9@gmail.com>
 Date: Sun, 31 Aug 2025 16:17:54 +0200
 Subject: [PATCH] Enable MOBILEAP_WIFISHARING_LITE support
 
 UN1CA: this patch is not complete! Please check unica/patches/product_feature/customize.sh for more info.
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
  .../server/wifi/ap/SemWifiApChipInfo.smali    | 33 ++++++++++++-------
  1 file changed, 22 insertions(+), 11 deletions(-)
 
 diff --git a/smali/com/samsung/android/server/wifi/ap/SemWifiApChipInfo.smali b/smali/com/samsung/android/server/wifi/ap/SemWifiApChipInfo.smali
-index 477817c..0943e23 100644
+index a8f5bac..24c39cf 100644
 --- a/smali/com/samsung/android/server/wifi/ap/SemWifiApChipInfo.smali
 +++ b/smali/com/samsung/android/server/wifi/ap/SemWifiApChipInfo.smali
-@@ -1347,11 +1347,22 @@
+@@ -693,11 +693,22 @@
      iput-boolean v5, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->mSupportPowerSave:Z
  
      :cond_4
@@ -24,10 +25,10 @@ index 477817c..0943e23 100644
 +
 +    const-string v2, "wifisharinlite true with feature"
 +
-+    invoke-direct {p0, v2}, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->addMHSDumpLog(Ljava/lang/String;)V
++    invoke-virtual {p0, v2}, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->addMHSDumpLog(Ljava/lang/String;)V
 +
 +    :cond_5
-     invoke-direct {p0}, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->isKoreaModelForWifiSharingLite()Z
+     invoke-virtual {p0}, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->isKoreaModelForWifiSharingLite()Z
  
      move-result v2
  
@@ -36,7 +37,7 @@ index 477817c..0943e23 100644
  
      sget-object v2, Landroid/os/Build;->MODEL:Ljava/lang/String;
  
-@@ -1361,7 +1372,7 @@
+@@ -707,7 +718,7 @@
  
      move-result v2
  
@@ -45,7 +46,7 @@ index 477817c..0943e23 100644
  
      sget-object v2, Landroid/os/Build;->MODEL:Ljava/lang/String;
  
-@@ -1371,9 +1382,9 @@
+@@ -717,9 +728,9 @@
  
      move-result v2
  
@@ -56,8 +57,8 @@ index 477817c..0943e23 100644
 +    :cond_6
      const-string v2, "Disable wifisharing"
  
-     invoke-direct {p0, v2}, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->addMHSDumpLog(Ljava/lang/String;)V
-@@ -1382,27 +1393,27 @@
+     invoke-virtual {p0, v2}, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->addMHSDumpLog(Ljava/lang/String;)V
+@@ -728,27 +739,27 @@
  
      sput-boolean v4, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->mSupportWifiSharingLite:Z
  
@@ -90,7 +91,7 @@ index 477817c..0943e23 100644
      :goto_1
      const-string v2, "swlan0"
  
-@@ -1429,7 +1440,7 @@
+@@ -775,7 +786,7 @@
  
      const-string v2, " "
  
@@ -99,9 +100,9 @@ index 477817c..0943e23 100644
  
      new-instance v1, Ljava/lang/StringBuilder;
  
-@@ -1459,7 +1470,7 @@
+@@ -805,7 +816,7 @@
  
-     invoke-direct {p0, v1}, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->addMHSDumpLog(Ljava/lang/String;)V
+     invoke-virtual {p0, v1}, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->addMHSDumpLog(Ljava/lang/String;)V
  
 -    :cond_9
 +    :cond_a
@@ -109,5 +110,5 @@ index 477817c..0943e23 100644
  
      const-string v1, " checkWifiSharing() "
 -- 
-2.51.0
+2.56.0
 

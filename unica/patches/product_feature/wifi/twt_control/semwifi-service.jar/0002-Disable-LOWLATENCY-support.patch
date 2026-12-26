@@ -1,20 +1,21 @@
-From 41d9c6450101e37fa14b1293c83ba346440e9172 Mon Sep 17 00:00:00 2001
+From 9b43c5bd19c7945b921ae1240e9b30abaa634602 Mon Sep 17 00:00:00 2001
 From: Salvo Giangreco <giangrecosalvo9@gmail.com>
 Date: Sun, 31 Aug 2025 16:43:06 +0200
 Subject: [PATCH] Disable LOWLATENCY support
 
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
  .../driver/WifiDriverFeatureProvider.smali     | 18 +-----------------
  1 file changed, 1 insertion(+), 17 deletions(-)
 
 diff --git a/smali/com/samsung/android/server/wifi/driver/WifiDriverFeatureProvider.smali b/smali/com/samsung/android/server/wifi/driver/WifiDriverFeatureProvider.smali
-index 8cd05c9..ae49e0e 100644
+index 24c0bd2..d97c7d3 100644
 --- a/smali/com/samsung/android/server/wifi/driver/WifiDriverFeatureProvider.smali
 +++ b/smali/com/samsung/android/server/wifi/driver/WifiDriverFeatureProvider.smali
-@@ -145,23 +145,7 @@
- .end method
+@@ -129,23 +129,7 @@
  
- .method private configDefaultFeatureSet()V
+ # virtual methods
+ .method public final configDefaultFeatureSet()V
 -    .locals 3
 -
 -    iget-object v0, p0, Lcom/samsung/android/server/wifi/driver/WifiDriverFeatureProvider;->mSwFeatureInteger:Ljava/util/HashMap;
@@ -37,5 +38,5 @@ index 8cd05c9..ae49e0e 100644
      iget v0, p0, Lcom/samsung/android/server/wifi/driver/WifiDriverFeatureProvider;->mVendorBuildVersion:I
  
 -- 
-2.51.0
+2.56.0
 

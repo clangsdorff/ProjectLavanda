@@ -1,0 +1,94 @@
+From 255f9a5d3dc528de91e616d9d4e2491c0dd2ea04 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 00:00:29 +0300
+Subject: [PATCH] Disable MOBILEAP_OWE support
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../android/server/wifi/SemSqeCommandHandler.smali |  2 +-
+ .../server/wifi/ap/SemSoftApConfiguration.smali    |  8 +++-----
+ .../server/wifi/ap/SemWifiApConfigStore.smali      | 14 --------------
+ .../wifi/ap/mde/SemAutohotspotServiceBind.smali    |  2 ++
+ 4 files changed, 6 insertions(+), 20 deletions(-)
+
+diff --git a/smali/com/samsung/android/server/wifi/SemSqeCommandHandler.smali b/smali/com/samsung/android/server/wifi/SemSqeCommandHandler.smali
+index b92292a..e04699d 100644
+--- a/smali/com/samsung/android/server/wifi/SemSqeCommandHandler.smali
++++ b/smali/com/samsung/android/server/wifi/SemSqeCommandHandler.smali
+@@ -733,7 +733,7 @@
+     return v14
+ 
+     :pswitch_12
+-    const-string v0, "Open, WPA2-Personal, WPA2/WPA3-Personal, WPA3-Personal, Enhanced open"
++    const-string v0, "Open, WPA2-Personal, WPA2/WPA3-Personal, WPA3-Personal"
+ 
+     invoke-virtual {v1, v0}, Ljava/io/PrintWriter;->println(Ljava/lang/String;)V
+ 
+diff --git a/smali/com/samsung/android/server/wifi/ap/SemSoftApConfiguration.smali b/smali/com/samsung/android/server/wifi/ap/SemSoftApConfiguration.smali
+index 3cced62..28e53fd 100644
+--- a/smali/com/samsung/android/server/wifi/ap/SemSoftApConfiguration.smali
++++ b/smali/com/samsung/android/server/wifi/ap/SemSoftApConfiguration.smali
+@@ -3873,7 +3873,9 @@
+ 
+     if-ne v12, v10, :cond_1f
+ 
+-    invoke-static {v8, v7}, Landroid/os/SystemProperties;->set(Ljava/lang/String;Ljava/lang/String;)V
++    const/4 v12, 0x0
++
++    invoke-virtual {v11, v12, v12}, Landroid/net/wifi/SoftApConfiguration$Builder;->setPassphrase(Ljava/lang/String;I)Landroid/net/wifi/SoftApConfiguration$Builder;
+ 
+     :cond_1f
+     const-string v12, "vendor.wifiap.11acmode"
+@@ -4190,10 +4192,6 @@
+ 
+     invoke-static {v4, v3}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    const/4 v3, 0x0
+-
+-    invoke-virtual {v11, v3, v10}, Landroid/net/wifi/SoftApConfiguration$Builder;->setPassphrase(Ljava/lang/String;I)Landroid/net/wifi/SoftApConfiguration$Builder;
+-
+     :cond_28
+     :goto_15
+     const-string v3, "vendor.wifiap.maxclient"
+diff --git a/smali/com/samsung/android/server/wifi/ap/SemWifiApConfigStore.smali b/smali/com/samsung/android/server/wifi/ap/SemWifiApConfigStore.smali
+index e65a2cb..4c933cf 100644
+--- a/smali/com/samsung/android/server/wifi/ap/SemWifiApConfigStore.smali
++++ b/smali/com/samsung/android/server/wifi/ap/SemWifiApConfigStore.smali
+@@ -7352,20 +7352,6 @@
+ 
+     invoke-virtual {p0, p1, v4}, Lcom/samsung/android/server/wifi/ap/SemWifiApConfigStore;->dumpToLogFile(Ljava/lang/String;Z)V
+ 
+-    iget-object p1, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApConfigStore;->configBuilder:Landroid/net/wifi/SoftApConfiguration$Builder;
+-
+-    const/4 v1, 0x5
+-
+-    invoke-virtual {p1, v6, v1}, Landroid/net/wifi/SoftApConfiguration$Builder;->setPassphrase(Ljava/lang/String;I)Landroid/net/wifi/SoftApConfiguration$Builder;
+-
+-    iget-object p1, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApConfigStore;->configBuilder:Landroid/net/wifi/SoftApConfiguration$Builder;
+-
+-    invoke-virtual {p1}, Landroid/net/wifi/SoftApConfiguration$Builder;->build()Landroid/net/wifi/SoftApConfiguration;
+-
+-    move-result-object p1
+-
+-    iput-object p1, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApConfigStore;->mWifiApConfig:Landroid/net/wifi/SoftApConfiguration;
+-
+     :cond_c
+     :goto_8
+     new-instance p1, Ljava/lang/StringBuilder;
+diff --git a/smali/com/samsung/android/server/wifi/ap/mde/SemAutohotspotServiceBind.smali b/smali/com/samsung/android/server/wifi/ap/mde/SemAutohotspotServiceBind.smali
+index 264d384..7b7e83f 100644
+--- a/smali/com/samsung/android/server/wifi/ap/mde/SemAutohotspotServiceBind.smali
++++ b/smali/com/samsung/android/server/wifi/ap/mde/SemAutohotspotServiceBind.smali
+@@ -894,6 +894,8 @@
+ 
+     invoke-virtual {v0, v1, p0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+ 
++    const-string p0, "0"
++
+     const-string v1, "SEC_PRODUCT_FEATURE_WLAN_CONFIG_OWE"
+ 
+     invoke-virtual {v0, v1, p0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+-- 
+2.56.0
+

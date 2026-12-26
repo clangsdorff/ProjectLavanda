@@ -1,0 +1,112 @@
+From 8036a669012c9501cacaf3a8805f2965cf799d3d Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 00:45:46 +0300
+Subject: [PATCH] Disable MOBILEAP_OWE support
+
+Use the security type lists without Enhanced Open, fall back to WPA3 on
+6 GHz and restore backed up OWE configurations as open networks.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../wifi/mobileap/WifiApCloudBackupRestore.smali   |  2 ++
+ .../mobileap/WifiApSmartSwitchBackupRestore.smali  |  2 ++
+ ...WifiApConfigureSecurityDropDownController.smali | 14 +++++++-------
+ 3 files changed, 11 insertions(+), 7 deletions(-)
+
+diff --git a/smali_classes2/com/samsung/android/settings/wifi/mobileap/WifiApCloudBackupRestore.smali b/smali_classes2/com/samsung/android/settings/wifi/mobileap/WifiApCloudBackupRestore.smali
+index 71e6808..acec889 100644
+--- a/smali_classes2/com/samsung/android/settings/wifi/mobileap/WifiApCloudBackupRestore.smali
++++ b/smali_classes2/com/samsung/android/settings/wifi/mobileap/WifiApCloudBackupRestore.smali
+@@ -2094,6 +2094,8 @@
+ 
+     if-ne v4, v5, :cond_14
+ 
++    const/4 v5, 0x0
++
+     invoke-virtual {v10, v9, v5}, Landroid/net/wifi/SoftApConfiguration$Builder;->setPassphrase(Ljava/lang/String;I)Landroid/net/wifi/SoftApConfiguration$Builder;
+ 
+     :cond_14
+diff --git a/smali_classes2/com/samsung/android/settings/wifi/mobileap/WifiApSmartSwitchBackupRestore.smali b/smali_classes2/com/samsung/android/settings/wifi/mobileap/WifiApSmartSwitchBackupRestore.smali
+index 5c5f9a5..e4a61a7 100644
+--- a/smali_classes2/com/samsung/android/settings/wifi/mobileap/WifiApSmartSwitchBackupRestore.smali
++++ b/smali_classes2/com/samsung/android/settings/wifi/mobileap/WifiApSmartSwitchBackupRestore.smali
+@@ -4159,6 +4159,8 @@
+ 
+     if-ne v15, v6, :cond_b
+ 
++    const/4 v6, 0x0
++
+     invoke-virtual {v10, v4, v6}, Landroid/net/wifi/SoftApConfiguration$Builder;->setPassphrase(Ljava/lang/String;I)Landroid/net/wifi/SoftApConfiguration$Builder;
+ 
+     goto :goto_7
+diff --git a/smali_classes2/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigureSecurityDropDownController.smali b/smali_classes2/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigureSecurityDropDownController.smali
+index 3c4584f..591c403 100644
+--- a/smali_classes2/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigureSecurityDropDownController.smali
++++ b/smali_classes2/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigureSecurityDropDownController.smali
+@@ -158,7 +158,7 @@
+ 
+     if-eqz p1, :cond_0
+ 
+-    const-string p1, "setSecurityEntryArray() : EnhancedOpen/wpa3"
++    const-string p1, "setSecurityEntryArray() : wpa3"
+ 
+     invoke-static {v0, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+@@ -168,7 +168,7 @@
+ 
+     move-result-object p1
+ 
+-    const v0, 0x7f0301e9
++    const v0, 0x7f0301ea
+ 
+     invoke-virtual {p1, v0}, Landroid/content/res/Resources;->getStringArray(I)[Ljava/lang/String;
+ 
+@@ -179,7 +179,7 @@
+     goto :goto_0
+ 
+     :cond_0
+-    const-string p1, "setSecurityEntryArray() : open/EnhancedOpen/wpa2/wpa2_wpa3/wpa3"
++    const-string p1, "setSecurityEntryArray() : open/wpa2/wpa2_wpa3/wpa3"
+ 
+     invoke-static {v0, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+@@ -189,7 +189,7 @@
+ 
+     move-result-object p1
+ 
+-    const v0, 0x7f0301f5
++    const v0, 0x7f0301fd
+ 
+     invoke-virtual {p1, v0}, Landroid/content/res/Resources;->getStringArray(I)[Ljava/lang/String;
+ 
+@@ -200,7 +200,7 @@
+     goto :goto_0
+ 
+     :cond_1
+-    const-string p1, "setSecurityEntryArray() : open/EnhancedOpen/wpa2"
++    const-string p1, "setSecurityEntryArray() : open/wpa2"
+ 
+     invoke-static {v0, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+@@ -210,7 +210,7 @@
+ 
+     move-result-object p1
+ 
+-    const v0, 0x7f0301f4
++    const v0, 0x7f0301f7
+ 
+     invoke-virtual {p1, v0}, Landroid/content/res/Resources;->getStringArray(I)[Ljava/lang/String;
+ 
+@@ -1268,7 +1268,7 @@
+ 
+     iget-object v1, p0, Lcom/samsung/android/settings/wifi/mobileap/configure/WifiApConfigureSecurityDropDownController;->mContext:Landroid/content/Context;
+ 
+-    const/4 v4, 0x5
++    const/4 v4, 0x3
+ 
+     invoke-static {v1, v4}, Lcom/samsung/android/settings/wifi/mobileap/utils/WifiApSoftApUtils;->getSecurityTypeString(Landroid/content/Context;I)Ljava/lang/String;
+ 
+-- 
+2.56.0
+
