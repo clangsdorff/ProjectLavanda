@@ -1,4 +1,4 @@
-From 43a2e193f32eb485cd32bfcd6e97810611ad9b15 Mon Sep 17 00:00:00 2001
+From 4b80b2f2b3119109876b07c9ba6adc17174c886e Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Wed, 23 Dec 2026 18:29:18 +0300
 Subject: [PATCH] Change the QS volume when the slider is tapped
@@ -8,10 +8,10 @@ Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
  .../systemui/qs/bar/VolumeToggleSeekBar.smali | 122 +++++++++++++++++-
  1 file changed, 120 insertions(+), 2 deletions(-)
 
-diff --git a/smali_classes2/com/android/systemui/qs/bar/VolumeToggleSeekBar.smali b/smali_classes2/com/android/systemui/qs/bar/VolumeToggleSeekBar.smali
-index 2789a68..9d90723 100644
---- a/smali_classes2/com/android/systemui/qs/bar/VolumeToggleSeekBar.smali
-+++ b/smali_classes2/com/android/systemui/qs/bar/VolumeToggleSeekBar.smali
+diff --git a/smali_classes3/com/android/systemui/qs/bar/VolumeToggleSeekBar.smali b/smali_classes3/com/android/systemui/qs/bar/VolumeToggleSeekBar.smali
+index 71ab712..e3df5a1 100644
+--- a/smali_classes3/com/android/systemui/qs/bar/VolumeToggleSeekBar.smali
++++ b/smali_classes3/com/android/systemui/qs/bar/VolumeToggleSeekBar.smali
 @@ -311,6 +311,119 @@
  .end method
  
@@ -155,3 +155,6 @@ index 2789a68..9d90723 100644
      iput-boolean v2, p0, Lcom/android/systemui/qs/bar/VolumeToggleSeekBar;->isTracking:Z
  
      iget-object p1, p0, Lcom/android/systemui/qs/bar/VolumeToggleSeekBar;->seekbarChangeListener:Lcom/android/systemui/qs/bar/VolumeToggleSeekBar$VolumeSeekbarChangeListener;
+-- 
+2.56.0
+
