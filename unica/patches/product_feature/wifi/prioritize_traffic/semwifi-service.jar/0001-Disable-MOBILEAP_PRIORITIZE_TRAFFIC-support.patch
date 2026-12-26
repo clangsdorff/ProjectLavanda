@@ -1,4 +1,4 @@
-From 8bc7010f3d1c5e9069a08e1abaaede33597de94b Mon Sep 17 00:00:00 2001
+From f0699182607609eac29c77bd8291774f7c831a41 Mon Sep 17 00:00:00 2001
 From: Salvo Giangreco <giangrecosalvo9@gmail.com>
 Date: Sun, 31 Aug 2025 15:32:19 +0200
 Subject: [PATCH] Disable MOBILEAP_PRIORITIZE_TRAFFIC support
@@ -7,9 +7,9 @@ UN1CA: this patch is not complete! Please check unica/patches/product_feature/cu
 Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
  .../server/wifi/SemWifiManagerProxy.smali     |  2 +-
- .../wifi/ap/SemSettingsSoftResetHandler.smali | 62 +++++++------------
+ .../wifi/ap/SemSettingsSoftResetHandler.smali | 64 ++++++++-----------
  .../wifi/ap/SemWifiApBroadcastReceiver.smali  | 58 +----------------
- 3 files changed, 27 insertions(+), 95 deletions(-)
+ 3 files changed, 29 insertions(+), 95 deletions(-)
 
 diff --git a/smali/com/samsung/android/server/wifi/SemWifiManagerProxy.smali b/smali/com/samsung/android/server/wifi/SemWifiManagerProxy.smali
 index fb786a7..05be9ed 100644
@@ -25,7 +25,7 @@ index fb786a7..05be9ed 100644
      return p0
  .end method
 diff --git a/smali/com/samsung/android/server/wifi/ap/SemSettingsSoftResetHandler.smali b/smali/com/samsung/android/server/wifi/ap/SemSettingsSoftResetHandler.smali
-index b552dd1..04feafa 100644
+index b552dd1..c28de30 100644
 --- a/smali/com/samsung/android/server/wifi/ap/SemSettingsSoftResetHandler.smali
 +++ b/smali/com/samsung/android/server/wifi/ap/SemSettingsSoftResetHandler.smali
 @@ -198,75 +198,61 @@
@@ -35,16 +35,16 @@ index b552dd1..04feafa 100644
 -    const-string v0, "disabling traffic priority"
 -
 -    const-string v1, "SemSettingsSoftResetHandler"
+-
+-    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 +    sget-object v0, Lcom/samsung/android/server/wifi/ap/SemSettingsSoftResetHandler;->CONFIGOPBRANDINGFORMOBILEAP:Ljava/lang/String;
  
--    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+-    iget-object v0, p0, Lcom/samsung/android/server/wifi/ap/SemSettingsSoftResetHandler;->mContext:Landroid/content/Context;
 +    const-string v1, "TMO"
  
--    iget-object v0, p0, Lcom/samsung/android/server/wifi/ap/SemSettingsSoftResetHandler;->mContext:Landroid/content/Context;
+-    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 +    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
  
--    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
--
 -    move-result-object v0
 +    move-result v1
  
@@ -54,25 +54,25 @@ index b552dd1..04feafa 100644
      const/4 v3, 0x0
  
 -    invoke-static {v0, v2, v3}, Landroid/provider/Settings$Secure;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
--
--    sget-object v0, Lcom/samsung/android/server/wifi/ap/SemSettingsSoftResetHandler;->CONFIGOPBRANDINGFORMOBILEAP:Ljava/lang/String;
--
--    const-string v2, "TMO"
--
--    invoke-virtual {v2, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
--
--    move-result v2
 +    if-nez v1, :cond_0
  
--    if-nez v2, :cond_0
+-    sget-object v0, Lcom/samsung/android/server/wifi/ap/SemSettingsSoftResetHandler;->CONFIGOPBRANDINGFORMOBILEAP:Ljava/lang/String;
 +    const-string v1, "NEWCO"
  
--    const-string v2, "NEWCO"
+-    const-string v2, "TMO"
 +    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
  
 -    invoke-virtual {v2, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 +    move-result v1
  
+-    move-result v2
+-
+-    if-nez v2, :cond_0
+-
+-    const-string v2, "NEWCO"
+-
+-    invoke-virtual {v2, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
 -    move-result v2
 -
 -    if-eqz v2, :cond_1
@@ -128,6 +128,15 @@ index b552dd1..04feafa 100644
  
      invoke-static {}, Lcom/samsung/android/server/wifi/SemWifiInjector;->getInstance()Lcom/samsung/android/server/wifi/SemWifiInjector;
  
+@@ -505,6 +491,8 @@
+ 
+     const-string v0, "resetting AutoConnect values"
+ 
++    const-string v1, "SemSettingsSoftResetHandler"
++
+     invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+     invoke-static {}, Lcom/samsung/android/server/wifi/SemWifiInjector;->getInstance()Lcom/samsung/android/server/wifi/SemWifiInjector;
 diff --git a/smali/com/samsung/android/server/wifi/ap/SemWifiApBroadcastReceiver.smali b/smali/com/samsung/android/server/wifi/ap/SemWifiApBroadcastReceiver.smali
 index d507df6..11e5795 100644
 --- a/smali/com/samsung/android/server/wifi/ap/SemWifiApBroadcastReceiver.smali
