@@ -369,6 +369,9 @@ HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
 # Fix object capture
 if [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "essi" ]]; then
     if [[ "$(GET_PROP "vendor" "ro.product.vendor.device")" == "a14" ]]; then
+        # The S711B engine only ships Valhall kernels, Mali-G52 needs the Bifrost ones
+        ADD_TO_WORK_DIR "b7sxxx" "system" "system/lib64/libobjectcapture.arcsoft.so" 0 0 644 "u:object_r:system_lib_file:s0"
+        ADD_TO_WORK_DIR "b7sxxx" "system" "system/lib64/libobjectcapture_jni.arcsoft.so" 0 0 644 "u:object_r:system_lib_file:s0"
         HEX_PATCH "$WORK_DIR/system/system/lib64/libobjectcapture_jni.arcsoft.so" \
             "e503162a47020094e022009121008052e203162a" "0500805247020094e02200912100805202008052"
     elif {
