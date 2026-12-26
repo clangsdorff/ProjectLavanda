@@ -1,4 +1,4 @@
-From 88899d449599ad537c366e615ec5c4df75400c25 Mon Sep 17 00:00:00 2001
+From 5af0229bd39d9de649c782251808a0029e234c07 Mon Sep 17 00:00:00 2001
 From: Salvo Giangreco <giangrecosalvo9@gmail.com>
 Date: Sat, 26 Dec 2026 23:11:30 +0300
 Subject: [PATCH] Introduce HideAppListUtils
@@ -9,9 +9,9 @@ Assisted-by: LLM
 Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
  ...uterEngine$$ExternalSyntheticLambda0.smali |  66 ++++
- .../android/server/pm/ComputerEngine.smali    | 356 +++++++++++++++++-
+ .../android/server/pm/ComputerEngine.smali    | 351 ++++++++++++++++++
  .../android/server/wm/ActivityStarter.smali   | 243 +++++++++++-
- 3 files changed, 663 insertions(+), 2 deletions(-)
+ 3 files changed, 659 insertions(+), 1 deletion(-)
  create mode 100644 smali_classes2/com/android/server/pm/ComputerEngine$$ExternalSyntheticLambda0.smali
 
 diff --git a/smali_classes2/com/android/server/pm/ComputerEngine$$ExternalSyntheticLambda0.smali b/smali_classes2/com/android/server/pm/ComputerEngine$$ExternalSyntheticLambda0.smali
@@ -87,7 +87,7 @@ index 0000000..e87876c
 +    .end packed-switch
 +.end method
 diff --git a/smali_classes2/com/android/server/pm/ComputerEngine.smali b/smali_classes2/com/android/server/pm/ComputerEngine.smali
-index b3569b4..f5a5fd3 100644
+index b3569b4..10e92ac 100644
 --- a/smali_classes2/com/android/server/pm/ComputerEngine.smali
 +++ b/smali_classes2/com/android/server/pm/ComputerEngine.smali
 @@ -583,6 +583,20 @@
@@ -267,19 +267,16 @@ index b3569b4..f5a5fd3 100644
      const-wide/16 v1, 0x2000
  
      and-long v1, p2, v1
-@@ -9679,8 +9835,50 @@
+@@ -9681,6 +9837,45 @@
  
-     cmp-long v1, v1, v10
+     if-eqz v1, :cond_4
  
--    if-eqz v1, :cond_4
-+    if-eqz v1, :cond_hma_gpi_sys
-+
 +    iget-object v2, v0, Lcom/android/server/pm/ComputerEngine;->mSettings:Lcom/android/server/pm/ComputerEngine$Settings;
 +
 +    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
 +
 +    move-result v1
- 
++
 +    invoke-static {v1}, Landroid/os/UserHandle;->getAppId(I)I
 +
 +    move-result v1
@@ -312,14 +309,11 @@ index b3569b4..f5a5fd3 100644
 +
 +    goto/16 :goto_20
 +
-+    :cond_hma_gpi_sys
-+    goto :goto_1
-+
 +    :cond_hma_gpi_next
      invoke-interface {v8}, Lcom/android/server/pm/pkg/PackageState;->isSystem()Z
  
      move-result v1
-@@ -20967,6 +21165,29 @@
+@@ -20967,6 +21162,29 @@
      return p0
  .end method
  
@@ -349,7 +343,7 @@ index b3569b4..f5a5fd3 100644
  .method public final isCallerInstallerOfRecord(Lcom/android/server/pm/pkg/AndroidPackage;I)Z
      .locals 0
  
-@@ -21103,6 +21324,63 @@
+@@ -21103,6 +21321,63 @@
      return p0
  .end method
  
@@ -413,7 +407,7 @@ index b3569b4..f5a5fd3 100644
  .method public final isComponentVisibleToInstantApp(ILandroid/content/ComponentName;)Z
      .locals 6
  
-@@ -27627,6 +27905,82 @@
+@@ -27627,6 +27902,82 @@
      return-void
  .end method
  
