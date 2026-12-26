@@ -23,7 +23,9 @@
 
     new-instance p1, Landroidx/activity/result/contract/ActivityResultContracts$StartActivityForResult;
 
-    invoke-direct {p1}, Landroidx/activity/result/contract/ActivityResultContracts$StartActivityForResult;-><init>()V
+    const/4 p2, 0x0
+
+    invoke-direct {p1, p2}, Landroidx/activity/result/contract/ActivityResultContracts$StartActivityForResult;-><init>(I)V
 
     new-instance p2, Lio/mesalabs/unica/settings/pif/PIFCustomPreferenceController$$ExternalSyntheticLambda0;
 
