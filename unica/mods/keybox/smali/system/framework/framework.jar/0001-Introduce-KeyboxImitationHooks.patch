@@ -1,4 +1,4 @@
-From bd98aa84a57541afc7b490313e9056a7a45566ea Mon Sep 17 00:00:00 2001
+From c6423fffaed2c90a5efd193ca4ace011c3c00a23 Mon Sep 17 00:00:00 2001
 From: Salvo Giangreco <giangrecosalvo9@gmail.com>
 Date: Sat, 26 Dec 2026 23:11:22 +0300
 Subject: [PATCH] Introduce KeyboxImitationHooks
@@ -52,10 +52,10 @@ Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
  create mode 100644 smali_classes8/io/mesalabs/unica/KeyboxUtils.smali
 
 diff --git a/smali_classes3/android/security/KeyStore2.smali b/smali_classes3/android/security/KeyStore2.smali
-index 8ee22714..dc9ca21d 100644
+index e913b7a..9415747 100644
 --- a/smali_classes3/android/security/KeyStore2.smali
 +++ b/smali_classes3/android/security/KeyStore2.smali
-@@ -613,7 +613,7 @@
+@@ -558,7 +558,7 @@
  .end method
  
  .method static synthetic blacklist lambda$getSecurityLevel$6(ILandroid/system/keystore2/IKeystoreService;)Landroid/security/KeyStoreSecurityLevel;
@@ -64,8 +64,8 @@ index 8ee22714..dc9ca21d 100644
      .annotation system Ldalvik/annotation/Throws;
          value = {
              Landroid/os/RemoteException;
-@@ -626,9 +626,11 @@
-     .line 309
+@@ -569,9 +569,11 @@
+ 
      invoke-interface {p1, p0}, Landroid/system/keystore2/IKeystoreService;->getSecurityLevel(I)Landroid/system/keystore2/IKeystoreSecurityLevel;
  
 -    move-result-object p0
@@ -79,10 +79,10 @@ index 8ee22714..dc9ca21d 100644
      return-object v0
  .end method
 diff --git a/smali_classes3/android/security/keystore2/KeymasterUtils.smali b/smali_classes3/android/security/keystore2/KeymasterUtils.smali
-index e317bd52..bc883551 100644
+index 69788ff..bb85c31 100644
 --- a/smali_classes3/android/security/keystore2/KeymasterUtils.smali
 +++ b/smali_classes3/android/security/keystore2/KeymasterUtils.smali
-@@ -461,7 +461,22 @@
+@@ -432,7 +432,22 @@
  .method public static blacklist isKeyMintDevice(I)Z
      .locals 4
  
@@ -107,13 +107,13 @@ index e317bd52..bc883551 100644
      const/4 v1, 0x0
  
 diff --git a/smali_classes4/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali b/smali_classes4/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali
-index fbaf9ac6..b13cdd6d 100644
+index 3f9a0c3..eda41a5 100644
 --- a/smali_classes4/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali
 +++ b/smali_classes4/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali
-@@ -165,6 +165,15 @@
+@@ -145,6 +145,15 @@
+         }
      .end annotation
  
-     .line 272
 +        invoke-static {p1, p2}, Lio/mesalabs/unica/KeyboxImitationHooks;->onCreateOperation(Landroid/system/keystore2/KeyDescriptor;[Landroid/hardware/security/keymint/KeyParameter;)Landroid/system/keystore2/CreateOperationResponse;
 +
 +    move-result-object v0
@@ -126,10 +126,10 @@ index fbaf9ac6..b13cdd6d 100644
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -268,6 +277,15 @@
+@@ -232,6 +241,15 @@
+         }
      .end annotation
  
-     .line 396
 +        invoke-static {p1}, Lio/mesalabs/unica/KeyboxImitationHooks;->onDeleteKey(Landroid/system/keystore2/KeyDescriptor;)Z
 +
 +    move-result v0
@@ -142,10 +142,10 @@ index fbaf9ac6..b13cdd6d 100644
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -356,6 +374,15 @@
+@@ -307,6 +325,15 @@
+         }
      .end annotation
  
-     .line 296
 +        invoke-static {p1, p2, p3}, Lio/mesalabs/unica/KeyboxImitationHooks;->onGenerateKey(Landroid/system/keystore2/KeyDescriptor;Landroid/system/keystore2/KeyDescriptor;[Landroid/hardware/security/keymint/KeyParameter;)Landroid/system/keystore2/KeyMetadata;
 +
 +    move-result-object v0
@@ -158,10 +158,10 @@ index fbaf9ac6..b13cdd6d 100644
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -666,6 +693,15 @@
+@@ -572,6 +599,15 @@
+         }
      .end annotation
  
-     .line 322
 +        invoke-static {p1, p3, p5}, Lio/mesalabs/unica/KeyboxImitationHooks;->onImportKey(Landroid/system/keystore2/KeyDescriptor;[Landroid/hardware/security/keymint/KeyParameter;[B)Landroid/system/keystore2/KeyMetadata;
 +
 +    move-result-object v0
@@ -175,13 +175,13 @@ index fbaf9ac6..b13cdd6d 100644
  
      move-result-object v0
 diff --git a/smali_classes4/android/system/keystore2/IKeystoreService$Stub$Proxy.smali b/smali_classes4/android/system/keystore2/IKeystoreService$Stub$Proxy.smali
-index e8e57b05..f3693793 100644
+index 2bf02c0..6aaf6d0 100644
 --- a/smali_classes4/android/system/keystore2/IKeystoreService$Stub$Proxy.smali
 +++ b/smali_classes4/android/system/keystore2/IKeystoreService$Stub$Proxy.smali
-@@ -68,6 +68,15 @@
+@@ -62,6 +62,15 @@
+         }
      .end annotation
  
-     .line 416
 +        invoke-static {p1}, Lio/mesalabs/unica/KeyboxImitationHooks;->onDeleteKey(Landroid/system/keystore2/KeyDescriptor;)Z
 +
 +    move-result v0
@@ -194,10 +194,10 @@ index e8e57b05..f3693793 100644
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -352,6 +361,15 @@
+@@ -307,6 +316,15 @@
+         }
      .end annotation
  
-     .line 352
 +        invoke-static {p1}, Lio/mesalabs/unica/KeyboxImitationHooks;->onGetKeyEntry(Landroid/system/keystore2/KeyDescriptor;)Landroid/system/keystore2/KeyEntryResponse;
 +
 +    move-result-object v0
@@ -210,10 +210,10 @@ index e8e57b05..f3693793 100644
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -444,6 +462,19 @@
+@@ -386,6 +404,19 @@
+         }
      .end annotation
  
-     .line 476
 +        invoke-static {p1}, Lio/mesalabs/unica/KeyboxImitationHooks;->onGetNumberOfEntries(I)Ljava/lang/Integer;
 +
 +    move-result-object v0
@@ -230,10 +230,10 @@ index e8e57b05..f3693793 100644
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -813,6 +844,15 @@
+@@ -700,6 +731,15 @@
+         }
      .end annotation
  
-     .line 394
 +        invoke-static {p1}, Lio/mesalabs/unica/KeyboxImitationHooks;->onListEntries(I)[Landroid/system/keystore2/KeyDescriptor;
 +
 +    move-result-object v0
@@ -246,10 +246,10 @@ index e8e57b05..f3693793 100644
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -908,6 +948,15 @@
+@@ -781,6 +821,15 @@
+         }
      .end annotation
  
-     .line 498
 +        invoke-static {p1, p4}, Lio/mesalabs/unica/KeyboxImitationHooks;->onListEntriesBatched(ILjava/lang/String;)[Landroid/system/keystore2/KeyDescriptor;
 +
 +    move-result-object v0
@@ -262,10 +262,10 @@ index e8e57b05..f3693793 100644
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -1092,6 +1141,15 @@
+@@ -937,6 +986,15 @@
+         }
      .end annotation
  
-     .line 373
 +        invoke-static {p1, p2, p3}, Lio/mesalabs/unica/KeyboxImitationHooks;->onUpdateSubcomponent(Landroid/system/keystore2/KeyDescriptor;[B[B)Z
 +
 +    move-result v0
@@ -279,10 +279,10 @@ index e8e57b05..f3693793 100644
  
      move-result-object v0
 diff --git a/smali_classes4/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC$Mappings.smali b/smali_classes4/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC$Mappings.smali
-index 946b0820..a93a7d3a 100644
+index 7da5e84..581668b 100644
 --- a/smali_classes4/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC$Mappings.smali
 +++ b/smali_classes4/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC$Mappings.smali
-@@ -27,7 +27,19 @@
+@@ -26,7 +26,19 @@
  
  # virtual methods
  .method public blacklist configure(Lcom/android/internal/org/bouncycastle/jcajce/provider/config/ConfigurableProvider;)V
@@ -305,7 +305,7 @@ index 946b0820..a93a7d3a 100644
  .end method
 diff --git a/smali_classes8/io/mesalabs/unica/IKeyboxProvider.smali b/smali_classes8/io/mesalabs/unica/IKeyboxProvider.smali
 new file mode 100644
-index 00000000..7f25d372
+index 0000000..7f25d37
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/IKeyboxProvider.smali
 @@ -0,0 +1,20 @@
@@ -331,7 +331,7 @@ index 00000000..7f25d372
 +.end method
 diff --git a/smali_classes8/io/mesalabs/unica/KeyProviderManager$DefaultKeyboxProvider.smali b/smali_classes8/io/mesalabs/unica/KeyProviderManager$DefaultKeyboxProvider.smali
 new file mode 100644
-index 00000000..e93f587f
+index 0000000..e93f587
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/KeyProviderManager$DefaultKeyboxProvider.smali
 @@ -0,0 +1,697 @@
@@ -1034,7 +1034,7 @@ index 00000000..e93f587f
 +.end method
 diff --git a/smali_classes8/io/mesalabs/unica/KeyProviderManager-IA.smali b/smali_classes8/io/mesalabs/unica/KeyProviderManager-IA.smali
 new file mode 100644
-index 00000000..97cc78c3
+index 0000000..97cc78c
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/KeyProviderManager-IA.smali
 @@ -0,0 +1,3 @@
@@ -1043,7 +1043,7 @@ index 00000000..97cc78c3
 +.source "D8$$SyntheticClass"
 diff --git a/smali_classes8/io/mesalabs/unica/KeyProviderManager.smali b/smali_classes8/io/mesalabs/unica/KeyProviderManager.smali
 new file mode 100644
-index 00000000..e76bf1b9
+index 0000000..e76bf1b
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/KeyProviderManager.smali
 @@ -0,0 +1,91 @@
@@ -1140,7 +1140,7 @@ index 00000000..e76bf1b9
 +.end method
 diff --git a/smali_classes8/io/mesalabs/unica/KeyboxChainGenerator$Digest.smali b/smali_classes8/io/mesalabs/unica/KeyboxChainGenerator$Digest.smali
 new file mode 100644
-index 00000000..c7a0cd3f
+index 0000000..c7a0cd3
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/KeyboxChainGenerator$Digest.smali
 @@ -0,0 +1,141 @@
@@ -1287,7 +1287,7 @@ index 00000000..c7a0cd3f
 +.end method
 diff --git a/smali_classes8/io/mesalabs/unica/KeyboxChainGenerator$KeyGenParameters.smali b/smali_classes8/io/mesalabs/unica/KeyboxChainGenerator$KeyGenParameters.smali
 new file mode 100644
-index 00000000..4d36f345
+index 0000000..4d36f34
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/KeyboxChainGenerator$KeyGenParameters.smali
 @@ -0,0 +1,642 @@
@@ -1935,7 +1935,7 @@ index 00000000..4d36f345
 +.end method
 diff --git a/smali_classes8/io/mesalabs/unica/KeyboxChainGenerator.smali b/smali_classes8/io/mesalabs/unica/KeyboxChainGenerator.smali
 new file mode 100644
-index 00000000..d8f5aa78
+index 0000000..d8f5aa7
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/KeyboxChainGenerator.smali
 @@ -0,0 +1,1586 @@
@@ -3527,7 +3527,7 @@ index 00000000..d8f5aa78
 +.end method
 diff --git a/smali_classes8/io/mesalabs/unica/KeyboxDbHelper.smali b/smali_classes8/io/mesalabs/unica/KeyboxDbHelper.smali
 new file mode 100644
-index 00000000..5154eca6
+index 0000000..5154eca
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/KeyboxDbHelper.smali
 @@ -0,0 +1,546 @@
@@ -4079,7 +4079,7 @@ index 00000000..5154eca6
 +.end method
 diff --git a/smali_classes8/io/mesalabs/unica/KeyboxImitationHooks$1.smali b/smali_classes8/io/mesalabs/unica/KeyboxImitationHooks$1.smali
 new file mode 100644
-index 00000000..3dda8166
+index 0000000..3dda816
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/KeyboxImitationHooks$1.smali
 @@ -0,0 +1,80 @@
@@ -4165,7 +4165,7 @@ index 00000000..3dda8166
 +.end method
 diff --git a/smali_classes8/io/mesalabs/unica/KeyboxImitationHooks.smali b/smali_classes8/io/mesalabs/unica/KeyboxImitationHooks.smali
 new file mode 100644
-index 00000000..b0597234
+index 0000000..b059723
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/KeyboxImitationHooks.smali
 @@ -0,0 +1,2897 @@
@@ -7068,7 +7068,7 @@ index 00000000..b0597234
 +.end method
 diff --git a/smali_classes8/io/mesalabs/unica/KeyboxOperationUtils$BaseOperation.smali b/smali_classes8/io/mesalabs/unica/KeyboxOperationUtils$BaseOperation.smali
 new file mode 100644
-index 00000000..2a318270
+index 0000000..2a31827
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/KeyboxOperationUtils$BaseOperation.smali
 @@ -0,0 +1,172 @@
@@ -7246,7 +7246,7 @@ index 00000000..2a318270
 +.end method
 diff --git a/smali_classes8/io/mesalabs/unica/KeyboxOperationUtils$DecryptOperation.smali b/smali_classes8/io/mesalabs/unica/KeyboxOperationUtils$DecryptOperation.smali
 new file mode 100644
-index 00000000..677942eb
+index 0000000..677942e
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/KeyboxOperationUtils$DecryptOperation.smali
 @@ -0,0 +1,245 @@
@@ -7497,7 +7497,7 @@ index 00000000..677942eb
 +.end method
 diff --git a/smali_classes8/io/mesalabs/unica/KeyboxOperationUtils$KeyAgreementOperation.smali b/smali_classes8/io/mesalabs/unica/KeyboxOperationUtils$KeyAgreementOperation.smali
 new file mode 100644
-index 00000000..2fe64eba
+index 0000000..2fe64eb
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/KeyboxOperationUtils$KeyAgreementOperation.smali
 @@ -0,0 +1,149 @@
@@ -7652,7 +7652,7 @@ index 00000000..2fe64eba
 +.end method
 diff --git a/smali_classes8/io/mesalabs/unica/KeyboxOperationUtils$SignOperation.smali b/smali_classes8/io/mesalabs/unica/KeyboxOperationUtils$SignOperation.smali
 new file mode 100644
-index 00000000..b0db04e8
+index 0000000..b0db04e
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/KeyboxOperationUtils$SignOperation.smali
 @@ -0,0 +1,182 @@
@@ -7840,7 +7840,7 @@ index 00000000..b0db04e8
 +.end method
 diff --git a/smali_classes8/io/mesalabs/unica/KeyboxOperationUtils.smali b/smali_classes8/io/mesalabs/unica/KeyboxOperationUtils.smali
 new file mode 100644
-index 00000000..485902d0
+index 0000000..485902d
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/KeyboxOperationUtils.smali
 @@ -0,0 +1,140 @@
@@ -7986,7 +7986,7 @@ index 00000000..485902d0
 +.end method
 diff --git a/smali_classes8/io/mesalabs/unica/KeyboxUtils$$ExternalSyntheticLambda0.smali b/smali_classes8/io/mesalabs/unica/KeyboxUtils$$ExternalSyntheticLambda0.smali
 new file mode 100644
-index 00000000..ad520932
+index 0000000..ad52093
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/KeyboxUtils$$ExternalSyntheticLambda0.smali
 @@ -0,0 +1,30 @@
@@ -8022,7 +8022,7 @@ index 00000000..ad520932
 +.end method
 diff --git a/smali_classes8/io/mesalabs/unica/KeyboxUtils.smali b/smali_classes8/io/mesalabs/unica/KeyboxUtils.smali
 new file mode 100644
-index 00000000..6cd58670
+index 0000000..6cd5867
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/KeyboxUtils.smali
 @@ -0,0 +1,2194 @@
