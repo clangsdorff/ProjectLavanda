@@ -145,6 +145,13 @@ APPLY_PATCH "system" "system/app/Bluetooth@BP2A.250605.031.A3/Bluetooth.apk" \
     "$MODPATH/head_sar/Bluetooth.apk/0001-Disable-SUPPORT_HEAD_SAR_BACKOFF-support.patch" \
     > /dev/null
 
+# One UI 8.5 services.jar and apps call methods the One UI 8.0 APEX lacks
+DECODE_APK_IN_APEX "$TMP_DIR/unknown/apex_payload/javalib/framework-bluetooth.jar"
+LOG "- Applying \"Add the One UI 8.5 methods missing in framework-bluetooth\" to apex_payload/javalib/framework-bluetooth.jar"
+APPLY_PATCH "system" "system/framework/framework-bluetooth.jar" \
+    "$MODPATH/oneui85_api/framework-bluetooth.jar/0001-Add-the-One-UI-8.5-methods-missing-in-framework-blue.patch" \
+    > /dev/null
+
 # Disable VaultKeeper support
 # Before: [tbnz w8, #0, #0xa8ee70]
 # After: [b #0xa8ee70]
@@ -153,6 +160,7 @@ HEX_PATCH "$TMP_DIR/unknown/apex_payload/lib64/libbluetooth_jni.so" \
     "2897663948050037" "289766392a000014" > /dev/null
 
 BUILD_APK_IN_APEX "$TMP_DIR/unknown/apex_payload/app/Bluetooth@BP2A.250605.031.A3/Bluetooth.apk"
+BUILD_APK_IN_APEX "$TMP_DIR/unknown/apex_payload/javalib/framework-bluetooth.jar"
 BUILD_PAYLOAD
 SIGN_PAYLOAD
 BUILD_APEX "$WORK_DIR/system/system/apex/com.android.bt.apex"

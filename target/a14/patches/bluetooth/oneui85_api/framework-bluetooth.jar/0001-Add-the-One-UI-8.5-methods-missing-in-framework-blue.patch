@@ -1,0 +1,124 @@
+From 449136a98f545e42608bf5465a28c1fc28c008d7 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 23:33:58 +0000
+Subject: [PATCH] Add the One UI 8.5 methods missing in framework-bluetooth
+
+One UI 8.5 services.jar and apps call methods the One UI 8.0
+Bluetooth APEX lacks. setRssiThreshold() fills the 8.0 scan filter
+RSSI value. The rest have no 8.0 counterpart: setScanType() ignores
+its value, the broadcast calls do nothing and the adapter calls
+return false.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ smali/android/bluetooth/BluetoothAdapter.smali | 16 ++++++++++++++++
+ .../bluetooth/BluetoothLeBroadcast.smali       | 18 ++++++++++++++++++
+ .../bluetooth/le/ScanSettings$Builder.smali    | 14 ++++++++++++++
+ 3 files changed, 48 insertions(+)
+
+diff --git a/smali/android/bluetooth/BluetoothAdapter.smali b/smali/android/bluetooth/BluetoothAdapter.smali
+index 55e1c31..fc8c378 100644
+--- a/smali/android/bluetooth/BluetoothAdapter.smali
++++ b/smali/android/bluetooth/BluetoothAdapter.smali
+@@ -7419,6 +7419,14 @@
+     throw v1
+ .end method
+ 
++.method public blacklist getBtLSICalResult()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
+ .method public blacklist getBtREDTxCalResult()Z
+     .locals 4
+ 
+@@ -18949,6 +18957,14 @@
+     throw v0
+ .end method
+ 
++.method public blacklist setBtTasOnOff(I)Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
+ .method public whitelist setDiscoverableTimeout(Ljava/time/Duration;)I
+     .locals 4
+     .annotation runtime Landroid/annotation/SystemApi;
+diff --git a/smali/android/bluetooth/BluetoothLeBroadcast.smali b/smali/android/bluetooth/BluetoothLeBroadcast.smali
+index ceffe8e..3ffe79c 100644
+--- a/smali/android/bluetooth/BluetoothLeBroadcast.smali
++++ b/smali/android/bluetooth/BluetoothLeBroadcast.smali
+@@ -1159,6 +1159,12 @@
+     return-void
+ .end method
+ 
++.method public whitelist pauseBroadcast(I)V
++    .locals 0
++
++    return-void
++.end method
++
+ .method public whitelist registerCallback(Ljava/util/concurrent/Executor;Landroid/bluetooth/BluetoothLeBroadcast$Callback;)V
+     .locals 5
+     .annotation runtime Landroid/annotation/SystemApi;
+@@ -1302,6 +1308,18 @@
+     throw v1
+ .end method
+ 
++.method public whitelist resumeBroadcast(I)V
++    .locals 0
++
++    return-void
++.end method
++
++.method public whitelist setBroadcastAudioMode(I)V
++    .locals 0
++
++    return-void
++.end method
++
+ .method public whitelist startBroadcast(Landroid/bluetooth/BluetoothLeAudioContentMetadata;[B)V
+     .locals 5
+     .annotation runtime Landroid/annotation/SystemApi;
+diff --git a/smali/android/bluetooth/le/ScanSettings$Builder.smali b/smali/android/bluetooth/le/ScanSettings$Builder.smali
+index 75ae79d..62696be 100644
+--- a/smali/android/bluetooth/le/ScanSettings$Builder.smali
++++ b/smali/android/bluetooth/le/ScanSettings$Builder.smali
+@@ -799,6 +799,14 @@
+     throw v0
+ .end method
+ 
++.method public whitelist setRssiThreshold(I)Landroid/bluetooth/le/ScanSettings$Builder;
++    .locals 0
++
++    iput p1, p0, Landroid/bluetooth/le/ScanSettings$Builder;->mScanFilterRssiValue:I
++
++    return-object p0
++.end method
++
+ .method public whitelist setScanMode(I)Landroid/bluetooth/le/ScanSettings$Builder;
+     .locals 3
+ 
+@@ -889,6 +897,12 @@
+     throw v0
+ .end method
+ 
++.method public whitelist setScanType(I)Landroid/bluetooth/le/ScanSettings$Builder;
++    .locals 0
++
++    return-object p0
++.end method
++
+ .method public blacklist setUuid(Landroid/os/ParcelUuid;)Landroid/bluetooth/le/ScanSettings$Builder;
+     .locals 0
+ 
+-- 
+2.43.0
+
