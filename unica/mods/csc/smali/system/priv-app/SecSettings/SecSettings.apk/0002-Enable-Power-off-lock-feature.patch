@@ -1,17 +1,18 @@
-From 9aa75ed04dbdb0aaf5e453b92746b967c21e5be5 Mon Sep 17 00:00:00 2001
+From 2fd075686bc0e36cf282705ced7d1c6ef13e59c5 Mon Sep 17 00:00:00 2001
 From: Salvo Giangreco <giangrecosalvo9@gmail.com>
 Date: Fri, 17 Oct 2025 12:10:38 +0200
 Subject: [PATCH] Enable Power off lock feature
 
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
  .../PowerOffLockPreferenceController.smali    | 20 ++-----------------
  1 file changed, 2 insertions(+), 18 deletions(-)
 
-diff --git a/smali_classes3/com/samsung/android/settings/security/PowerOffLockPreferenceController.smali b/smali_classes3/com/samsung/android/settings/security/PowerOffLockPreferenceController.smali
-index 26b74b598..7bc1621be 100644
---- a/smali_classes3/com/samsung/android/settings/security/PowerOffLockPreferenceController.smali
-+++ b/smali_classes3/com/samsung/android/settings/security/PowerOffLockPreferenceController.smali
-@@ -41,29 +41,13 @@
+diff --git a/smali_classes5/com/samsung/android/settings/security/PowerOffLockPreferenceController.smali b/smali_classes5/com/samsung/android/settings/security/PowerOffLockPreferenceController.smali
+index 177813c..e4fdefd 100644
+--- a/smali_classes5/com/samsung/android/settings/security/PowerOffLockPreferenceController.smali
++++ b/smali_classes5/com/samsung/android/settings/security/PowerOffLockPreferenceController.smali
+@@ -49,29 +49,13 @@
  
      move-result p0
  
@@ -44,5 +45,5 @@ index 26b74b598..7bc1621be 100644
  
      return p0
 -- 
-2.51.0
+2.56.0
 
