@@ -1,16 +1,17 @@
-From be338d9f422852eb887acf4b98339cdc29eca3c4 Mon Sep 17 00:00:00 2001
+From 9d42253b922d1175374b963d3b408a5d113dc5b2 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Wed, 23 Dec 2026 01:03:30 +0000
 Subject: [PATCH] Hide the Wake Bixby side key option
 
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
  .../FunctionKeyWakeBixbyPreferenceController.smali        | 8 ++++++++
  1 file changed, 8 insertions(+)
 
-diff --git a/smali_classes3/com/samsung/android/settings/usefulfeature/functionkey/FunctionKeyWakeBixbyPreferenceController.smali b/smali_classes3/com/samsung/android/settings/usefulfeature/functionkey/FunctionKeyWakeBixbyPreferenceController.smali
-index 18db31c..c43990e 100644
---- a/smali_classes3/com/samsung/android/settings/usefulfeature/functionkey/FunctionKeyWakeBixbyPreferenceController.smali
-+++ b/smali_classes3/com/samsung/android/settings/usefulfeature/functionkey/FunctionKeyWakeBixbyPreferenceController.smali
+diff --git a/smali_classes2/com/samsung/android/settings/usefulfeature/functionkey/FunctionKeyWakeBixbyPreferenceController.smali b/smali_classes2/com/samsung/android/settings/usefulfeature/functionkey/FunctionKeyWakeBixbyPreferenceController.smali
+index e87e6c9..73e18db 100644
+--- a/smali_classes2/com/samsung/android/settings/usefulfeature/functionkey/FunctionKeyWakeBixbyPreferenceController.smali
++++ b/smali_classes2/com/samsung/android/settings/usefulfeature/functionkey/FunctionKeyWakeBixbyPreferenceController.smali
 @@ -67,6 +67,14 @@
  
  
@@ -27,5 +28,5 @@ index 18db31c..c43990e 100644
      .locals 0
  
 -- 
-2.43.0
+2.56.0
 
