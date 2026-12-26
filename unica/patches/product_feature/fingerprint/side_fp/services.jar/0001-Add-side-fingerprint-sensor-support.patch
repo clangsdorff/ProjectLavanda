@@ -1,4 +1,4 @@
-From acc51875f8cdcb58a34fa0b823391baaee4f04dc Mon Sep 17 00:00:00 2001
+From 1fe1fb0f4d63d87c3e72cd5f397982a22cbf3137 Mon Sep 17 00:00:00 2001
 From: Salvo Giangreco <giangrecosalvo9@gmail.com>
 Date: Sat, 30 Aug 2025 16:29:23 +0200
 Subject: [PATCH] Add side fingerprint sensor support
@@ -938,7 +938,7 @@ index 0000000..0f9040a
 +.end method
 diff --git a/smali/com/android/server/biometrics/sensors/fingerprint/SemFpGestureManager.smali b/smali/com/android/server/biometrics/sensors/fingerprint/SemFpGestureManager.smali
 new file mode 100644
-index 0000000..cc6d792
+index 0000000..578d867
 --- /dev/null
 +++ b/smali/com/android/server/biometrics/sensors/fingerprint/SemFpGestureManager.smali
 @@ -0,0 +1,628 @@
@@ -1244,7 +1244,7 @@ index 0000000..cc6d792
 +
 +    iget-object v3, p0, Lcom/android/server/biometrics/sensors/fingerprint/SemFpGestureManager;->mContext:Landroid/content/Context;
 +
-+    invoke-static {v3}, Lcom/android/server/biometrics/Utils;->isFlipFolded(Landroid/content/Context;)Z
++    invoke-static {v3}, Lcom/android/server/biometrics/SemUtils;->isFlipFolded(Landroid/content/Context;)Z
 +
 +    move-result v3
 +
@@ -1383,7 +1383,7 @@ index 0000000..cc6d792
 +    :cond_1
 +    iget-object v1, p0, Lcom/android/server/biometrics/sensors/fingerprint/SemFpGestureManager;->mContext:Landroid/content/Context;
 +
-+    invoke-static {v1, v0}, Lcom/android/server/biometrics/Utils;->unregisterBroadcast(Landroid/content/Context;Landroid/content/BroadcastReceiver;)V
++    invoke-static {v1, v0}, Lcom/android/server/biometrics/SemUtils;->unregisterBroadcast(Landroid/content/Context;Landroid/content/BroadcastReceiver;)V
 +
 +    const/4 v0, 0x0
 +
@@ -1474,7 +1474,7 @@ index 0000000..cc6d792
 +
 +    iget-object v6, p0, Lcom/android/server/biometrics/sensors/fingerprint/SemFpGestureManager;->mH:Landroid/os/Handler;
 +
-+    invoke-static/range {v1 .. v7}, Lcom/android/server/biometrics/Utils;->registerBroadcastAsUser(Landroid/content/Context;Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;Landroid/os/UserHandle;Ljava/lang/String;Landroid/os/Handler;I)V
++    invoke-static/range {v1 .. v7}, Lcom/android/server/biometrics/SemUtils;->registerBroadcastAsUser(Landroid/content/Context;Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;Landroid/os/UserHandle;Ljava/lang/String;Landroid/os/Handler;I)V
 +
 +    return-void
 +.end method
@@ -1842,5 +1842,5 @@ index 841f6a4..722a61c 100644
  
      move-result-object v0
 -- 
-2.56.0
+2.43.0
 
