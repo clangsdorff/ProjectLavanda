@@ -1,0 +1,4 @@
+# Samsung init.mglru.sh disables MGLRU when int(MemTotal / 1024 / 1024) < 4,
+# misclassifying 4 GB devices (~3.6 GiB usable) and overriding CONFIG_LRU_GEN_ENABLED=y.
+on boot
+    write /sys/kernel/mm/lru_gen/enabled 7
