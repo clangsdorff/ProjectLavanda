@@ -1,0 +1,194 @@
+From 4f690cf93bdd5a42a211665471f983c5f32a2bc8 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 12:26:36 +0300
+Subject: [PATCH] Change the volume on tap in the QS bar without a tile
+
+The plain VolumeBar disables taps. Enable them, clearing the default mask
+bit, and reuse the spring. Its drag never stops a running spring, so do
+that before following the finger.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../ui/panel/SecVolumeBarViewModel.smali      | 95 +++++++++++++++++++
+ ...olumeBarKt$$ExternalSyntheticLambda0.smali | 21 +++-
+ .../quicksetting/ui/tiles/VolumeBarKt.smali   |  4 +-
+ 3 files changed, 116 insertions(+), 4 deletions(-)
+
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel.smali
+index 25a8aa4..0dd7a1e 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel.smali
+@@ -496,6 +496,28 @@
+ 
+ 
+ # virtual methods
++.method public final dragProgressLevel(F)V
++    .locals 2
++
++    iget-object v0, p0, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel;->mainThreadHandler$delegate:Lkotlin/Lazy;
++
++    invoke-interface {v0}, Lkotlin/Lazy;->getValue()Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Landroid/os/Handler;
++
++    iget-object v1, p0, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel;->recheckCallback:Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel$recheckCallback$1;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    invoke-virtual {p0}, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel;->stopProgressSpring()V
++
++    invoke-virtual {p0, p1}, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel;->setProgressLevel(F)V
++
++    return-void
++.end method
++
+ .method public final isSmartViewEnabled()Z
+     .locals 2
+ 
+@@ -790,6 +812,79 @@
+     return-void
+ .end method
+ 
++.method public final tapPlainProgressLevel(F)V
++    .locals 4
++
++    invoke-virtual {p0}, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel;->isSmartViewEnabled()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_1
++
++    iget-object v0, p0, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel;->volumeManager:Lcom/android/systemui/audio/soundcraft/interfaces/volume/VolumeManager;
++
++    iget-object v0, v0, Lcom/android/systemui/audio/soundcraft/interfaces/volume/VolumeManager;->displayManagerWrapper:Lcom/android/systemui/volume/util/DisplayManagerWrapper;
++
++    invoke-virtual {v0}, Lcom/android/systemui/volume/util/DisplayManagerWrapper;->getSmartViewDeviceName()Ljava/lang/String;
++
++    move-result-object v0
++
++    filled-new-array {v0}, [Ljava/lang/Object;
++
++    move-result-object v0
++
++    iget-boolean v1, p0, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel;->isTabletModel:Z
++
++    if-eqz v1, :cond_0
++
++    const v1, 0x7e131870
++
++    goto :goto_0
++
++    :cond_0
++    const v1, 0x7e13186f
++
++    :goto_0
++    iget-object v2, p0, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel;->sceneViewModel:Lcom/android/systemui/samsung/quicksetting/ui/panel/QuickSettingSceneViewModel;
++
++    iget-object v2, v2, Lcom/android/systemui/samsung/quicksetting/ui/panel/QuickSettingSceneViewModel;->context:Landroid/content/Context;
++
++    invoke-virtual {v2, v1, v0}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
++
++    move-result-object v0
++
++    const/4 v1, 0x0
++
++    invoke-static {v2, v0, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
++
++    return-void
++
++    :cond_1
++    invoke-virtual {p0, p1}, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel;->tapProgressLevel(F)V
++
++    iget-object v0, p0, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel;->mainThreadHandler$delegate:Lkotlin/Lazy;
++
++    invoke-interface {v0}, Lkotlin/Lazy;->getValue()Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Landroid/os/Handler;
++
++    iget-object v1, p0, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel;->recheckCallback:Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel$recheckCallback$1;
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    const-wide/16 v2, 0x3e8
++
++    invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++
++    return-void
++.end method
++
+ .method public final volumeToProgressValue(I)F
+     .locals 2
+ 
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/VolumeBarKt$$ExternalSyntheticLambda0.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/VolumeBarKt$$ExternalSyntheticLambda0.smali
+index 3c0bf81..d522033 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/VolumeBarKt$$ExternalSyntheticLambda0.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/VolumeBarKt$$ExternalSyntheticLambda0.smali
+@@ -42,7 +42,13 @@
+ 
+     iget-object p0, p0, Lcom/android/systemui/samsung/quicksetting/domain/model/items/VolumeBar;->viewModel:Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel;
+ 
+-    invoke-virtual {p0, p1}, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel;->setProgressLevel(F)V
++    sget-boolean v0, Lcom/android/systemui/samsung/quicksetting/ui/tiles/IconProgressBarKt$$ExternalSyntheticLambda10;->isTap:Z
++
++    if-nez v0, :cond_0
++
++    invoke-virtual {p0, p1}, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel;->dragProgressLevel(F)V
++
++    :cond_0
+ 
+     sget-object p0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
+ 
+@@ -51,7 +57,18 @@
+     :pswitch_0
+     iget-object p0, p0, Lcom/android/systemui/samsung/quicksetting/domain/model/items/VolumeBar;->viewModel:Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel;
+ 
+-    invoke-virtual {p0, p1}, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel;->setProgressLevel(F)V
++    sget-boolean v0, Lcom/android/systemui/samsung/quicksetting/ui/tiles/IconProgressBarKt$$ExternalSyntheticLambda10;->isTap:Z
++
++    if-eqz v0, :cond_1
++
++    invoke-virtual {p0, p1}, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel;->tapPlainProgressLevel(F)V
++
++    goto :goto_0
++
++    :cond_1
++    invoke-virtual {p0, p1}, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecVolumeBarViewModel;->dragProgressLevel(F)V
++
++    :goto_0
+ 
+     sget-object p0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
+ 
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/VolumeBarKt.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/VolumeBarKt.smali
+index 13529a2..0d6a6da 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/VolumeBarKt.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/VolumeBarKt.smali
+@@ -543,7 +543,7 @@
+ 
+     const/16 v29, 0x30
+ 
+-    const v30, 0x1eff8
++    const v30, 0x1cff8
+ 
+     move-object/from16 v26, v2
+ 
+@@ -571,7 +571,7 @@
+ 
+     const/4 v14, 0x0
+ 
+-    const/16 v16, 0x0
++    const/16 v16, 0x1
+ 
+     const/16 v17, 0x0
+ 
+-- 
+2.56.0
+
