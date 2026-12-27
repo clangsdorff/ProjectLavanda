@@ -63,6 +63,8 @@ system/priv-app/IntelligentDynamicFpsService
 # Application recommendations
 SYSTEM_DEBLOAT+="
 system/app/MAPSAgent
+system/etc/permissions/privapp-permissions-com.samsung.android.app.omcagent.xml
+system/priv-app/OMCAgent5
 "
 
 # AppUpdateCenter
