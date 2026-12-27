@@ -428,14 +428,6 @@
 
     move-result v1
 
-    const-string v2, "pm.dexopt.bg-dexopt"
-
-    const-string v3, "speed-profile"
-
-    invoke-static {v2, v3}, Landroid/os/SystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v2
-
     const-class v3, Landroid/os/PowerManager;
 
     invoke-virtual {p0, v3}, Lio/mesalabs/unica/settings/extra/DexoptService;->getSystemService(Ljava/lang/Class;)Ljava/lang/Object;
@@ -513,25 +505,26 @@
 
     check-cast v5, Ljava/lang/String;
 
-    const/4 v9, 0x1
+    const/4 v6, 0x0
 
-    const/4 v10, 0x0
+    invoke-interface {v4, v5, v6}, Landroid/content/pm/IPackageManager;->performDexOptForADCP(Ljava/lang/String;Z)I
 
-    const/4 v6, 0x1
-
-    const/4 v8, 0x0
-
-    move-object v7, v2
-
-    invoke-interface/range {v4 .. v10}, Landroid/content/pm/IPackageManager;->performDexOptMode(Ljava/lang/String;ZLjava/lang/String;ZZLjava/lang/String;)Z
+    move-result v4
     :try_end_5e
     .catch Ljava/lang/Exception; {:try_start_4c .. :try_end_5e} :catch_5f
 
-    goto :goto_77
+    const/16 v5, 0x1e
+
+    if-lt v4, v5, :cond_77
+
+    const/4 v4, 0x0
+
+    goto :goto_60
 
     :catch_5f
     move-exception v4
 
+    :goto_60
     invoke-interface {v0, v13}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
     move-result-object v5
@@ -552,7 +545,7 @@
 
     invoke-static {v11, v5, v4}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
-    :goto_77
+    :cond_77
     add-int/lit8 v13, v13, 0x1
 
     goto :goto_24
