@@ -1,2 +1,0 @@
-on init
-    write /dev/cpuctl/background/cpu.shares 512
