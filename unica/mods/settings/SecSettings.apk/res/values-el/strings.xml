@@ -4,6 +4,7 @@
     <string name="unica_allow_sdkbypass_title">Απενεργοποίηση αποκλεισμού χαμηλού Target SDK</string>
     <string name="unica_animation_speed_off">Ανενεργό</string>
     <string name="unica_animation_speed_title">Ταχύτητα κίνησης</string>
+    <string name="unica_apply_spoof_changes">Εφαρμογή αλλαγών spoof</string>
     <string name="unica_asks_title">Απενεργοποίηση ASKS</string>
     <string name="unica_clear_blur_summary">Χρησιμοποιεί πιο διαυγή και λιγότερο αδιαφανή καμπύλη θόλωσης όταν η ζωντανή θόλωση είναι απενεργοποιημένη.</string>
     <string name="unica_clear_blur_title">Διαυγής καταγεγραμμένη θόλωση</string>
@@ -20,8 +21,6 @@
     <string name="unica_extra_settings_title">Πρόσθετες ρυθμίσεις</string>
     <string name="unica_games_spoof_title">Ξεκλείδωμα υψηλότερου FPS στα παιχνίδια</string>
     <string name="unica_gphotos_title">Απεριόριστος αποθηκευτικός χώρος στο Google Photos</string>
-    <string name="unica_hma_summary">Αποτρέπει τις εφαρμογές από το να ανιχνεύουν άλλες εγκατεστημένες εφαρμογές.</string>
-    <string name="unica_hma_title">Απόκρυψη εγκατεστημένων εφαρμογών</string>
     <string name="unica_hide_dev_title">Απόκρυψη κατάστασης προγραμματιστή</string>
     <string name="unica_keybox_clear_title">Διαγραφή δεδομένων Keybox</string>
     <string name="unica_keybox_load_title">Εισαγωγή αρχείου Keybox XML</string>
@@ -57,7 +56,12 @@
     <string name="unica_pif_update_title">Ενημέρωση Play Integrity Fix</string>
     <string name="unica_rom_version_title">Έκδοση ROM</string>
     <string name="unica_secure_ss_title">Να επιτρέπονται τα στιγμιότυπα σε ασφαλείς εφαρμογές</string>
+    <string name="unica_selected_applications_title">Επιλεγμένες εφαρμογές</string>
     <string name="unica_settings_title">Ρυθμίσεις UN1CA</string>
+    <string name="unica_spoof_apps_footer">Για να εφαρμόσετε τις αλλαγές, κλείστε και ανοίξτε ξανά τις επιλεγμένες εφαρμογές ή πατήστε το μενού με τις τρεις τελείες στις Επιλεγμένες εφαρμογές και πατήστε Εφαρμογή αλλαγών spoof.</string>
+    <string name="unica_spoof_apps_title">Εφαρμογές spoof</string>
+    <string name="unica_spoof_codename_title">Κωδικό όνομα spoof</string>
+    <string name="unica_spoof_model_title">Μοντέλο spoof</string>
     <string name="unica_ss_detection_title">Απενεργοποίηση ανίχνευσης στιγμιότυπου οθόνης</string>
     <string name="unica_spoof_settings_title">Ρυθμίσεις πλαστογράφησης</string>
     <string name="unica_ui_settings_title">Ρυθμίσεις διεπαφής</string>

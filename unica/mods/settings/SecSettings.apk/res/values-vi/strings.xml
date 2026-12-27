@@ -4,6 +4,7 @@
     <string name="unica_allow_sdkbypass_title">Cho phép cài đặt ứng dụng dành cho Android cũ</string>
     <string name="unica_animation_speed_off">Tắt</string>
     <string name="unica_animation_speed_title">Tốc độ hoạt ảnh</string>
+    <string name="unica_apply_spoof_changes">Áp dụng thay đổi làm giả</string>
     <string name="unica_asks_title">Vô hiệu hóa ASKS</string>
     <string name="unica_clear_blur_summary">Sử dụng đường cong làm mờ trong và ít đục hơn khi hiệu ứng làm mờ trực tiếp bị tắt.</string>
     <string name="unica_clear_blur_title">Làm mờ chụp trong hơn</string>
@@ -20,8 +21,6 @@
     <string name="unica_extra_settings_title">Cài đặt bổ sung</string>
     <string name="unica_games_spoof_title">Mở khóa lựa chọn FPS cao trong trò chơi</string>
     <string name="unica_gphotos_title">Không giới hạn lưu trữ trên Google Photos</string>
-    <string name="unica_hma_summary">Ngăn ứng dụng phát hiện các ứng dụng khác đã cài đặt.</string>
-    <string name="unica_hma_title">Ẩn các ứng dụng đã cài đặt</string>
     <string name="unica_hide_dev_title">Ẩn trạng thái nhà phát triển</string>
     <string name="unica_keybox_clear_title">Xóa dữ liệu keybox</string>
     <string name="unica_keybox_load_title">Nhập tệp XML keybox</string>
@@ -57,7 +56,12 @@
     <string name="unica_pif_update_title">Cập nhật Play Integrity Fix</string>
     <string name="unica_rom_version_title">Phiên bản ROM</string>
     <string name="unica_secure_ss_title">Cho phép chụp ảnh màn hình mọi ứng dụng</string>
+    <string name="unica_selected_applications_title">Ứng dụng đã chọn</string>
     <string name="unica_settings_title">Cài đặt UN1CA</string>
+    <string name="unica_spoof_apps_footer">Để áp dụng thay đổi, hãy đóng và mở lại các ứng dụng đã chọn, hoặc nhấn vào menu ba chấm trong Ứng dụng đã chọn rồi nhấn Áp dụng thay đổi làm giả.</string>
+    <string name="unica_spoof_apps_title">Ứng dụng làm giả</string>
+    <string name="unica_spoof_codename_title">Tên mã làm giả</string>
+    <string name="unica_spoof_model_title">Mô hình làm giả</string>
     <string name="unica_ss_detection_title">Vô hiệu hóa phát hiện chụp màn hình</string>
     <string name="unica_spoof_settings_title">Cài đặt làm giả</string>
     <string name="unica_ui_settings_title">Cài đặt giao diện người dùng</string>

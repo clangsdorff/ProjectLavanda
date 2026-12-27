@@ -4,6 +4,7 @@
     <string name="unica_allow_sdkbypass_title">Onemogući blokiranje aplikacija sa starim ciljnim SDK-om</string>
     <string name="unica_animation_speed_off">Isključeno</string>
     <string name="unica_animation_speed_title">Brzina animacije</string>
+    <string name="unica_apply_spoof_changes">Primeni Spoof promene</string>
     <string name="unica_asks_title">Onemogući ASKS</string>
     <string name="unica_clear_blur_summary">Koristi providniju i manje neprozirnu krivu zamućenja kada je zamućenje uživo isključeno.</string>
     <string name="unica_clear_blur_title">Providnije snimljeno zamućenje</string>
@@ -20,8 +21,6 @@
     <string name="unica_extra_settings_title">Dodatna podešavanja</string>
     <string name="unica_games_spoof_title">Otključaj veći FPS u igrama</string>
     <string name="unica_gphotos_title">Beskonačan prostor na Google Photos</string>
-    <string name="unica_hma_summary">Spreči aplikacije da otkrivaju druge instalirane aplikacije.</string>
-    <string name="unica_hma_title">Sakrij instalirane aplikacije</string>
     <string name="unica_hide_dev_title">Sakrij status programera</string>
     <string name="unica_keybox_clear_title">Obriši podatke za keybox</string>
     <string name="unica_keybox_load_title">Uvezi keybox XML datoteku</string>
@@ -57,7 +56,12 @@
     <string name="unica_pif_update_title">Ažuriraj Play Integrity Fix</string>
     <string name="unica_rom_version_title">ROM verzija</string>
     <string name="unica_secure_ss_title">Dozvoli siguran snimak ekrana</string>
+    <string name="unica_selected_applications_title">Izabrane aplikacije</string>
     <string name="unica_settings_title">UN1CA Podešavanja</string>
+    <string name="unica_spoof_apps_footer">Da biste primenili promene, zatvorite i ponovo otvorite izabrane aplikacije ili dodirnite meni sa tri tačke u stavci Izabrane aplikacije i dodirnite Primeni Spoof promene.</string>
+    <string name="unica_spoof_apps_title">Spoof aplikacije</string>
+    <string name="unica_spoof_codename_title">Spoof kodno ime</string>
+    <string name="unica_spoof_model_title">Spoof model</string>
     <string name="unica_ss_detection_title">Onemogući otkrivanje snimanja ekrana</string>
     <string name="unica_spoof_settings_title">Podešavanja lažiranja</string>
     <string name="unica_ui_settings_title">UI podešavanja</string>

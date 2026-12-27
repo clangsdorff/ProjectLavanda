@@ -4,6 +4,7 @@
     <string name="unica_allow_sdkbypass_title">Habilitar instalação de aplicativos para versões anteriores do Android</string>
     <string name="unica_animation_speed_off">Desativado</string>
     <string name="unica_animation_speed_title">Velocidade das animações</string>
+    <string name="unica_apply_spoof_changes">Aplicar alterações de spoof</string>
     <string name="unica_asks_title">Desabilitar ASKS</string>
     <string name="unica_clear_blur_summary">Usa uma curva de desfoque mais clara e menos opaca quando o desfoque em tempo real está desativado.</string>
     <string name="unica_clear_blur_title">Desfoque capturado nítido</string>
@@ -20,8 +21,6 @@
     <string name="unica_extra_settings_title">Configurações extras</string>
     <string name="unica_games_spoof_title">Desbloquear FPS em jogos</string>
     <string name="unica_gphotos_title">Armazenamento ilimitado no Google Fotos</string>
-    <string name="unica_hma_summary">Impedir que apps detectem outros apps.</string>
-    <string name="unica_hma_title">Ocultar apps instalados</string>
     <string name="unica_hide_dev_title">Ocultar status de desenvolvedor</string>
     <string name="unica_keybox_clear_title">Excluir dados da keybox</string>
     <string name="unica_keybox_load_title">Importar keybox de um arquivo XML</string>
@@ -57,7 +56,12 @@
     <string name="unica_pif_update_title">Atualizar Play Integrity Fix</string>
     <string name="unica_rom_version_title">Versão da ROM</string>
     <string name="unica_secure_ss_title">Permitir captura de tela segura</string>
+    <string name="unica_selected_applications_title">Aplicativos selecionados</string>
     <string name="unica_settings_title">Configurações da UN1CA</string>
+    <string name="unica_spoof_apps_footer">Para aplicar as alterações, feche e reabra os aplicativos selecionados ou toque no menu de três pontos em Aplicativos selecionados e toque em Aplicar alterações de spoof.</string>
+    <string name="unica_spoof_apps_title">Apps de spoof</string>
+    <string name="unica_spoof_codename_title">Nome de código de spoof</string>
+    <string name="unica_spoof_model_title">Modelo de spoof</string>
     <string name="unica_ss_detection_title">Desativar detecção de captura de tela</string>
     <string name="unica_spoof_settings_title">Configurações de spoof</string>
     <string name="unica_ui_settings_title">Configurações da interface</string>

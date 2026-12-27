@@ -20,8 +20,6 @@
     <string name="unica_extra_settings_title">"Qo'shimcha sozlamalar"</string>
     <string name="unica_games_spoof_title">"O'yinlarda yuqori FPS ni ochish"</string>
     <string name="unica_gphotos_title">Google Photos da cheklanmagan joy</string>
-    <string name="unica_hma_summary">"Ilovalar boshqa o'rnatilgan ilovalarni aniqlay olmasin."</string>
-    <string name="unica_hma_title">"O'rnatilgan ilovalarni yashirish"</string>
     <string name="unica_hide_dev_title">Dasturchi rejimini yashirish</string>
     <string name="unica_keybox_clear_title">"Keybox ma'lumotlarini o'chirish"</string>
     <string name="unica_keybox_load_title">Keybox XML faylini import qilish</string>

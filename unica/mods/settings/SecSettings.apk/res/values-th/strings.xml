@@ -3,6 +3,7 @@
     <string name="unica_allow_downgrade_title">อนุญาตให้ติดตั้งแอพที่เวอร์ชั่นเก่ากว่า</string>
     <string name="unica_animation_speed_off">ปิด</string>
     <string name="unica_animation_speed_title">ความเร็วภาพเคลื่อนไหว</string>
+    <string name="unica_apply_spoof_changes">ใช้การเปลี่ยนแปลงสปูฟ</string>
     <string name="unica_asks_title">ปิด ASKS</string>
     <string name="unica_clear_blur_summary">ใช้เส้นโค้งเบลอที่ใสขึ้นและทึบน้อยลงเมื่อปิดใช้งาน live blur</string>
     <string name="unica_clear_blur_title">เบลอแบบจับภาพโปร่งใส</string>
@@ -27,7 +28,12 @@
     <string name="unica_pif_toast_updated">อัพเดทเสร็จสมบูรณ์</string>
     <string name="unica_rom_version_title">เวอรชั่นรอม</string>
     <string name="unica_secure_ss_title">อนุญาตให้ถ่ายภาพหน้าจอในแอพที่ไม่อนุญาต</string>
+    <string name="unica_selected_applications_title">แอปที่เลือก</string>
     <string name="unica_settings_title">การตั้งค่า UN1CA</string>
+    <string name="unica_spoof_apps_footer">หากต้องการใช้การเปลี่ยนแปลง ให้ปิดและเปิดแอปที่เลือกอีกครั้ง หรือแตะเมนูสามจุดในแอปที่เลือก แล้วแตะใช้การเปลี่ยนแปลงสปูฟ</string>
+    <string name="unica_spoof_apps_title">แอปสปูฟ</string>
+    <string name="unica_spoof_codename_title">ชื่อรหัสสปูฟ</string>
+    <string name="unica_spoof_model_title">โมเดลสปูฟ</string>
     <string name="unica_spoof_settings_title">การตั้งค่าสปูฟ</string>
     <string name="unica_ui_settings_title">การตั้งค่า UI</string>
     <string name="unica_updates_title">อัพเดท UN1CA</string>

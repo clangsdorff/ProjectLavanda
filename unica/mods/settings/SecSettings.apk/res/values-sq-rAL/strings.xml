@@ -4,6 +4,7 @@
     <string name="unica_allow_sdkbypass_title">Çaktivizo bllokimin për SDK me target të ulët</string>
     <string name="unica_animation_speed_off">Joaktiv</string>
     <string name="unica_animation_speed_title">Shpejtësia e animacionit</string>
+    <string name="unica_apply_spoof_changes">Apliko ndryshimet e maskimit</string>
     <string name="unica_asks_title">Çaktivizo ASKS</string>
     <string name="unica_clear_blur_summary">Përdor një kurbë turbullimi më të qartë dhe më pak opake kur turbullimi në kohë reale është i çaktivizuar.</string>
     <string name="unica_clear_blur_title">Turbullim i kapur i qartë</string>
@@ -20,8 +21,6 @@
     <string name="unica_extra_settings_title">Cilësimet ekstra</string>
     <string name="unica_games_spoof_title">Aktivizo FPS të lartë në lojra</string>
     <string name="unica_gphotos_title">Hapësirë ruajtjeje e pakufizuar në Google Photos</string>
-    <string name="unica_hma_summary">Ndalo aplikacionet të shohin aplikacionet e tjera të instaluara.</string>
-    <string name="unica_hma_title">Fshih aplikacionet e instaluara</string>
     <string name="unica_hide_dev_title">Fshih statusin e zhvilluesit</string>
     <string name="unica_keybox_clear_title">Fshi të dhënat e keybox-it</string>
     <string name="unica_keybox_load_title">Importo skedarin XML të keybox-it</string>
@@ -57,7 +56,12 @@
     <string name="unica_pif_update_title">Përditëso Play Integrity Fix</string>
     <string name="unica_rom_version_title">Versioni i ROM</string>
     <string name="unica_secure_ss_title">Lejo pamjen e çastit të sigurt</string>
+    <string name="unica_selected_applications_title">Aplikacionet e zgjedhura</string>
     <string name="unica_settings_title">Cilësimet e UN1CA</string>
+    <string name="unica_spoof_apps_footer">Për të aplikuar ndryshimet, mbyllni dhe rihapni aplikacionet e zgjedhura, ose trokitni menunë me tre pika te Aplikacionet e zgjedhura dhe trokitni Apliko ndryshimet e maskimit.</string>
+    <string name="unica_spoof_apps_title">Aplikacionet e maskimit</string>
+    <string name="unica_spoof_codename_title">Emri i koduar i maskimit</string>
+    <string name="unica_spoof_model_title">Modeli i maskimit</string>
     <string name="unica_ss_detection_title">Çaktivizo zbulimin e kapjes së ekranit</string>
     <string name="unica_spoof_settings_title">Cilësimet e maskimit</string>
     <string name="unica_ui_settings_title">Cilësimet e UI</string>

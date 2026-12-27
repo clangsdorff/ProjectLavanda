@@ -4,6 +4,7 @@
     <string name="unica_allow_sdkbypass_title">允許安裝低版本SDK應用程式</string>
     <string name="unica_animation_speed_off">關閉</string>
     <string name="unica_animation_speed_title">動畫速度</string>
+    <string name="unica_apply_spoof_changes">套用偽裝變更</string>
     <string name="unica_asks_title">禁用系統應用程式簽名檢查</string>
     <string name="unica_clear_blur_summary">關閉即時模糊時使用更通透、不透明度較低的模糊曲線。</string>
     <string name="unica_clear_blur_title">通透擷取模糊</string>
@@ -20,8 +21,6 @@
     <string name="unica_extra_settings_title">額外設定</string>
     <string name="unica_games_spoof_title">解鎖遊戲FPS</string>
     <string name="unica_gphotos_title">Google 相簿無限備份</string>
-    <string name="unica_hma_summary">阻止應用程式偵測到其他已安裝的應用程式。</string>
-    <string name="unica_hma_title">隱藏已安裝的應用程式</string>
     <string name="unica_hide_dev_title">隱藏開發者狀態</string>
     <string name="unica_keybox_clear_title">刪除 keybox 資料</string>
     <string name="unica_keybox_load_title">匯入 keybox XML 檔案</string>
@@ -57,7 +56,12 @@
     <string name="unica_pif_update_title">更新 Play Integrity Fix</string>
     <string name="unica_rom_version_title">ROM 版本</string>
     <string name="unica_secure_ss_title">強制允許截圖</string>
+    <string name="unica_selected_applications_title">已選應用程式</string>
     <string name="unica_settings_title">UN1CA 設定</string>
+    <string name="unica_spoof_apps_footer">若要套用變更，請關閉並重新開啟所選應用程式，或在已選應用程式中輕觸三點選單，然後輕觸套用偽裝變更。</string>
+    <string name="unica_spoof_apps_title">偽裝應用程式</string>
+    <string name="unica_spoof_codename_title">偽裝代號</string>
+    <string name="unica_spoof_model_title">偽裝型號</string>
     <string name="unica_ss_detection_title">關閉螢幕擷取偵測</string>
     <string name="unica_spoof_settings_title">偽裝設定</string>
     <string name="unica_ui_settings_title">UI 設定</string>

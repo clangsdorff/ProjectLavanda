@@ -4,6 +4,7 @@
     <string name="unica_allow_sdkbypass_title">Онемогући блокирање апликација са старим циљним SDK-ом</string>
     <string name="unica_animation_speed_off">Искључено</string>
     <string name="unica_animation_speed_title">Брзина анимације</string>
+    <string name="unica_apply_spoof_changes">Примени промене за лажирање</string>
     <string name="unica_asks_title">Онемогући ASKS</string>
     <string name="unica_clear_blur_summary">Користи провиднију и мање непрозирну криву замућења када је замућење уживо искључено.</string>
     <string name="unica_clear_blur_title">Провидније снимљено замућење</string>
@@ -20,8 +21,6 @@
     <string name="unica_extra_settings_title">Додатна подешавања</string>
     <string name="unica_games_spoof_title">Откључај већи FPS у играма</string>
     <string name="unica_gphotos_title">Неограничен простор у Google Фотографијама</string>
-    <string name="unica_hma_summary">Спречи апликације да откривају друге инсталиране апликације.</string>
-    <string name="unica_hma_title">Сакриј инсталиране апликације</string>
     <string name="unica_hide_dev_title">Сакриј статус програмера</string>
     <string name="unica_keybox_clear_title">Обриши податке за keybox</string>
     <string name="unica_keybox_load_title">Увези XML за keybox</string>
@@ -57,7 +56,12 @@
     <string name="unica_pif_update_title">Ажурирај Play Integrity Fix</string>
     <string name="unica_rom_version_title">ROM верзија</string>
     <string name="unica_secure_ss_title">Дозволи сигуран снимак екрана</string>
+    <string name="unica_selected_applications_title">Изабране апликације</string>
     <string name="unica_settings_title">UN1CA подешавања</string>
+    <string name="unica_spoof_apps_footer">Да бисте применили промене, затворите и поново отворите изабране апликације или додирните мени са три тачке у Изабране апликације и додирните Примени промене за лажирање.</string>
+    <string name="unica_spoof_apps_title">Апликације за лажирање</string>
+    <string name="unica_spoof_codename_title">Кодно име за лажирање</string>
+    <string name="unica_spoof_model_title">Модел за лажирање</string>
     <string name="unica_ss_detection_title">Онемогући откривање снимања екрана</string>
     <string name="unica_spoof_settings_title">Подешавања лажирања</string>
     <string name="unica_ui_settings_title">UI подешавања</string>
