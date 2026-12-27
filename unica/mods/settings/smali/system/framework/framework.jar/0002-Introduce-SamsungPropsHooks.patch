@@ -1,13 +1,14 @@
-From 41191d6d19ec34ae5109dc4b97bd7db418cc14cf Mon Sep 17 00:00:00 2001
+From 57d609644552a12de3c86f3c33e4d82cfd7eb666 Mon Sep 17 00:00:00 2001
 From: Salvo Giangreco <giangrecosalvo9@gmail.com>
 Date: Fri, 24 Oct 2025 11:59:09 +0200
 Subject: [PATCH] Introduce SamsungPropsHooks
 
 UN1CA: this patch is not complete! Please check unica/mods/settings/customize.sh for more info.
+Signed-off-by: Salvo Giangreco <giangrecosalvo9@gmail.com>
 ---
  .../android/os/SemSystemProperties.smali      |  11 +-
- .../io/mesalabs/unica/SamsungPropsHooks.smali | 646 ++++++++++++++++++
- 2 files changed, 656 insertions(+), 1 deletion(-)
+ .../io/mesalabs/unica/SamsungPropsHooks.smali | 700 ++++++++++++++++++
+ 2 files changed, 710 insertions(+), 1 deletion(-)
  create mode 100644 smali_classes6/io/mesalabs/unica/SamsungPropsHooks.smali
 
 diff --git a/smali_classes3/android/os/SemSystemProperties.smali b/smali_classes3/android/os/SemSystemProperties.smali
@@ -35,10 +36,10 @@ index d40468a0..626ff234 100644
      move-result-object p0
 diff --git a/smali_classes6/io/mesalabs/unica/SamsungPropsHooks.smali b/smali_classes6/io/mesalabs/unica/SamsungPropsHooks.smali
 new file mode 100644
-index 00000000..1e54bb41
+index 00000000..4c150edc
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/SamsungPropsHooks.smali
-@@ -0,0 +1,646 @@
+@@ -0,0 +1,700 @@
 +.class public final Lio/mesalabs/unica/SamsungPropsHooks;
 +.super Ljava/lang/Object;
 +.source "SamsungPropsHooks.java"
@@ -363,16 +364,6 @@ index 00000000..1e54bb41
 +    goto :goto_3
 +
 +    :cond_8
-+    sget-object p0, Landroid/os/Build;->MODEL:Ljava/lang/String;
-+
-+    const-string v1, "SM-S901"
-+
-+    invoke-virtual {p0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
-+
-+    move-result p0
-+
-+    if-eqz p0, :cond_a
-+
 +    sget-boolean p0, Lio/mesalabs/unica/SamsungPropsHooks;->sIsUserApp:Z
 +
 +    if-eqz p0, :cond_a
@@ -401,7 +392,71 @@ index 00000000..1e54bb41
 +
 +    move-result-object p0
 +
++    invoke-static {p0}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_b
++
++    sget-object v1, Landroid/os/Build;->MODEL:Ljava/lang/String;
++
++    invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_b
++
 +    invoke-static {v5, p0}, Lio/mesalabs/unica/SamsungPropsHooks;->setBuildField(Ljava/lang/String;Ljava/lang/Object;)V
++
++    :cond_b
++    const-string p0, "ro.product.odm.device"
++
++    invoke-static {p0}, Landroid/os/SemSystemProperties;->get(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p0
++
++    invoke-static {p0}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_c
++
++    sget-object v1, Landroid/os/Build;->DEVICE:Ljava/lang/String;
++
++    invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_c
++
++    const-string v1, "DEVICE"
++
++    invoke-static {v1, p0}, Lio/mesalabs/unica/SamsungPropsHooks;->setBuildField(Ljava/lang/String;Ljava/lang/Object;)V
++
++    :cond_c
++    const-string p0, "ro.product.odm.name"
++
++    invoke-static {p0}, Landroid/os/SemSystemProperties;->get(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p0
++
++    invoke-static {p0}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_a
++
++    sget-object v1, Landroid/os/Build;->PRODUCT:Ljava/lang/String;
++
++    invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_a
++
++    const-string v1, "PRODUCT"
++
++    invoke-static {v1, p0}, Lio/mesalabs/unica/SamsungPropsHooks;->setBuildField(Ljava/lang/String;Ljava/lang/Object;)V
 +
 +    goto :goto_3
 +
@@ -686,5 +741,5 @@ index 00000000..1e54bb41
 +    return-void
 +.end method
 -- 
-2.43.0
+2.56.0
 
