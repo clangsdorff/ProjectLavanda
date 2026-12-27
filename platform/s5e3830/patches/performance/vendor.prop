@@ -1,0 +1,4 @@
+# Remove stock C2 dmabuf/padding props that hurt software VP9 decoding
+debug.c2.use_dmabufheaps=
+debug.stagefright.c2-poolmask=
+media.c2.dmabuf.padding=
