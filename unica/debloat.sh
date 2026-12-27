@@ -47,12 +47,20 @@ truncate -s 0 "$WORK_DIR/system/system/etc/vpl_apks_count_list.txt"
 
 # eSIM
 [[ "$TARGET_COMMON_SUPPORT_EMBEDDED_SIM" == "false" ]] && SYSTEM_DEBLOAT+="
+system/etc/default-permissions/default-permissions-com.google.android.euicc.xml
 system/etc/permissions/privapp-permissions-com.samsung.android.app.esimkeystring.xml
+system/etc/permissions/privapp-permissions-com.samsung.android.app.telephonyui.esimclient.xml
 system/etc/permissions/privapp-permissions-com.samsung.euicc.xml
+system/etc/permissions/privapp-permissions-google-euicc.xml
 system/etc/sysconfig/preinstalled-packages-com.samsung.android.app.esimkeystring.xml
 system/etc/sysconfig/preinstalled-packages-com.samsung.euicc.xml
+system/priv-app/EsimClient
 system/priv-app/EsimKeyString
+system/priv-app/EuiccGoogle
 system/priv-app/EuiccService
+"
+[[ "$TARGET_COMMON_SUPPORT_EMBEDDED_SIM" == "false" ]] && PRODUCT_DEBLOAT+="
+app/GoogleLpaOverlay
 "
 
 # SmartFPSAdjuster
@@ -77,6 +85,16 @@ system/priv-app/AppUpdateCenter
 SYSTEM_DEBLOAT+="
 system/etc/permissions/privapp-permissions-com.sec.bcservice.xml
 system/priv-app/BCService
+"
+
+# Diagnostic and logging tools
+SYSTEM_DEBLOAT+="
+system/app/SilentLog
+system/app/Traceur
+system/etc/permissions/privapp-permissions-com.sec.imslogger.xml
+system/etc/permissions/privapp-permissions-gpuwatch.xml
+system/priv-app/GpuWatchApp
+system/priv-app/ImsLogger
 "
 
 # Gaming Hub
@@ -122,6 +140,18 @@ app/Maps
 # Google PAI (Play Autoinstall)
 SYSTEM_DEBLOAT+="
 system/app/PlayAutoInstallConfig
+"
+
+# Google setup and feedback
+SYSTEM_DEBLOAT+="
+system/app/PartnerBookmarksProvider
+"
+PRODUCT_DEBLOAT+="
+priv-app/GoogleOneTimeInitializer
+priv-app/GooglePartnerSetup
+"
+SYSTEM_EXT_DEBLOAT+="
+priv-app/GoogleFeedback
 "
 
 # HwModuleTest
@@ -190,9 +220,10 @@ system/app/DsmsAPK
 system/etc/permissions/privapp-permissions-com.samsung.android.dqagent.xml
 system/etc/permissions/privapp-permissions-com.sec.android.diagmonagent.xml
 system/etc/permissions/privapp-permissions-com.sec.android.soagent.xml
-system/priv-app/DeviceQualityAgent36
-system/priv-app/DiagMonAgent95
-system/priv-app/SOAgent76
+system/priv-app/DeviceQualityAgent37
+system/priv-app/DiagMonAgent97
+system/priv-app/SOAgent77
+system/priv-app/knoxanalyticsagent
 "
 
 SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_CONTEXTSERVICE_ENABLE_SURVEY_MODE" --delete
@@ -253,6 +284,19 @@ system/priv-app/SamsungPass
 # Samsung Reminder
 SYSTEM_DEBLOAT+="
 system/app/SmartReminder
+"
+
+# Samsung stubs and Smart Switch
+SYSTEM_DEBLOAT+="
+system/app/GearManagerStub
+system/app/KidsHome_Installer
+system/app/SmartSwitchAgent
+system/app/SmartSwitchStub
+system/etc/default-permissions/default-permissions-com.sec.android.easyMover.xml
+system/etc/permissions/privapp-permissions-com.samsung.android.smartswitchassistant.xml
+system/etc/permissions/signature-permissions-com.sec.android.easyMover.Agent.xml
+system/etc/sysconfig/smartswitch.xml
+system/priv-app/SmartSwitchAssistant
 "
 
 # Samsung Visit In
