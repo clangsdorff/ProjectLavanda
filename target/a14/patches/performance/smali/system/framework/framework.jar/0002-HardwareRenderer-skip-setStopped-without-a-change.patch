@@ -1,0 +1,81 @@
+From 14d4f95cab3fb9da87f129a15fd9b6411eff5b9e Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 05:28:27 +0300
+Subject: [PATCH] HardwareRenderer: skip setStopped without a change
+
+ViewRootImpl calls setStopped() after the first draw of every window.
+The native side posts it to the RenderThread and waits, even when the
+state is the same, stalling the main thread until the frame finishes.
+
+Remember the state and only call down when it changes.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ smali/android/graphics/HardwareRenderer.smali | 27 ++++++++++++-------
+ 1 file changed, 17 insertions(+), 10 deletions(-)
+
+diff --git a/smali/android/graphics/HardwareRenderer.smali b/smali/android/graphics/HardwareRenderer.smali
+index 80272fb..16264a3 100644
+--- a/smali/android/graphics/HardwareRenderer.smali
++++ b/smali/android/graphics/HardwareRenderer.smali
+@@ -92,6 +92,8 @@
+ 
+ .field protected blacklist mRootNode:Landroid/graphics/RenderNode;
+ 
++.field private blacklist mStopped:Z
++
+ 
+ # direct methods
+ .method public static synthetic blacklist $r8$lambda$5ceByoNWJOM0Lc2nQiaEVWRlrak(Landroid/graphics/HardwareRenderer;)V
+@@ -1670,6 +1672,15 @@
+ .method public blacklist setStopped(Z)V
+     .locals 2
+ 
++    iget-boolean v0, p0, Landroid/graphics/HardwareRenderer;->mStopped:Z
++
++    if-ne v0, p1, :cond_0
++
++    return-void
++
++    :cond_0
++    iput-boolean p1, p0, Landroid/graphics/HardwareRenderer;->mStopped:Z
++
+     iget-wide v0, p0, Landroid/graphics/HardwareRenderer;->mNativeProxy:J
+ 
+     invoke-static {v0, v1, p1}, Landroid/graphics/HardwareRenderer;->nSetStopped(JZ)V
+@@ -1765,25 +1776,21 @@
+ .end method
+ 
+ .method public whitelist start()V
+-    .locals 2
+-
+-    iget-wide v0, p0, Landroid/graphics/HardwareRenderer;->mNativeProxy:J
++    .locals 1
+ 
+-    const/4 p0, 0x0
++    const/4 v0, 0x0
+ 
+-    invoke-static {v0, v1, p0}, Landroid/graphics/HardwareRenderer;->nSetStopped(JZ)V
++    invoke-virtual {p0, v0}, Landroid/graphics/HardwareRenderer;->setStopped(Z)V
+ 
+     return-void
+ .end method
+ 
+ .method public whitelist stop()V
+-    .locals 2
+-
+-    iget-wide v0, p0, Landroid/graphics/HardwareRenderer;->mNativeProxy:J
++    .locals 1
+ 
+-    const/4 p0, 0x1
++    const/4 v0, 0x1
+ 
+-    invoke-static {v0, v1, p0}, Landroid/graphics/HardwareRenderer;->nSetStopped(JZ)V
++    invoke-virtual {p0, v0}, Landroid/graphics/HardwareRenderer;->setStopped(Z)V
+ 
+     return-void
+ .end method
+-- 
+2.56.0
+
