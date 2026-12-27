@@ -1,2 +1,0 @@
-# Keep RAM Plus off by default
-persist.sys.zram.ram_expand_size=0

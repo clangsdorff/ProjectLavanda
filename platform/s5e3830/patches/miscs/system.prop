@@ -3,3 +3,5 @@ persist.sys.unica.nativeblur=false
 
 # Compile SystemUI with the speed filter
 dalvik.vm.systemuicompilerfilter=speed
+# Keep RAM Plus off by default
+persist.sys.zram.ram_expand_size=0
