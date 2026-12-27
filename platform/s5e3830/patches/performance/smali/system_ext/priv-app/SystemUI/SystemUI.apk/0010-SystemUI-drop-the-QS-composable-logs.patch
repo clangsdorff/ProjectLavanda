@@ -1,0 +1,707 @@
+From b205ccb2dec4ed029d5f87a6f8ed59f31b105831 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 23:30:34 +0300
+Subject: [PATCH] SystemUI: drop the QS composable logs
+
+Remove unconditional debug log and StringBuilder allocations from the
+Compose QS tile, media tile, and MultiSIM bar hot paths while keeping
+warning and error logs intact.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../SecMultiSIMPreferredBarViewModel.smali    | 178 ------------------
+ .../ui/tiles/CompanionQuickTileKt.smali       | 102 ----------
+ .../quicksetting/ui/tiles/MediaPlayerKt.smali |   6 -
+ .../ui/tiles/MultiSIMPreferredBarKt.smali     | 120 ------------
+ .../quicksetting/ui/tiles/QuickTileKt.smali   |  64 -------
+ 5 files changed, 470 deletions(-)
+
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel.smali
+index 8ed8afd..f92cd5c 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel.smali
+@@ -1180,48 +1180,10 @@
+ .method public final onButtonClick(Lcom/android/systemui/settings/multisim/ui/viewmodel/ButtonType;)V
+     .locals 5
+ 
+-    iget-object v0, p0, Lcom/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel;->_buttonBounds:Lkotlinx/coroutines/flow/StateFlowImpl;
+-
+-    invoke-virtual {v0}, Lkotlinx/coroutines/flow/StateFlowImpl;->getValue()Ljava/lang/Object;
+-
+-    move-result-object v0
+-
+-    check-cast v0, Ljava/util/Map;
+-
+-    invoke-interface {v0, p1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+-
+-    move-result-object v0
+-
+-    new-instance v1, Ljava/lang/StringBuilder;
+-
+-    const-string v2, "onButtonClick: buttonType="
+-
+-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    const-string v2, ", bounds="
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    const-string v1, "SecMultiSIMPreferredBarViewModel"
+-
+-    invoke-static {v1, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     iget-boolean v0, p0, Lcom/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel;->isRepositoryRegistered:Z
+ 
+     if-nez v0, :cond_0
+ 
+-    const-string v0, "Repository not registered, registering now"
+-
+-    invoke-static {v1, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     const/4 v0, 0x1
+ 
+     invoke-virtual {p0, v0}, Lcom/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel;->startUpdating(Z)V
+@@ -1284,10 +1246,6 @@
+ 
+     if-eqz v2, :cond_2
+ 
+-    const-string p0, "Satellite mode is on, returning"
+-
+-    invoke-static {v1, p0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     return-void
+ 
+     :cond_2
+@@ -1433,31 +1391,9 @@
+ 
+     if-eqz v2, :cond_7
+ 
+-    const-string p0, "MultiSIM bar is blocked, returning"
+-
+-    invoke-static {v1, p0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     return-void
+ 
+     :cond_7
+-    new-instance v2, Ljava/lang/StringBuilder;
+-
+-    const-string/jumbo v3, "showPopup("
+-
+-    invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    const-string v3, ") is called"
+-
+-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    invoke-static {v1, v2}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     new-instance v2, Lcom/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel$PopupState$Visible;
+ 
+     invoke-direct {v2, p1}, Lcom/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel$PopupState$Visible;-><init>(Lcom/android/systemui/settings/multisim/ui/viewmodel/ButtonType;)V
+@@ -1472,10 +1408,6 @@
+ 
+     if-eqz p0, :cond_8
+ 
+-    const-string p0, "Popup shown, refreshing data for phone numbers"
+-
+-    invoke-static {v1, p0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     invoke-virtual {v0}, Lcom/android/systemui/settings/multisim/data/repository/prod/SimInfoRepositoryImpl;->updatePhoneNumberWhenNeeded()V
+ 
+     :cond_8
+@@ -1483,10 +1415,6 @@
+ 
+     :cond_9
+     :goto_0
+-    const-string p0, "Operation not allowed due to network state, returning"
+-
+-    invoke-static {v1, p0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     return-void
+ .end method
+ 
+@@ -1508,12 +1436,6 @@
+     invoke-virtual {p0}, Lcom/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel;->dismissPopup()V
+ 
+     :cond_0
+-    const-string v0, "SecMultiSIMPreferredBarViewModel"
+-
+-    const-string v1, "onSlotButtonLongClick: Launch Sim Manager "
+-
+-    invoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     invoke-virtual {p0}, Lcom/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel;->launchSimManager()V
+ 
+     return-void
+@@ -1522,12 +1444,8 @@
+ .method public final onCleared()V
+     .locals 3
+ 
+-    const-string v0, "SecMultiSIMPreferredBarViewModel onCleared()"
+-
+     const-string v1, "SecMultiSIMPreferredBarViewModel"
+ 
+-    invoke-static {v1, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     const/4 v0, 0x0
+ 
+     invoke-virtual {p0, v0}, Lcom/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel;->startUpdating(Z)V
+@@ -1762,22 +1680,6 @@
+ .method public final setTileState(Lcom/android/systemui/samsung/quicksetting/ui/dynamic/DynamicTileState;)V
+     .locals 2
+ 
+-    new-instance v0, Ljava/lang/StringBuilder;
+-
+-    const-string/jumbo v1, "setInteractorTileState: "
+-
+-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    const-string v1, "SecMultiSIMPreferredBarViewModel"
+-
+-    invoke-static {v1, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     iget-object v0, p0, Lcom/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel;->_tileState:Lkotlinx/coroutines/flow/StateFlowImpl;
+ 
+     invoke-virtual {v0, p1}, Lkotlinx/coroutines/flow/StateFlowImpl;->setValue(Ljava/lang/Object;)V
+@@ -1804,12 +1706,6 @@
+ .method public final startUpdating(Z)V
+     .locals 3
+ 
+-    const-string/jumbo v0, "startUpdating "
+-
+-    const-string v1, "SecMultiSIMPreferredBarViewModel"
+-
+-    invoke-static {v0, v1, p1}, Lcom/android/keyguard/EmergencyButtonController$$ExternalSyntheticOutline0;->m(Ljava/lang/String;Ljava/lang/String;Z)V
+-
+     iget-object v0, p0, Lcom/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel;->simInfoRepository:Lcom/android/systemui/settings/multisim/data/repository/SimInfoRepository;
+ 
+     if-eqz p1, :cond_0
+@@ -1834,20 +1730,6 @@
+ 
+     iput-boolean p1, p0, Lcom/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel;->isRepositoryRegistered:Z
+ 
+-    iget-object p0, p0, Lcom/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel;->popupState:Lkotlinx/coroutines/flow/ReadonlyStateFlow;
+-
+-    iget-object p0, p0, Lkotlinx/coroutines/flow/ReadonlyStateFlow;->$$delegate_0:Lkotlinx/coroutines/flow/StateFlow;
+-
+-    invoke-interface {p0}, Lkotlinx/coroutines/flow/StateFlow;->getValue()Ljava/lang/Object;
+-
+-    move-result-object p0
+-
+-    instance-of p0, p0, Lcom/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel$PopupState$Visible;
+-
+-    const-string p1, "SimInfoRepository registered. isPhoneNumberNeeded= "
+-
+-    invoke-static {p1, v1, p0}, Lcom/android/keyguard/EmergencyButtonController$$ExternalSyntheticOutline0;->m(Ljava/lang/String;Ljava/lang/String;Z)V
+-
+     return-void
+ 
+     :cond_0
+@@ -1892,10 +1774,6 @@
+     goto :goto_0
+ 
+     :cond_1
+-    const-string p0, "Edit mode is on, keeping repository registered"
+-
+-    invoke-static {v1, p0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     return-void
+ 
+     :cond_2
+@@ -1908,10 +1786,6 @@
+ 
+     iput-boolean p1, p0, Lcom/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel;->isRepositoryRegistered:Z
+ 
+-    const-string p0, "SimInfoRepository unregistered."
+-
+-    invoke-static {v1, p0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     :cond_3
+     return-void
+ .end method
+@@ -2050,58 +1924,6 @@
+     const/4 v1, 0x0
+ 
+     :goto_0
+-    iget-object v0, v0, Lkotlinx/coroutines/flow/ReadonlyStateFlow;->$$delegate_0:Lkotlinx/coroutines/flow/StateFlow;
+-
+-    invoke-interface {v0}, Lkotlinx/coroutines/flow/StateFlow;->getValue()Ljava/lang/Object;
+-
+-    move-result-object v0
+-
+-    iget-object v3, v3, Lkotlinx/coroutines/flow/ReadonlyStateFlow;->$$delegate_0:Lkotlinx/coroutines/flow/StateFlow;
+-
+-    invoke-interface {v3}, Lkotlinx/coroutines/flow/StateFlow;->getValue()Ljava/lang/Object;
+-
+-    move-result-object v3
+-
+-    iget-object v2, v2, Lkotlinx/coroutines/flow/ReadonlyStateFlow;->$$delegate_0:Lkotlinx/coroutines/flow/StateFlow;
+-
+-    invoke-interface {v2}, Lkotlinx/coroutines/flow/StateFlow;->getValue()Ljava/lang/Object;
+-
+-    move-result-object v2
+-
+-    new-instance v4, Ljava/lang/StringBuilder;
+-
+-    const-string/jumbo v5, "updateBarVisibility: isBarShowing="
+-
+-    invoke-direct {v4, v5}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v4, v1}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+-
+-    const-string v5, ", QUICK_BAR_MULTISIM=true, isAvailable="
+-
+-    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    const-string v0, ", isMultiSIMBarHideByKnoxRequest="
+-
+-    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v4, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    const-string v0, ", isMultiSIMBarShowOnQSPanel="
+-
+-    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v4, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    const-string v2, "SecMultiSIMPreferredBarViewModel"
+-
+-    invoke-static {v2, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     invoke-static {v1}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+ 
+     move-result-object v0
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/CompanionQuickTileKt.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/CompanionQuickTileKt.smali
+index 12d02f9..15ab444 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/CompanionQuickTileKt.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/CompanionQuickTileKt.smali
+@@ -496,8 +496,6 @@
+ 
+     move-result-object v9
+ 
+-    const-string v13, "CompanionQuickTile"
+-
+     if-nez v1, :cond_11
+ 
+     invoke-virtual/range {v24 .. v24}, Landroidx/compose/runtime/Composer$Companion;->getEmpty()Ljava/lang/Object;
+@@ -507,50 +505,6 @@
+     if-ne v9, v1, :cond_1b
+ 
+     :cond_11
+-    invoke-interface {v0}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+-
+-    move-result-object v1
+-
+-    check-cast v1, Lcom/android/systemui/plugins/qs/QSTile$State;
+-
+-    iget v1, v1, Lcom/android/systemui/plugins/qs/QSTile$State;->state:I
+-
+-    invoke-static {v1}, Ljava/lang/Integer;->hashCode(I)I
+-
+-    move-result v1
+-
+-    const/4 v9, 0x1
+-
+-    const-string v15, "iconDrawable refreshed -  state.state - "
+-
+-    const-string v8, " isPresenting - "
+-
+-    invoke-static {v15, v1, v8, v9, v13}, Lcom/android/keyguard/KeyguardSecSecurityContainerController$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ILjava/lang/String;ZLjava/lang/String;)V
+-
+-    if-eqz v2, :cond_12
+-
+-    iget-object v1, v2, Lcom/android/systemui/samsung/quicksetting/domain/model/AvailableItem;->icon:Lcom/android/systemui/common/shared/model/Icon;
+-
+-    goto :goto_8
+-
+-    :cond_12
+-    const/4 v1, 0x0
+-
+-    :goto_8
+-    new-instance v8, Ljava/lang/StringBuilder;
+-
+-    const-string v9, "item icon "
+-
+-    invoke-direct {v8, v9}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v8, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v8}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-static {v13, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     if-eqz v2, :cond_14
+ 
+     iget-object v1, v2, Lcom/android/systemui/samsung/quicksetting/domain/model/AvailableItem;->icon:Lcom/android/systemui/common/shared/model/Icon;
+@@ -571,24 +525,6 @@
+ 
+     if-eqz v8, :cond_15
+ 
+-    check-cast v1, Lcom/android/systemui/common/shared/model/Icon$Loaded;
+-
+-    iget-object v1, v1, Lcom/android/systemui/common/shared/model/Icon$Loaded;->drawable:Landroid/graphics/drawable/Drawable;
+-
+-    new-instance v8, Ljava/lang/StringBuilder;
+-
+-    const-string v9, "item icon drawable "
+-
+-    invoke-direct {v8, v9}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v8, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v8}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-static {v13, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     check-cast v2, Lcom/android/systemui/common/shared/model/Icon$Loaded;
+ 
+     iget-object v1, v2, Lcom/android/systemui/common/shared/model/Icon$Loaded;->drawable:Landroid/graphics/drawable/Drawable;
+@@ -600,28 +536,6 @@
+ 
+     if-eqz v8, :cond_16
+ 
+-    check-cast v1, Lcom/android/systemui/common/shared/model/Icon$Resource;
+-
+-    iget v1, v1, Lcom/android/systemui/common/shared/model/Icon$Resource;->resId:I
+-
+-    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object v1
+-
+-    new-instance v8, Ljava/lang/StringBuilder;
+-
+-    const-string v9, "item icon res "
+-
+-    invoke-direct {v8, v9}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v8, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v8}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-static {v13, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     check-cast v2, Lcom/android/systemui/common/shared/model/Icon$Resource;
+ 
+     iget v1, v2, Lcom/android/systemui/common/shared/model/Icon$Resource;->resId:I
+@@ -842,22 +756,6 @@
+ 
+     check-cast v20, Landroidx/compose/runtime/State;
+ 
+-    new-instance v5, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    invoke-virtual {v5, v14}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    const-string v8, " Recomposition"
+-
+-    invoke-virtual {v5, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v5
+-
+-    invoke-static {v13, v5}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     sget-object v8, Landroidx/compose/ui/Modifier;->Companion:Landroidx/compose/ui/Modifier$Companion;
+ 
+     invoke-interface/range {v22 .. v22}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/MediaPlayerKt.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/MediaPlayerKt.smali
+index 5a018da..e808ed4 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/MediaPlayerKt.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/MediaPlayerKt.smali
+@@ -356,14 +356,8 @@
+ 
+     check-cast v8, Landroidx/compose/foundation/interaction/MutableInteractionSource;
+ 
+-    const-string v5, "MediaTile"
+-
+     move-object/from16 v26, v8
+ 
+-    const-string v8, "Recomposition"
+-
+-    invoke-static {v5, v8}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     invoke-interface {v2}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+ 
+     move-result-object v5
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/MultiSIMPreferredBarKt.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/MultiSIMPreferredBarKt.smali
+index 2797062..71aab15 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/MultiSIMPreferredBarKt.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/MultiSIMPreferredBarKt.smali
+@@ -2213,120 +2213,18 @@
+ 
+     move-result-object v3
+ 
+-    invoke-interface/range {v21 .. v21}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+-
+-    move-result-object v13
+-
+-    check-cast v13, Lcom/android/systemui/samsung/quicksetting/ui/dynamic/MultiSimBarUiState;
+-
+     move-object/from16 v25, v3
+ 
+-    new-instance v3, Ljava/lang/StringBuilder;
+-
+     move/from16 v26, v5
+ 
+-    const-string/jumbo v5, "uiState = "
+-
+-    invoke-direct {v3, v5}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v3, v13}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v3
+-
+     const-string v5, "MultiSimPreferredBar"
+ 
+-    invoke-static {v5, v3}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    invoke-interface/range {v23 .. v23}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+-
+-    move-result-object v3
+-
+-    check-cast v3, Lcom/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel$PopupState;
+-
+-    new-instance v13, Ljava/lang/StringBuilder;
+-
+     move-object/from16 v27, v6
+ 
+-    const-string v6, "popupState = "
+-
+-    invoke-direct {v13, v6}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v13, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    const-string v3, ", isPopupVisible = "
+-
+-    invoke-virtual {v13, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v13, v9}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v13}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v3
+-
+-    invoke-static {v5, v3}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    invoke-interface/range {v25 .. v25}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+-
+-    move-result-object v3
+-
+-    check-cast v3, Ljava/lang/Boolean;
+-
+-    invoke-virtual {v3}, Ljava/lang/Boolean;->booleanValue()Z
+-
+-    move-result v3
+-
+-    const-string v6, "isEditMode = "
+-
+-    const-string v13, ", isPanelExpanded = "
+-
+-    invoke-static {v6, v13, v5, v3, v11}, Lcom/android/keyguard/KeyguardKnoxGuardViewController$$ExternalSyntheticOutline0;->m(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZ)V
+-
+-    invoke-interface/range {v18 .. v18}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+-
+-    move-result-object v3
+-
+-    check-cast v3, Lcom/android/systemui/samsung/quicksetting/ui/dynamic/DynamicTileState;
+-
+-    invoke-static {v14}, Lcom/android/systemui/samsung/quicksetting/ui/tiles/MultiSIMPreferredBarKt;->MultiSimPreferredBar$lambda$9(Landroidx/compose/runtime/State;)Z
+-
+-    move-result v6
+-
+-    invoke-interface/range {v20 .. v20}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+-
+-    move-result-object v13
+-
+-    check-cast v13, Ljava/lang/Boolean;
+-
+-    invoke-virtual {v13}, Ljava/lang/Boolean;->booleanValue()Z
+-
+-    move-result v13
+-
+     move/from16 v28, v8
+ 
+-    new-instance v8, Ljava/lang/StringBuilder;
+-
+     move-object/from16 v29, v10
+ 
+-    const-string/jumbo v10, "tileState = "
+-
+-    invoke-direct {v8, v10}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v8, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    const-string v3, ", isAddAnimating = "
+-
+-    invoke-virtual {v8, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v8, v6}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+-
+-    const-string v3, ", isRemoveAnimating = "
+-
+-    invoke-virtual {v8, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-static {v8, v13, v5}, Landroidx/appcompat/widget/ActionBarContextView$$ExternalSyntheticOutline0;->m(Ljava/lang/StringBuilder;ZLjava/lang/String;)V
+-
+     iget-object v3, v4, Lcom/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel;->buttonBounds:Lkotlinx/coroutines/flow/ReadonlyStateFlow;
+ 
+     invoke-static {}, Lkotlin/collections/MapsKt__MapsKt;->emptyMap()Ljava/util/Map;
+@@ -2826,24 +2724,6 @@
+ 
+     invoke-interface {v7, v4}, Landroidx/compose/runtime/Composer;->startReplaceGroup(I)V
+ 
+-    new-instance v4, Ljava/lang/StringBuilder;
+-
+-    const-string v6, "Pre-calculating popup size for "
+-
+-    invoke-direct {v4, v6}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    const-string v6, " using invisible measurement"
+-
+-    invoke-virtual {v4, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v4
+-
+-    invoke-static {v3, v4}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     const/4 v3, 0x0
+ 
+     invoke-static {v1, v3}, Landroidx/compose/ui/draw/AlphaKt;->alpha(Landroidx/compose/ui/Modifier;F)Landroidx/compose/ui/Modifier;
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/QuickTileKt.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/QuickTileKt.smali
+index cbed019..720c328 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/QuickTileKt.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/QuickTileKt.smali
+@@ -862,8 +862,6 @@
+ 
+     move/from16 v33, v13
+ 
+-    const-string v13, "QuickTile"
+-
+     if-nez v33, :cond_2a
+ 
+     move-object/from16 v33, v12
+@@ -887,56 +885,10 @@
+     move-object/from16 v33, v12
+ 
+     :goto_16
+-    invoke-interface {v0}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+-
+-    move-result-object v12
+-
+-    check-cast v12, Lcom/android/systemui/plugins/qs/QSTile$State;
+-
+-    iget-object v12, v12, Lcom/android/systemui/plugins/qs/QSTile$State;->label:Ljava/lang/CharSequence;
+-
+-    invoke-interface {v0}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+-
+-    move-result-object v14
+-
+-    check-cast v14, Lcom/android/systemui/plugins/qs/QSTile$State;
+-
+-    iget v14, v14, Lcom/android/systemui/plugins/qs/QSTile$State;->state:I
+-
+-    invoke-static {v14}, Ljava/lang/Integer;->hashCode(I)I
+-
+-    move-result v14
+-
+     move-object/from16 v36, v10
+ 
+-    new-instance v10, Ljava/lang/StringBuilder;
+-
+     move-object/from16 v37, v11
+ 
+-    const-string v11, "iconDrawable label - "
+-
+-    invoke-direct {v10, v11}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v10, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    const-string v11, " refreshed - state.state - "
+-
+-    invoke-virtual {v10, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v10, v14}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    const-string v11, " isActiveStateChanged - "
+-
+-    invoke-virtual {v10, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v10, v8}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v10}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v10
+-
+-    invoke-static {v13, v10}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     if-eqz v5, :cond_2c
+ 
+     iget-object v10, v5, Lcom/android/systemui/samsung/quicksetting/domain/model/AvailableItem;->icon:Lcom/android/systemui/common/shared/model/Icon;
+@@ -1479,22 +1431,6 @@
+     move v11, v0
+ 
+     :goto_23
+-    new-instance v5, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    invoke-virtual {v5, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    const-string v0, " Recomposition"
+-
+-    invoke-virtual {v5, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-static {v13, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     invoke-interface {v9, v1}, Landroidx/compose/runtime/Composer;->changedInstance(Ljava/lang/Object;)Z
+ 
+     move-result v0
+-- 
+2.56.0
+
