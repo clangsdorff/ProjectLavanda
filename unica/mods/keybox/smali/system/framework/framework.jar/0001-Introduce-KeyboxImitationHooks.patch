@@ -1,4 +1,4 @@
-From 089454e990beaef44133a1a6634dc06430636178 Mon Sep 17 00:00:00 2001
+From 23b21a918368dc6b1c3ecf65aa20ed2225bbaf18 Mon Sep 17 00:00:00 2001
 From: Salvo Giangreco <giangrecosalvo9@gmail.com>
 Date: Sun, 27 Dec 2026 13:23:29 +0300
 Subject: [PATCH] Introduce KeyboxImitationHooks
@@ -31,8 +31,8 @@ Signed-off-by: Salvo Giangreco <giangrecosalvo9@gmail.com>
  .../KeyboxOperationUtils$SignOperation.smali  |  182 ++
  .../mesalabs/unica/KeyboxOperationUtils.smali |  140 +
  ...eyboxUtils$$ExternalSyntheticLambda0.smali |   30 +
- .../io/mesalabs/unica/KeyboxUtils.smali       | 2194 +++++++++++++
- 22 files changed, 9894 insertions(+), 5 deletions(-)
+ .../io/mesalabs/unica/KeyboxUtils.smali       | 2244 +++++++++++++
+ 22 files changed, 9944 insertions(+), 5 deletions(-)
  create mode 100644 smali_classes8/io/mesalabs/unica/IKeyboxProvider.smali
  create mode 100644 smali_classes8/io/mesalabs/unica/KeyProviderManager$DefaultKeyboxProvider.smali
  create mode 100644 smali_classes8/io/mesalabs/unica/KeyProviderManager-IA.smali
@@ -331,7 +331,7 @@ index 00000000..7f25d372
 +.end method
 diff --git a/smali_classes8/io/mesalabs/unica/KeyProviderManager$DefaultKeyboxProvider.smali b/smali_classes8/io/mesalabs/unica/KeyProviderManager$DefaultKeyboxProvider.smali
 new file mode 100644
-index 00000000..e93f587f
+index 00000000..7ec90626
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/KeyProviderManager$DefaultKeyboxProvider.smali
 @@ -0,0 +1,697 @@
@@ -615,7 +615,7 @@ index 00000000..e93f587f
 +
 +    move-result p1
 +
-+    if-lt p1, v7, :cond_1
++    if-ge p1, v7, :cond_1
 +
 +    new-instance p0, Ljava/lang/StringBuilder;
 +
@@ -7973,10 +7973,10 @@ index 00000000..ad520932
 +.end method
 diff --git a/smali_classes8/io/mesalabs/unica/KeyboxUtils.smali b/smali_classes8/io/mesalabs/unica/KeyboxUtils.smali
 new file mode 100644
-index 00000000..6cd58670
+index 00000000..78528922
 --- /dev/null
 +++ b/smali_classes8/io/mesalabs/unica/KeyboxUtils.smali
-@@ -0,0 +1,2194 @@
+@@ -0,0 +1,2244 @@
 +.class final Lio/mesalabs/unica/KeyboxUtils;
 +.super Ljava/lang/Object;
 +.source "KeyboxUtils.java"
@@ -8080,6 +8080,10 @@ index 00000000..6cd58670
 +        }
 +    .end annotation
 +
++    invoke-static {p0}, Lio/mesalabs/unica/KeyboxUtils;->resolveAlgorithm(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p0
++
 +    invoke-static {}, Lio/mesalabs/unica/KeyProviderManager;->getProvider()Lio/mesalabs/unica/IKeyboxProvider;
 +
 +    move-result-object v0
@@ -8138,6 +8142,10 @@ index 00000000..6cd58670
 +            Ljava/lang/Exception;
 +        }
 +    .end annotation
++
++    invoke-static {p0}, Lio/mesalabs/unica/KeyboxUtils;->resolveAlgorithm(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p0
 +
 +    invoke-static {}, Lio/mesalabs/unica/KeyProviderManager;->getProvider()Lio/mesalabs/unica/IKeyboxProvider;
 +
@@ -8247,6 +8255,10 @@ index 00000000..6cd58670
 +            Ljava/lang/Exception;
 +        }
 +    .end annotation
++
++    invoke-static {p0}, Lio/mesalabs/unica/KeyboxUtils;->resolveAlgorithm(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p0
 +
 +    invoke-static {}, Lio/mesalabs/unica/KeyProviderManager;->getProvider()Lio/mesalabs/unica/IKeyboxProvider;
 +
@@ -10089,6 +10101,44 @@ index 00000000..6cd58670
 +    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 +
 +    throw p0
++.end method
++
++.method private static blacklist resolveAlgorithm(Ljava/lang/String;)Ljava/lang/String;
++    .locals 3
++
++    invoke-static {}, Lio/mesalabs/unica/KeyProviderManager;->getProvider()Lio/mesalabs/unica/IKeyboxProvider;
++
++    move-result-object v0
++
++    const-string v1, "EC"
++
++    invoke-virtual {v1, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v2
++
++    if-eqz v2, :cond_0
++
++    invoke-interface {v0}, Lio/mesalabs/unica/IKeyboxProvider;->getEcPrivateKey()Ljava/lang/String;
++
++    move-result-object v0
++
++    if-nez v0, :cond_1
++
++    const-string v1, "RSA"
++
++    return-object v1
++
++    :cond_0
++    invoke-interface {v0}, Lio/mesalabs/unica/IKeyboxProvider;->getRsaPrivateKey()Ljava/lang/String;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_1
++
++    return-object p0
++
++    :cond_1
++    return-object v1
 +.end method
 +
 +.method static blacklist simulateHardwareDelay(IZ)V
