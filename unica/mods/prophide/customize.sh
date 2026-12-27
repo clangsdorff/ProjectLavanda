@@ -14,10 +14,13 @@ else
         return 1
     fi
 
+    VBDIGEST="$(dd if="$VBIMG" bs=1 count="$AVBSIZE" 2> /dev/null | openssl dgst -sha256 | awk '{print $NF}')"
+    PKDIGEST="$(dd if="$VBIMG" bs=1 skip="$PK_OFFSET" count="$PK_SIZE" 2> /dev/null | openssl dgst -sha256 | awk '{print $NF}')"
+
     sed -i \
         -e "s|VB_SIZE|$AVBSIZE|g" \
-        -e "s|PK_OFFSET|$PK_OFFSET|g" \
-        -e "s|PK_SIZE|$PK_SIZE|g" \
+        -e "s|VB_DIGEST|$VBDIGEST|g" \
+        -e "s|PK_DIGEST|$PKDIGEST|g" \
         "$WORK_DIR/system/system/bin/prophide.sh"
 fi
 
@@ -63,4 +66,4 @@ cat <<'EOF' >> "$SEPOLICY"
 (allow prophide prophide_exec (file (entrypoint read open execute getattr map)))
 EOF
 
-unset VBIMG VBMETA_INFO AVBSIZE PK_OFFSET PK_SIZE SEPOLICY
+unset VBIMG VBMETA_INFO AVBSIZE PK_OFFSET PK_SIZE VBDIGEST PKDIGEST SEPOLICY
