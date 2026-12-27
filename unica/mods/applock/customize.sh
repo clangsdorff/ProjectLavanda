@@ -9,8 +9,3 @@ SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
     'getAvailabilityStatus()I' \
     'sget-boolean p0, Lcom/samsung/android/settings/Rune;->SUPPORT_SMARTMANAGER_CN:Z' \
     'const/4 p0, 0x1'
-SMALI_PATCH "system" "system/priv-app/TouchWizHome_2017/TouchWizHome_2017.apk" \
-    "smali_classes2/com/honeyspace/common/Rune.smali" "replace" \
-    '<clinit>()V' \
-    'sput-boolean v1, Lcom/honeyspace/common/Rune;->SUPPORT_APP_LOCK:Z' \
-    'const/4 v1, 0x1\n\n    sput-boolean v1, Lcom/honeyspace/common/Rune;->SUPPORT_APP_LOCK:Z'
