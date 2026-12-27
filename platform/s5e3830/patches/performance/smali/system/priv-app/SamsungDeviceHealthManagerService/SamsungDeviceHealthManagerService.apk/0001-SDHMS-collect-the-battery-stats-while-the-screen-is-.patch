@@ -1,0 +1,139 @@
+From 551420072380b1acfe9e45c2569f6bb22416a7ff Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 23:29:45 +0300
+Subject: [PATCH] SDHMS: collect the battery stats while the screen is off
+
+Every ten minutes, and on each charging or date change, SDHMS asks for
+the battery usage since the last charge twice. system_server replays the
+whole history for that, and after a boot the events come one after
+another.
+
+Put the requests of the first five minutes together, and skip up to five
+polls in a row while the screen is on. The collector stores differences,
+so the next one covers the skipped time.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ smali/b0/a.smali | 22 ++++++++++++-------
+ smali/b0/b.smali | 57 +++++++++++++++++++++++++++++++++++++++++++++++-
+ 2 files changed, 70 insertions(+), 9 deletions(-)
+
+diff --git a/smali/b0/a.smali b/smali/b0/a.smali
+index af7d698..cc3557c 100644
+--- a/smali/b0/a.smali
++++ b/smali/b0/a.smali
+@@ -188,21 +188,27 @@
+ 
+     if-nez v0, :cond_5
+ 
+-    iget-object p1, p0, Lb0/a;->a:Lb0/c;
++    iget-object p0, p0, Lb0/a;->a:Lb0/c;
+ 
+-    iget-object p1, p1, Lb0/c;->b:Landroid/os/Handler;
++    iget-object p0, p0, Lb0/c;->b:Landroid/os/Handler;
+ 
+-    invoke-virtual {p1}, Landroid/os/Handler;->obtainMessage()Landroid/os/Message;
++    invoke-virtual {p0, v1}, Landroid/os/Handler;->removeMessages(I)V
+ 
+-    move-result-object p1
++    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
+ 
+-    iput v1, p1, Landroid/os/Message;->what:I
++    move-result-wide v2
+ 
+-    iget-object p0, p0, Lb0/a;->a:Lb0/c;
++    const-wide/32 v4, 0x493e0
+ 
+-    iget-object p0, p0, Lb0/c;->b:Landroid/os/Handler;
++    sub-long/2addr v4, v2
++
++    const-wide/16 v2, 0x0
++
++    invoke-static {v4, v5, v2, v3}, Ljava/lang/Math;->max(JJ)J
++
++    move-result-wide v2
+ 
+-    invoke-virtual {p0, p1}, Landroid/os/Handler;->sendMessage(Landroid/os/Message;)Z
++    invoke-virtual {p0, v1, v2, v3}, Landroid/os/Handler;->sendEmptyMessageDelayed(IJ)Z
+ 
+     return-void
+ 
+diff --git a/smali/b0/b.smali b/smali/b0/b.smali
+index a1dbd04..3623381 100644
+--- a/smali/b0/b.smali
++++ b/smali/b0/b.smali
+@@ -6,6 +6,8 @@
+ # instance fields
+ .field final synthetic a:Lb0/c;
+ 
++.field private b:I
++
+ 
+ # direct methods
+ .method constructor <init>(Lb0/c;)V
+@@ -21,7 +23,60 @@
+ 
+ # virtual methods
+ .method public onReceive(Landroid/content/Context;Landroid/content/Intent;)V
+-    .locals 0
++    .locals 6
++
++    const-class v0, Landroid/os/PowerManager;
++
++    invoke-virtual {p1, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/Class;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Landroid/os/PowerManager;
++
++    invoke-virtual {v0}, Landroid/os/PowerManager;->isInteractive()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_0
++
++    iget v0, p0, Lb0/b;->b:I
++
++    const/4 v1, 0x5
++
++    if-ge v0, v1, :cond_0
++
++    add-int/lit8 v0, v0, 0x1
++
++    iput v0, p0, Lb0/b;->b:I
++
++    iget-object p0, p0, Lb0/b;->a:Lb0/c;
++
++    invoke-static {p0}, Lb0/c;->a(Lb0/c;)Landroid/app/AlarmManager;
++
++    move-result-object v0
++
++    const/4 v1, 0x3
++
++    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
++
++    move-result-wide v2
++
++    const-wide/32 v4, 0x927c0
++
++    add-long/2addr v2, v4
++
++    invoke-static {p0}, Lb0/c;->c(Lb0/c;)Landroid/app/PendingIntent;
++
++    move-result-object p0
++
++    invoke-virtual {v0, v1, v2, v3, p0}, Landroid/app/AlarmManager;->set(IJLandroid/app/PendingIntent;)V
++
++    return-void
++
++    :cond_0
++    const/4 v0, 0x0
++
++    iput v0, p0, Lb0/b;->b:I
+ 
+     iget-object p1, p0, Lb0/b;->a:Lb0/c;
+ 
+-- 
+2.56.0
+

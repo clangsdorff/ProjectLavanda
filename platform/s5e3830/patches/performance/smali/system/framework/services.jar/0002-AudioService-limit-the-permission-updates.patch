@@ -1,0 +1,126 @@
+From ce202b59d196751064b79d1631cd2a27286a12f3 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 23:29:45 +0300
+Subject: [PATCH] AudioService: limit the permission updates
+
+Every package or permission change makes AudioService check 16
+permissions for all the apps, 60 ms later.
+
+Keep a single update pending and leave at least 3 s between two of
+them. The first change after a quiet period still goes out in 60 ms.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../audio/AudioServerPermissionProvider.smali | 10 ++++++
+ ...ioService$$ExternalSyntheticLambda38.smali | 31 ++++++++++++++++++-
+ ...ioService$$ExternalSyntheticLambda40.smali |  2 ++
+ 3 files changed, 42 insertions(+), 1 deletion(-)
+
+diff --git a/smali/com/android/server/audio/AudioServerPermissionProvider.smali b/smali/com/android/server/audio/AudioServerPermissionProvider.smali
+index 5684dc9..5f033f4 100644
+--- a/smali/com/android/server/audio/AudioServerPermissionProvider.smali
++++ b/smali/com/android/server/audio/AudioServerPermissionProvider.smali
+@@ -10,6 +10,10 @@
+ 
+ .field public static final NONPACKAGE_UIDS:[I
+ 
++.field public static volatile sLastUpdateTime:J
++
++.field public static sUpdatePending:Z
++
+ 
+ # instance fields
+ .field public mDest:Lcom/android/media/permission/INativePermissionController;
+@@ -600,6 +604,12 @@
+     :try_start_3
+     invoke-static {v3, v4}, Landroid/os/Trace;->traceEnd(J)V
+ 
++    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
++
++    move-result-wide v1
++
++    sput-wide v1, Lcom/android/server/audio/AudioServerPermissionProvider;->sLastUpdateTime:J
++
+     goto :goto_3
+ 
+     :goto_2
+diff --git a/smali/com/android/server/audio/AudioService$$ExternalSyntheticLambda38.smali b/smali/com/android/server/audio/AudioService$$ExternalSyntheticLambda38.smali
+index 78ad65f..5e5fe59 100644
+--- a/smali/com/android/server/audio/AudioService$$ExternalSyntheticLambda38.smali
++++ b/smali/com/android/server/audio/AudioService$$ExternalSyntheticLambda38.smali
+@@ -28,7 +28,7 @@
+ 
+ # virtual methods
+ .method public final run()V
+-    .locals 6
++    .locals 10
+ 
+     iget v0, p0, Lcom/android/server/audio/AudioService$$ExternalSyntheticLambda38;->$r8$classId:I
+ 
+@@ -47,6 +47,15 @@
+     monitor-enter v1
+ 
+     :try_start_0
++    sget-boolean v2, Lcom/android/server/audio/AudioServerPermissionProvider;->sUpdatePending:Z
++
++    if-eqz v2, :cond_7
++
++    monitor-exit v1
++
++    return-void
++
++    :cond_7
+     iget-object v2, v0, Lcom/android/server/audio/AudioService;->mScheduledPermissionTasks:Ljava/util/List;
+ 
+     new-instance v3, Lcom/android/server/audio/AudioService$$ExternalSyntheticLambda40;
+@@ -71,6 +80,22 @@
+     const-wide/16 v4, 0x3c
+ 
+     :goto_0
++    sget-wide v6, Lcom/android/server/audio/AudioServerPermissionProvider;->sLastUpdateTime:J
++
++    const-wide/16 v8, 0xbb8
++
++    add-long/2addr v6, v8
++
++    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
++
++    move-result-wide v8
++
++    sub-long/2addr v6, v8
++
++    invoke-static {v4, v5, v6, v7}, Ljava/lang/Math;->max(JJ)J
++
++    move-result-wide v4
++
+     sget-object v0, Ljava/util/concurrent/TimeUnit;->MILLISECONDS:Ljava/util/concurrent/TimeUnit;
+ 
+     invoke-interface {p0, v3, v4, v5, v0}, Ljava/util/concurrent/ScheduledExecutorService;->schedule(Ljava/lang/Runnable;JLjava/util/concurrent/TimeUnit;)Ljava/util/concurrent/ScheduledFuture;
+@@ -81,6 +106,10 @@
+ 
+     invoke-virtual {v2, p0}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+ 
++    const/4 p0, 0x1
++
++    sput-boolean p0, Lcom/android/server/audio/AudioServerPermissionProvider;->sUpdatePending:Z
++
+     monitor-exit v1
+ 
+     return-void
+diff --git a/smali/com/android/server/audio/AudioService$$ExternalSyntheticLambda40.smali b/smali/com/android/server/audio/AudioService$$ExternalSyntheticLambda40.smali
+index 0b5971c..1a11a01 100644
+--- a/smali/com/android/server/audio/AudioService$$ExternalSyntheticLambda40.smali
++++ b/smali/com/android/server/audio/AudioService$$ExternalSyntheticLambda40.smali
+@@ -48,6 +48,8 @@
+     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+ 
+     :try_start_1
++    sput-boolean v1, Lcom/android/server/audio/AudioServerPermissionProvider;->sUpdatePending:Z
++
+     iget-object v2, p0, Lcom/android/server/audio/AudioService;->mScheduledPermissionTasks:Ljava/util/List;
+ 
+     check-cast v2, Ljava/util/ArrayList;
+-- 
+2.56.0
+
