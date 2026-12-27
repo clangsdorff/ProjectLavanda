@@ -1,0 +1,97 @@
+From 763683679104990cb44016ed4604ea3418c5ce06 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 04:45:18 +0300
+Subject: [PATCH] Fix captured blur QSColorCurve
+
+One UI 8.5 (S711B) raised the phone QUICK_PANEL_BLUR_MASSIVE radius from
+70.0f to 300.0f while captured blur screenshots are downscaled 1/5
+(216x481 on 1080x2408), washing the background into a flat gray tone.
+
+Restore the captured-blur radius to 70.0f (matching stock A145F One UI 7
+and S901B One UI 8.0) and lighten the minY/maxY color curve only when
+QUICK_PANEL_BLUR_MASSIVE is true, leaving live blur untouched:
+- Dark mode / subscreen: minY 34.4f -> 10.0f, maxY 174.7f -> 200.0f
+- Light mode: minY 40.2f -> 15.0f, maxY 205.9f -> 230.0f
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../android/systemui/blur/QSColorCurve.smali  | 38 ++++++++++++++++++-
+ 1 file changed, 37 insertions(+), 1 deletion(-)
+
+diff --git a/smali_classes2/com/android/systemui/blur/QSColorCurve.smali b/smali_classes2/com/android/systemui/blur/QSColorCurve.smali
+index 519168d..07d17c4 100644
+--- a/smali_classes2/com/android/systemui/blur/QSColorCurve.smali
++++ b/smali_classes2/com/android/systemui/blur/QSColorCurve.smali
+@@ -90,7 +90,7 @@
+     goto :goto_0
+ 
+     :cond_0
+-    const/high16 p1, 0x43960000    # 300.0f
++    const/high16 p1, 0x428c0000    # 70.0f
+ 
+     goto :goto_1
+ 
+@@ -174,11 +174,29 @@
+     if-ne p1, v1, :cond_4
+ 
+     :goto_2
++    sget-boolean v3, Lcom/android/systemui/QpRune;->QUICK_PANEL_BLUR_MASSIVE:Z
++
++    if-eqz v3, :cond_min_dark_stock
++
++    const/high16 p1, 0x41200000    # 10.0f
++
++    goto :goto_3
++
++    :cond_min_dark_stock
+     const p1, 0x4209999a    # 34.4f
+ 
+     goto :goto_3
+ 
+     :cond_4
++    sget-boolean v3, Lcom/android/systemui/QpRune;->QUICK_PANEL_BLUR_MASSIVE:Z
++
++    if-eqz v3, :cond_min_light_stock
++
++    const/high16 p1, 0x41700000    # 15.0f
++
++    goto :goto_3
++
++    :cond_min_light_stock
+     const p1, 0x4220cccd    # 40.2f
+ 
+     :goto_3
+@@ -232,11 +250,29 @@
+     if-ne v0, v1, :cond_6
+ 
+     :goto_4
++    sget-boolean v3, Lcom/android/systemui/QpRune;->QUICK_PANEL_BLUR_MASSIVE:Z
++
++    if-eqz v3, :cond_max_dark_stock
++
++    const/high16 v0, 0x43480000    # 200.0f
++
++    goto :goto_5
++
++    :cond_max_dark_stock
+     const v0, 0x432eb333    # 174.7f
+ 
+     goto :goto_5
+ 
+     :cond_6
++    sget-boolean v3, Lcom/android/systemui/QpRune;->QUICK_PANEL_BLUR_MASSIVE:Z
++
++    if-eqz v3, :cond_max_light_stock
++
++    const/high16 v0, 0x43660000    # 230.0f
++
++    goto :goto_5
++
++    :cond_max_light_stock
+     const v0, 0x434de666    # 205.9f
+ 
+     :goto_5
+-- 
+2.56.0
+
