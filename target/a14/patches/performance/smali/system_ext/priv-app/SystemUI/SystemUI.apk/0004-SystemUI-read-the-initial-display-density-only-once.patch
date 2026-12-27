@@ -1,0 +1,95 @@
+From 6543a1a97455650c0ce29dd70ff597512fad3432 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 11:57:28 +0300
+Subject: [PATCH] SystemUI: read the initial display density only once
+
+DensityUtils.getScalingAdjustment() asks WindowManager for the initial
+and the base display density on every call, which adds 66 binder calls
+and about 20 ms of main thread work to each Quick Settings pull-down.
+
+The initial density of the built-in display does not change at runtime,
+so keep it after the first call. The base density is already in the
+system resources configuration, which follows Screen zoom changes.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../util/DensityUtils$Companion.smali         | 39 ++++++++++++++-----
+ 1 file changed, 30 insertions(+), 9 deletions(-)
+
+diff --git a/smali_classes2/com/android/systemui/communal/util/DensityUtils$Companion.smali b/smali_classes2/com/android/systemui/communal/util/DensityUtils$Companion.smali
+index c33ccc7..bae26a8 100644
+--- a/smali_classes2/com/android/systemui/communal/util/DensityUtils$Companion.smali
++++ b/smali_classes2/com/android/systemui/communal/util/DensityUtils$Companion.smali
+@@ -3,6 +3,10 @@
+ .source "qb/118276780 417424d061027dec04e735fc4e50daef40b91c25bf3df3b519f707040e526a39"
+ 
+ 
++# static fields
++.field public static sInitialDensity:I
++
++
+ # direct methods
+ .method private constructor <init>()V
+     .locals 0
+@@ -43,31 +47,48 @@
+ .end method
+ 
+ .method public static getScalingAdjustment()F
+-    .locals 3
++    .locals 2
++
++    sget v0, Lcom/android/systemui/communal/util/DensityUtils$Companion;->sInitialDensity:I
++
++    if-gtz v0, :cond_0
+ 
+     sget-object v0, Lcom/android/systemui/communal/util/DensityUtils;->windowManagerService:Landroid/view/IWindowManager;
+ 
+-    if-eqz v0, :cond_0
++    if-eqz v0, :cond_1
+ 
+     const/4 v1, 0x0
+ 
+     invoke-interface {v0, v1}, Landroid/view/IWindowManager;->getInitialDisplayDensity(I)I
+ 
+-    move-result v2
++    move-result v0
+ 
+-    int-to-float v2, v2
++    if-lez v0, :cond_1
+ 
+-    invoke-interface {v0, v1}, Landroid/view/IWindowManager;->getBaseDisplayDensity(I)I
++    sput v0, Lcom/android/systemui/communal/util/DensityUtils$Companion;->sInitialDensity:I
+ 
+-    move-result v0
++    :cond_0
++    invoke-static {}, Landroid/content/res/Resources;->getSystem()Landroid/content/res/Resources;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
++
++    move-result-object v1
++
++    iget v1, v1, Landroid/content/res/Configuration;->densityDpi:I
++
++    if-lez v1, :cond_1
+ 
+     int-to-float v0, v0
+ 
+-    div-float/2addr v2, v0
++    int-to-float v1, v1
+ 
+-    return v2
++    div-float/2addr v0, v1
+ 
+-    :cond_0
++    return v0
++
++    :cond_1
+     const/high16 v0, 0x3f800000    # 1.0f
+ 
+     return v0
+-- 
+2.56.0
+
