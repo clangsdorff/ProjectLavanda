@@ -6,10 +6,14 @@ TARGET_HAS_CLOCKPACK="$(test -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/etc
 
 if ! $SOURCE_HAS_CLOCKPACK; then
     if $TARGET_HAS_CLOCKPACK; then
-        # Keep the source AODService_v80 (One UI 8.5) instead of replacing it
-        # with the older gta9pxxx ClockPack_v80 (One UI 8.0 8.9.15.56), which
-        # breaks DressRoom (WallpaperBundlesItem NPE) and FaceWidget
-        # (table_settings SQLite error). Deleting AOD_ITEM disables AOD.
+        DELETE_FROM_WORK_DIR "system" "system/etc/permissions/com.samsung.feature.aodservice_v10.xml"
+        DELETE_FROM_WORK_DIR "system" "system/etc/permissions/privapp-permissions-com.samsung.android.app.aodservice.xml"
+        DELETE_FROM_WORK_DIR "system" "system/priv-app/AODService_v80"
+
+        ADD_TO_WORK_DIR "a17xxx" "system" "system/etc/permissions/com.samsung.feature.clockpack_v10.xml" 0 0 644 "u:object_r:system_file:s0"
+        ADD_TO_WORK_DIR "a17xxx" "system" "system/etc/permissions/privapp-permissions-com.samsung.android.app.clockpack.xml" 0 0 644 "u:object_r:system_file:s0"
+        ADD_TO_WORK_DIR "a17xxx" "system" "system/priv-app/ClockPack_v80/ClockPack_v80.apk" 0 0 644 "u:object_r:system_file:s0"
+
         SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_FRAMEWORK_CONFIG_AOD_ITEM" --delete
     else
         LOG "\033[0;33m! Nothing to do\033[0m"
