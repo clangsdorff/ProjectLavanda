@@ -4,7 +4,7 @@
     <string name="unica_allow_sdkbypass_title">"Low target SDK block ni o'chirish"</string>
     <string name="unica_animation_speed_off">"O'chiq"</string>
     <string name="unica_animation_speed_title">Animatsiya tezligi</string>
-    <string name="unica_apply_spoof_changes">Soxtalashtirish o\'zgarishlarini qo\'llash</string>
+    <string name="unica_apply_spoof_changes">"Soxtalashtirish o'zgarishlarini qo'llash"</string>
     <string name="unica_asks_title">"ASKS ni o'chirish"</string>
     <string name="unica_clear_blur_summary">"Live blur o'chirilganda aniqroq va kamroq xira blur egri chizig'idan foydalanadi."</string>
     <string name="unica_clear_blur_title">Shaffof olingan blur</string>
@@ -47,13 +47,13 @@
     <string name="unica_pif_custom_title">Fayldan maxsus PIF xossalarini import qilish</string>
     <string name="unica_pif_fetch_title">Pixel qurilmasini tanlash</string>
     <string name="unica_pif_options_title">Soxtalashtirish parametrlari</string>
-    <string name="unica_pif_reset_message">Import qilingan va yuklab olingan PIF qiymatlari o\'chiriladi.</string>
+    <string name="unica_pif_reset_message">"Import qilingan va yuklab olingan PIF qiymatlari o'chiriladi."</string>
     <string name="unica_pif_reset_title">PIF sozlamalarini tiklash</string>
     <string name="unica_pif_source_custom">Import qilingan yoki yuklab olingan</string>
     <string name="unica_pif_source_rom">ROM standarti</string>
     <string name="unica_pif_spoof_gms">Google Play xizmatlarini soxtalashtirish</string>
-    <string name="unica_pif_spoof_patch">Xavfsizlik yamog\'i darajasini soxtalashtirish</string>
-    <string name="unica_pif_spoof_vending">Play Store\'ni soxtalashtirish</string>
+    <string name="unica_pif_spoof_patch">"Xavfsizlik yamog'i darajasini soxtalashtirish"</string>
+    <string name="unica_pif_spoof_vending">"Play Store'ni soxtalashtirish"</string>
     <string name="unica_pif_summary">"Google Play attestatsiyasidan o'tish uchun qurilmani soxtalashtirish."</string>
     <string name="unica_pif_title">Play Integrity Fix</string>
     <string name="unica_pif_toast_checking">Yangilanishlar tekshirilmoqda…</string>
@@ -65,7 +65,7 @@
     <string name="unica_pif_toast_updated">Yangilanish muvaffaqiyatli yakunlandi.</string>
     <string name="unica_pif_update_title">Play Integrity Fix yangilash</string>
     <string name="unica_pif_value_fingerprint">Barmoq izi</string>
-    <string name="unica_pif_value_patch">Xavfsizlik yamog\'i</string>
+    <string name="unica_pif_value_patch">"Xavfsizlik yamog'i"</string>
     <string name="unica_pif_value_source">Manba</string>
     <string name="unica_pif_value_version">Versiya</string>
     <string name="unica_pif_values_title">Joriy PIF qiymatlari</string>
@@ -73,7 +73,7 @@
     <string name="unica_secure_ss_title">Himoyalangan oynalarda skrinshotga ruxsat</string>
     <string name="unica_selected_applications_title">Tanlangan ilovalar</string>
     <string name="unica_settings_title">UN1CA Sozlamalari</string>
-    <string name="unica_spoof_apps_footer">O\'zgarishlarni qo\'llash uchun tanlangan ilovalarni yopib, qayta oching yoki Tanlangan ilovalar bo\'limidagi uch nuqtali menyuga bosib, Soxtalashtirish o\'zgarishlarini qo\'llash tugmasini bosing.</string>
+    <string name="unica_spoof_apps_footer">"O'zgarishlarni qo'llash uchun tanlangan ilovalarni yopib, qayta oching yoki Tanlangan ilovalar bo'limidagi uch nuqtali menyuga bosib, Soxtalashtirish o'zgarishlarini qo'llash tugmasini bosing."</string>
     <string name="unica_spoof_apps_title">Soxtalashtirish ilovalari</string>
     <string name="unica_spoof_codename_title">Soxtalashtirish kod nomi</string>
     <string name="unica_spoof_model_title">Soxtalashtirish modeli</string>

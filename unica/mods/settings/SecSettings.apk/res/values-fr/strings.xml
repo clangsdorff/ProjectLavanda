@@ -46,7 +46,7 @@
     <string name="unica_native_blur_title">"Activer l'effet de flou en direct"</string>
     <string name="unica_pif_custom_title">Importer des propriétés PIF personnalisées depuis un fichier</string>
     <string name="unica_pif_fetch_title">Choisir un appareil Pixel</string>
-    <string name="unica_pif_options_title">Options d\'usurpation</string>
+    <string name="unica_pif_options_title">"Options d'usurpation"</string>
     <string name="unica_pif_reset_message">Les valeurs PIF importées et téléchargées seront supprimées.</string>
     <string name="unica_pif_reset_title">Réinitialiser les paramètres PIF</string>
     <string name="unica_pif_source_custom">Importées ou téléchargées</string>
