@@ -1,0 +1,4 @@
+id=vendor
+name=langsdorffkernel 5.10 vendor
+author=clangsdorff
+description=Replaces vendor and odm with the ones from the A13 kernel project.
