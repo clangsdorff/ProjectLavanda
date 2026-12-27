@@ -1,0 +1,104 @@
+From 302e7a88be37bb09af8f340e7b512be9de67e006 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 12:14:04 +0300
+Subject: [PATCH] Animate the QS brightness slider on tap
+
+The tap goes through the drag callbacks, which snap the slider to the
+new level. Skip the snaps for a tap so the composable's own animation
+moves it there, with a minimum duration as the configured one is
+normally zero.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ ...rWithTileKt$$ExternalSyntheticLambda3.smali | 18 ++++++++++++++++++
+ ...rWithTileKt$$ExternalSyntheticLambda4.smali |  5 +++++
+ ...gressBarKt$$ExternalSyntheticLambda10.smali | 12 ++++++++++++
+ 3 files changed, 35 insertions(+)
+
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/BrightBarWithTileKt$$ExternalSyntheticLambda3.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/BrightBarWithTileKt$$ExternalSyntheticLambda3.smali
+index 88e57f2..e3caccf 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/BrightBarWithTileKt$$ExternalSyntheticLambda3.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/BrightBarWithTileKt$$ExternalSyntheticLambda3.smali
+@@ -208,6 +208,24 @@
+     invoke-virtual {v0, p1}, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecBrightBarViewModel;->setBrightLevel(F)V
+ 
+     :goto_0
++    sget-boolean v1, Lcom/android/systemui/samsung/quicksetting/ui/tiles/IconProgressBarKt$$ExternalSyntheticLambda10;->isTap:Z
++
++    if-eqz v1, :cond_5
++
++    iget v1, v0, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecBrightBarViewModel;->sliderAnimationDuration:I
++
++    const/16 p1, 0xfa
++
++    if-ge v1, p1, :cond_6
++
++    iput p1, v0, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecBrightBarViewModel;->sliderAnimationDuration:I
++
++    :cond_6
++    sget-object p0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
++
++    return-object p0
++
++    :cond_5
+     new-instance p1, Lcom/android/systemui/samsung/quicksetting/ui/tiles/BrightBarWithTileKt$BrightBarWithTile$6$1$2;
+ 
+     invoke-direct {p1, v7, p0, v4}, Lcom/android/systemui/samsung/quicksetting/ui/tiles/BrightBarWithTileKt$BrightBarWithTile$6$1$2;-><init>(Landroidx/compose/animation/core/Animatable;Landroidx/compose/runtime/State;Lkotlin/coroutines/Continuation;)V
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/BrightBarWithTileKt$$ExternalSyntheticLambda4.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/BrightBarWithTileKt$$ExternalSyntheticLambda4.smali
+index 6d11086..111d50a 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/BrightBarWithTileKt$$ExternalSyntheticLambda4.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/BrightBarWithTileKt$$ExternalSyntheticLambda4.smali
+@@ -129,10 +129,15 @@
+     return-object p0
+ 
+     :cond_2
++    sget-boolean v1, Lcom/android/systemui/samsung/quicksetting/ui/tiles/IconProgressBarKt$$ExternalSyntheticLambda10;->isTap:Z
++
++    if-nez v1, :cond_3
++
+     sget-object v1, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
+ 
+     invoke-interface {p0, v1}, Landroidx/compose/runtime/MutableState;->setValue(Ljava/lang/Object;)V
+ 
++    :cond_3
+     invoke-virtual {v0, p1}, Lcom/android/systemui/samsung/quicksetting/ui/panel/SecBrightBarViewModel;->updateBrightLevel(F)V
+ 
+     sget-object p0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/IconProgressBarKt$$ExternalSyntheticLambda10.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/IconProgressBarKt$$ExternalSyntheticLambda10.smali
+index 037368d..2faeff0 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/IconProgressBarKt$$ExternalSyntheticLambda10.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/IconProgressBarKt$$ExternalSyntheticLambda10.smali
+@@ -6,6 +6,10 @@
+ .implements Lkotlin/jvm/functions/Function1;
+ 
+ 
++# static fields
++.field public static isTap:Z
++
++
+ # instance fields
+ .field public final synthetic $r8$classId:I
+ 
+@@ -50,10 +54,18 @@
+ 
+     if-eqz v0, :cond_0
+ 
++    const/4 v0, 0x1
++
++    sput-boolean v0, Lcom/android/systemui/samsung/quicksetting/ui/tiles/IconProgressBarKt$$ExternalSyntheticLambda10;->isTap:Z
++
+     invoke-interface {v1, p1}, Lkotlin/jvm/functions/Function1;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+ 
+     invoke-interface {p0, p1}, Lkotlin/jvm/functions/Function1;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+ 
++    const/4 v0, 0x0
++
++    sput-boolean v0, Lcom/android/systemui/samsung/quicksetting/ui/tiles/IconProgressBarKt$$ExternalSyntheticLambda10;->isTap:Z
++
+     :cond_0
+     sget-object p0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
+ 
+-- 
+2.56.0
+
