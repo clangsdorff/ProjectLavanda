@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Salvo Giangreco
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# SEC Floating Feature configuration file for Galaxy A14 4G (a14)
+# SEC Floating Feature configuration file for Samsung Exynos 850 devices (s5e3830)
 
 # Enable Easy mode
 SEC_FLOATING_FEATURE_SETTINGS_SUPPORT_EASY_MODE=TRUE
