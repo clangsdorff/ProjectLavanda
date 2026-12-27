@@ -114,4 +114,5 @@ A special thanks goes to the following for their invaluable contributions in no 
 - **[Dai-doz](https://github.com/Dai-doz/ProjectDozG-Tools)** for the One UI 8.5 `KeyboxImitationHooks`, `PlayIntegrityHooks`, `prophide` and Spoof Apps implementations and multidex rebalancing
 - **[RandomPush](https://github.com/RandomPush/samsung_b7s_dump)** for the Galaxy Z Flip7 firmware dump the object capture libraries come from
 - **[rsuntk](https://github.com/rsuntk)** for the [HiggsBoson kernel](https://github.com/rsuntk/android_kernel_samsung_exynos850-5.10) and the [A12s 5.10 vendor](https://github.com/rsuntk/a12s-510_vendor)
+- **[JingMatrix](https://github.com/JingMatrix/TEESimulator)** for the single-algorithm keybox fallback behaviour in TEESimulator
 - *All the UN1CA project forks, contributors, testers and users ❤️*
