@@ -1,4 +1,0 @@
-id=renderer
-name=HWUI renderer
-author=Langsdorff
-description=Draws app UI with OpenGL by default.
