@@ -294,10 +294,10 @@
 .method private constructor <init>()V
     .registers 1
 
-    .line 298
+    .line 309
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 299
+    .line 310
     return-void
 .end method
 
@@ -338,14 +338,14 @@
 .method private static chooseDevice(Landroid/content/Context;)V
     .registers 6
 
-    .line 129
+    .line 140
     sget-object v0, Lio/mesalabs/unica/settings/pif/PIFActions;->DEVICES:[[Ljava/lang/String;
 
     array-length v0, v0
 
     new-array v0, v0, [Ljava/lang/CharSequence;
 
-    .line 130
+    .line 141
     const/4 v1, 0x0
 
     :goto_6
@@ -355,7 +355,7 @@
 
     if-ge v1, v2, :cond_3b
 
-    .line 131
+    .line 142
     sget-object v2, Lio/mesalabs/unica/settings/pif/PIFActions;->DEVICES:[[Ljava/lang/String;
 
     aget-object v2, v2, v1
@@ -402,18 +402,18 @@
 
     aput-object v2, v0, v1
 
-    .line 130
+    .line 141
     add-int/lit8 v1, v1, 0x1
 
     goto :goto_6
 
-    .line 133
+    .line 144
     :cond_3b
     new-instance v1, Landroid/app/AlertDialog$Builder;
 
     invoke-direct {v1, p0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
 
-    .line 134
+    .line 145
     const-string v2, "unica_pif_fetch_title"
 
     invoke-static {p0, v2}, Lio/mesalabs/unica/settings/pif/PIFActions;->id(Landroid/content/Context;Ljava/lang/String;)I
@@ -428,12 +428,12 @@
 
     invoke-direct {v2, p0}, Lio/mesalabs/unica/settings/pif/PIFActions$3;-><init>(Landroid/content/Context;)V
 
-    .line 135
+    .line 146
     invoke-virtual {v1, v0, v2}, Landroid/app/AlertDialog$Builder;->setItems([Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 
     move-result-object p0
 
-    .line 141
+    .line 152
     const/high16 v0, 0x1040000
 
     const/4 v1, 0x0
@@ -442,10 +442,10 @@
 
     move-result-object p0
 
-    .line 142
+    .line 153
     invoke-virtual {p0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
 
-    .line 143
+    .line 154
     return-void
 .end method
 
@@ -514,7 +514,7 @@
         }
     .end annotation
 
-    .line 238
+    .line 249
     new-instance v0, Ljava/net/URL;
 
     invoke-direct {v0, p0}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
@@ -525,27 +525,27 @@
 
     check-cast p0, Ljava/net/HttpURLConnection;
 
-    .line 239
+    .line 250
     const/16 v0, 0x2710
 
     invoke-virtual {p0, v0}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
 
-    .line 240
+    .line 251
     invoke-virtual {p0, v0}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
 
-    .line 241
+    .line 252
     if-eqz p1, :cond_1a
 
-    .line 242
+    .line 253
     const-string v0, "Referer"
 
     invoke-virtual {p0, v0, p1}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 244
+    .line 255
     :cond_1a
     nop
 
-    .line 246
+    .line 257
     :try_start_1b
     invoke-virtual {p0}, Ljava/net/HttpURLConnection;->getInputStream()Ljava/io/InputStream;
 
@@ -553,18 +553,18 @@
     :try_end_1f
     .catchall {:try_start_1b .. :try_end_1f} :catchall_44
 
-    .line 247
+    .line 258
     :try_start_1f
     new-instance v0, Ljava/io/ByteArrayOutputStream;
 
     invoke-direct {v0}, Ljava/io/ByteArrayOutputStream;-><init>()V
 
-    .line 248
+    .line 259
     const/16 v1, 0x2000
 
     new-array v1, v1, [B
 
-    .line 249
+    .line 260
     :goto_28
     invoke-virtual {p1, v1}, Ljava/io/InputStream;->read([B)I
 
@@ -572,14 +572,14 @@
 
     if-lez v2, :cond_33
 
-    .line 250
+    .line 261
     const/4 v3, 0x0
 
     invoke-virtual {v0, v1, v3, v2}, Ljava/io/ByteArrayOutputStream;->write([BII)V
 
     goto :goto_28
 
-    .line 252
+    .line 263
     :cond_33
     const-string v1, "UTF-8"
 
@@ -589,20 +589,20 @@
     :try_end_39
     .catchall {:try_start_1f .. :try_end_39} :catchall_42
 
-    .line 254
+    .line 265
     if-eqz p1, :cond_3e
 
-    .line 255
+    .line 266
     invoke-virtual {p1}, Ljava/io/InputStream;->close()V
 
-    .line 257
+    .line 268
     :cond_3e
     invoke-virtual {p0}, Ljava/net/HttpURLConnection;->disconnect()V
 
-    .line 252
+    .line 263
     return-object v0
 
-    .line 254
+    .line 265
     :catchall_42
     move-exception v0
 
@@ -616,26 +616,26 @@
     :goto_46
     if-eqz p1, :cond_4b
 
-    .line 255
+    .line 266
     invoke-virtual {p1}, Ljava/io/InputStream;->close()V
 
-    .line 257
+    .line 268
     :cond_4b
     invoke-virtual {p0}, Ljava/net/HttpURLConnection;->disconnect()V
 
-    .line 258
+    .line 269
     throw v0
 .end method
 
 .method private static fetch(Landroid/content/Context;[Ljava/lang/String;)V
     .registers 5
 
-    .line 146
+    .line 157
     const-string v0, "unica_pif_toast_checking"
 
     invoke-static {p0, v0}, Lio/mesalabs/unica/settings/pif/PIFActions;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 147
+    .line 158
     new-instance v0, Landroid/os/Handler;
 
     invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
@@ -644,7 +644,7 @@
 
     invoke-direct {v0, v1}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
 
-    .line 148
+    .line 159
     new-instance v1, Ljava/lang/Thread;
 
     new-instance v2, Lio/mesalabs/unica/settings/pif/PIFActions$4;
@@ -653,10 +653,10 @@
 
     invoke-direct {v1, v2}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
 
-    .line 169
+    .line 180
     invoke-virtual {v1}, Ljava/lang/Thread;->start()V
 
-    .line 170
+    .line 181
     return-void
 .end method
 
@@ -668,12 +668,12 @@
         }
     .end annotation
 
-    .line 173
+    .line 184
     const/4 v0, 0x0
 
     aget-object v1, p0, v0
 
-    .line 174
+    .line 185
     new-instance v2, Ljava/lang/StringBuilder;
 
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
@@ -692,7 +692,7 @@
 
     move-result-object v2
 
-    .line 175
+    .line 186
     const-string v3, "https://flash.android.com/"
 
     const/4 v4, 0x0
@@ -701,7 +701,7 @@
 
     move-result-object v3
 
-    .line 176
+    .line 187
     const-string v5, "data-client-config=[^;]*;([^&;]+)&"
 
     invoke-static {v5}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
@@ -712,17 +712,17 @@
 
     move-result-object v3
 
-    .line 177
+    .line 188
     invoke-virtual {v3}, Ljava/util/regex/Matcher;->find()Z
 
     move-result v5
 
     if-eqz v5, :cond_11f
 
-    .line 180
+    .line 191
     nop
 
-    .line 181
+    .line 192
     const/4 v5, 0x1
 
     invoke-virtual {v3, v5}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
@@ -757,14 +757,14 @@
 
     move-result-object v3
 
-    .line 180
+    .line 191
     const-string v6, "https://flash.android.com"
 
     invoke-static {v3, v6}, Lio/mesalabs/unica/settings/pif/PIFActions;->download(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v3
 
-    .line 182
+    .line 193
     new-instance v6, Lorg/json/JSONObject;
 
     invoke-direct {v6, v3}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
@@ -773,13 +773,13 @@
 
     move-result-object v3
 
-    .line 183
+    .line 194
     if-eqz v3, :cond_117
 
-    .line 186
+    .line 197
     nop
 
-    .line 187
+    .line 198
     const-string v4, "releaseCandidateName"
 
     invoke-virtual {v3, v4}, Lorg/json/JSONObject;->getString(Ljava/lang/String;)Ljava/lang/String;
@@ -844,7 +844,7 @@
 
     move-result-object v4
 
-    .line 189
+    .line 200
     const-string v6, "PIF_FINGERPRINT"
 
     const-string v7, "fingerprint"
@@ -865,7 +865,7 @@
 
     aget-object v6, p0, v8
 
-    .line 190
+    .line 201
     const-string v10, "PIF_DEVICE_INITIAL_SDK_INT"
 
     invoke-static {v9, v10}, Lio/mesalabs/unica/settings/pif/PIFActions;->value(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
@@ -878,10 +878,10 @@
 
     if-eqz v6, :cond_c3
 
-    .line 191
+    .line 202
     return v0
 
-    .line 193
+    .line 204
     :cond_c3
     const-string v0, "previewMetadata"
 
@@ -899,48 +899,48 @@
 
     move-result-object v0
 
-    .line 194
+    .line 205
     const-string v3, "product"
 
     invoke-static {v3, v2}, Lio/mesalabs/unica/settings/pif/PIFActions;->set(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 195
+    .line 206
     const-string v2, "device"
 
     invoke-static {v2, v1}, Lio/mesalabs/unica/settings/pif/PIFActions;->set(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 196
+    .line 207
     const-string v1, "manufacturer"
 
     const-string v2, "Google"
 
     invoke-static {v1, v2}, Lio/mesalabs/unica/settings/pif/PIFActions;->set(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 197
+    .line 208
     const-string v1, "brand"
 
     const-string v2, "google"
 
     invoke-static {v1, v2}, Lio/mesalabs/unica/settings/pif/PIFActions;->set(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 198
+    .line 209
     const-string v1, "model"
 
     aget-object v2, p0, v5
 
     invoke-static {v1, v2}, Lio/mesalabs/unica/settings/pif/PIFActions;->set(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 199
+    .line 210
     aget-object p0, p0, v8
 
     invoke-static {v9, p0}, Lio/mesalabs/unica/settings/pif/PIFActions;->set(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 200
+    .line 211
     const-string p0, "security_patch"
 
     invoke-static {p0, v0}, Lio/mesalabs/unica/settings/pif/PIFActions;->set(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 201
+    .line 212
     new-instance p0, Ljava/text/SimpleDateFormat;
 
     const-string v0, "yyyyMMdd"
@@ -961,13 +961,13 @@
 
     invoke-static {v0, p0}, Lio/mesalabs/unica/settings/pif/PIFActions;->set(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 202
+    .line 213
     invoke-static {v7, v4}, Lio/mesalabs/unica/settings/pif/PIFActions;->set(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 203
+    .line 214
     return v5
 
-    .line 184
+    .line 195
     :cond_117
     new-instance p0, Ljava/lang/IllegalStateException;
 
@@ -977,7 +977,7 @@
 
     throw p0
 
-    .line 178
+    .line 189
     :cond_11f
     new-instance p0, Ljava/lang/IllegalStateException;
 
@@ -996,15 +996,15 @@
         }
     .end annotation
 
-    .line 207
+    .line 218
     instance-of v0, p0, Lorg/json/JSONArray;
 
     if-eqz v0, :cond_18
 
-    .line 208
+    .line 219
     check-cast p0, Lorg/json/JSONArray;
 
-    .line 209
+    .line 220
     const/4 v0, 0x0
 
     :goto_7
@@ -1014,7 +1014,7 @@
 
     if-ge v0, v1, :cond_5e
 
-    .line 210
+    .line 221
     invoke-virtual {p0, v0}, Lorg/json/JSONArray;->get(I)Ljava/lang/Object;
 
     move-result-object v1
@@ -1023,28 +1023,28 @@
 
     move-result-object p1
 
-    .line 209
+    .line 220
     add-int/lit8 v0, v0, 0x1
 
     goto :goto_7
 
-    .line 212
+    .line 223
     :cond_18
     instance-of v0, p0, Lorg/json/JSONObject;
 
     if-eqz v0, :cond_5e
 
-    .line 213
+    .line 224
     check-cast p0, Lorg/json/JSONObject;
 
-    .line 214
+    .line 225
     const-string v0, "previewMetadata"
 
     invoke-virtual {p0, v0}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
 
     move-result-object v0
 
-    .line 215
+    .line 226
     if-eqz v0, :cond_45
 
     const-string v1, "canary"
@@ -1065,7 +1065,7 @@
 
     if-eqz p1, :cond_44
 
-    .line 216
+    .line 227
     invoke-virtual {p0, v0}, Lorg/json/JSONObject;->optLong(Ljava/lang/String;)J
 
     move-result-wide v1
@@ -1078,11 +1078,11 @@
 
     if-lez v0, :cond_45
 
-    .line 217
+    .line 228
     :cond_44
     return-object p0
 
-    .line 219
+    .line 230
     :cond_45
     invoke-virtual {p0}, Lorg/json/JSONObject;->keys()Ljava/util/Iterator;
 
@@ -1095,7 +1095,7 @@
 
     if-eqz v1, :cond_5f
 
-    .line 220
+    .line 231
     invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     move-result-object v1
@@ -1112,11 +1112,11 @@
 
     goto :goto_49
 
-    .line 212
+    .line 223
     :cond_5e
     nop
 
-    .line 223
+    .line 234
     :cond_5f
     return-object p1
 .end method
@@ -1124,7 +1124,7 @@
 .method private static get(Ljava/lang/String;)Ljava/lang/String;
     .registers 6
 
-    .line 271
+    .line 282
     :try_start_0
     const-string v0, "android.os.SystemProperties"
 
@@ -1144,7 +1144,7 @@
 
     aput-object v3, v2, v4
 
-    .line 272
+    .line 283
     invoke-virtual {v0, v1, v2}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
     move-result-object v0
@@ -1181,14 +1181,14 @@
     :try_end_32
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_32} :catch_33
 
-    .line 271
+    .line 282
     return-object p0
 
-    .line 273
+    .line 284
     :catch_33
     move-exception p0
 
-    .line 274
+    .line 285
     const-string p0, ""
 
     return-object p0
@@ -1197,7 +1197,7 @@
 .method private static id(Landroid/content/Context;Ljava/lang/String;)I
     .registers 4
 
-    .line 262
+    .line 273
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
@@ -1218,7 +1218,7 @@
 .method private static killGms(Landroid/content/Context;)V
     .registers 11
 
-    .line 288
+    .line 299
     const-string v0, "activity"
 
     invoke-virtual {p0, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
@@ -1227,7 +1227,7 @@
 
     check-cast p0, Landroid/app/ActivityManager;
 
-    .line 289
+    .line 300
     const/4 v0, 0x2
 
     new-array v1, v0, [Ljava/lang/String;
@@ -1251,7 +1251,7 @@
 
     aget-object v5, v1, v2
 
-    .line 291
+    .line 302
     :try_start_1a
     const-class v6, Landroid/app/ActivityManager;
 
@@ -1275,14 +1275,14 @@
     :try_end_2f
     .catch Ljava/lang/Exception; {:try_start_1a .. :try_end_2f} :catch_30
 
-    .line 294
+    .line 305
     goto :goto_49
 
-    .line 292
+    .line 303
     :catch_30
     move-exception v6
 
-    .line 293
+    .line 304
     new-instance v7, Ljava/lang/StringBuilder;
 
     invoke-direct {v7}, Ljava/lang/StringBuilder;-><init>()V
@@ -1305,13 +1305,13 @@
 
     invoke-static {v7, v5, v6}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
-    .line 289
+    .line 300
     :goto_49
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_16
 
-    .line 296
+    .line 307
     :cond_4c
     return-void
 .end method
@@ -1397,7 +1397,7 @@
         }
     .end annotation
 
-    .line 227
+    .line 238
     const-string v0, "(\\d{4})(\\d{2})"
 
     invoke-static {v0}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
@@ -1408,14 +1408,14 @@
 
     move-result-object v0
 
-    .line 228
+    .line 239
     invoke-virtual {v0}, Ljava/util/regex/Matcher;->find()Z
 
     move-result v1
 
     if-eqz v1, :cond_78
 
-    .line 231
+    .line 242
     const/4 p0, 0x1
 
     invoke-virtual {v0, p0}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
@@ -1450,7 +1450,7 @@
 
     move-result-object v0
 
-    .line 232
+    .line 243
     const-string v1, "https://source.android.com/docs/security/bulletin/pixel"
 
     const/4 v2, 0x0
@@ -1459,7 +1459,7 @@
 
     move-result-object v1
 
-    .line 233
+    .line 244
     new-instance v2, Ljava/lang/StringBuilder;
 
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
@@ -1492,7 +1492,7 @@
 
     move-result-object v1
 
-    .line 234
+    .line 245
     invoke-virtual {v1}, Ljava/util/regex/Matcher;->find()Z
 
     move-result v2
@@ -1527,7 +1527,7 @@
     :goto_77
     return-object p0
 
-    .line 229
+    .line 240
     :cond_78
     new-instance v0, Ljava/lang/IllegalStateException;
 
@@ -1557,7 +1557,7 @@
 .method private static set(Ljava/lang/String;Ljava/lang/String;)V
     .registers 7
 
-    .line 280
+    .line 291
     :try_start_0
     const-string v0, "android.os.SystemProperties"
 
@@ -1583,7 +1583,7 @@
 
     aput-object v3, v2, v4
 
-    .line 281
+    .line 292
     invoke-virtual {v0, v1, v2}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
     move-result-object v0
@@ -1616,14 +1616,14 @@
     :try_end_34
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_34} :catch_35
 
-    .line 284
+    .line 295
     goto :goto_4e
 
-    .line 282
+    .line 293
     :catch_35
     move-exception p1
 
-    .line 283
+    .line 294
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -1646,7 +1646,7 @@
 
     invoke-static {v0, p0, p1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
-    .line 285
+    .line 296
     :goto_4e
     return-void
 .end method
@@ -1905,7 +1905,7 @@
 .method private static toast(Landroid/content/Context;Ljava/lang/String;)V
     .registers 3
 
-    .line 266
+    .line 277
     invoke-static {p0, p1}, Lio/mesalabs/unica/settings/pif/PIFActions;->id(Landroid/content/Context;Ljava/lang/String;)I
 
     move-result p1
@@ -1918,7 +1918,82 @@
 
     invoke-virtual {p0}, Landroid/widget/Toast;->show()V
 
-    .line 267
+    .line 278
+    return-void
+.end method
+
+.method public static update(Landroid/content/Context;)V
+    .registers 10
+
+    .line 129
+    const-string v0, "product"
+
+    invoke-static {v0}, Lio/mesalabs/unica/settings/pif/PIFActions;->get(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    .line 130
+    sget-object v1, Lio/mesalabs/unica/settings/pif/PIFActions;->DEVICES:[[Ljava/lang/String;
+
+    const/4 v2, 0x1
+
+    aget-object v1, v1, v2
+
+    .line 131
+    sget-object v2, Lio/mesalabs/unica/settings/pif/PIFActions;->DEVICES:[[Ljava/lang/String;
+
+    array-length v3, v2
+
+    const/4 v4, 0x0
+
+    move v5, v4
+
+    :goto_10
+    if-ge v5, v3, :cond_33
+
+    aget-object v6, v2, v5
+
+    .line 132
+    aget-object v7, v6, v4
+
+    new-instance v8, Ljava/lang/StringBuilder;
+
+    invoke-direct {v8}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v8, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v7
+
+    const-string v8, "_beta"
+
+    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v7
+
+    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v7
+
+    invoke-virtual {v0, v7}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_30
+
+    .line 133
+    move-object v1, v6
+
+    .line 131
+    :cond_30
+    add-int/lit8 v5, v5, 0x1
+
+    goto :goto_10
+
+    .line 136
+    :cond_33
+    invoke-static {p0, v1}, Lio/mesalabs/unica/settings/pif/PIFActions;->fetch(Landroid/content/Context;[Ljava/lang/String;)V
+
+    .line 137
     return-void
 .end method
 

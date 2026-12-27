@@ -34,7 +34,7 @@
         }
     .end annotation
 
-    .line 148
+    .line 159
     iput-object p1, p0, Lio/mesalabs/unica/settings/pif/PIFActions$4;->val$device:[Ljava/lang/String;
 
     iput-object p2, p0, Lio/mesalabs/unica/settings/pif/PIFActions$4;->val$handler:Landroid/os/Handler;
@@ -51,7 +51,7 @@
 .method public run()V
     .registers 4
 
-    .line 153
+    .line 164
     :try_start_0
     iget-object v0, p0, Lio/mesalabs/unica/settings/pif/PIFActions$4;->val$device:[Ljava/lang/String;
 
@@ -70,29 +70,29 @@
     :try_end_d
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_d} :catch_e
 
-    .line 157
+    .line 168
     :goto_d
     goto :goto_18
 
-    .line 154
+    .line 165
     :catch_e
     move-exception v0
 
-    .line 155
+    .line 166
     const-string v1, "PIFActions"
 
     const-string v2, "Canary fetch failed"
 
     invoke-static {v1, v2, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
-    .line 156
+    .line 167
     const-string v0, "unica_pif_toast_error"
 
-    .line 158
+    .line 169
     :goto_18
     nop
 
-    .line 159
+    .line 170
     iget-object v1, p0, Lio/mesalabs/unica/settings/pif/PIFActions$4;->val$handler:Landroid/os/Handler;
 
     new-instance v2, Lio/mesalabs/unica/settings/pif/PIFActions$4$1;
@@ -101,6 +101,6 @@
 
     invoke-virtual {v1, v2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 
-    .line 168
+    .line 179
     return-void
 .end method

@@ -45,7 +45,7 @@
     <string name="unica_menu_reboot_title">Yeniden başlatma seçenekleri</string>
     <string name="unica_native_blur_title">Gerçek zamanlı bulanıklık efektini etkinleştir</string>
     <string name="unica_pif_custom_title">PIF parametrelerini dosyadan içe aktar</string>
-    <string name="unica_pif_fetch_title">Google\'dan güncel parmak izini çek</string>
+    <string name="unica_pif_fetch_title">Pixel cihazı seç</string>
     <string name="unica_pif_options_title">Aldatma seçenekleri</string>
     <string name="unica_pif_reset_message">İçe aktarılan ve indirilen PIF değerleri silinecek.</string>
     <string name="unica_pif_reset_title">PIF ayarlarını sıfırla</string>

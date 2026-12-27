@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 159
+    .line 170
     iput-object p1, p0, Lio/mesalabs/unica/settings/pif/PIFActions$4$1;->this$0:Lio/mesalabs/unica/settings/pif/PIFActions$4;
 
     iput-object p2, p0, Lio/mesalabs/unica/settings/pif/PIFActions$4$1;->val$message:Ljava/lang/String;
@@ -47,7 +47,7 @@
 .method public run()V
     .registers 3
 
-    .line 162
+    .line 173
     const-string v0, "unica_pif_toast_updated"
 
     iget-object v1, p0, Lio/mesalabs/unica/settings/pif/PIFActions$4$1;->val$message:Ljava/lang/String;
@@ -58,14 +58,14 @@
 
     if-eqz v0, :cond_11
 
-    .line 163
+    .line 174
     iget-object v0, p0, Lio/mesalabs/unica/settings/pif/PIFActions$4$1;->this$0:Lio/mesalabs/unica/settings/pif/PIFActions$4;
 
     iget-object v0, v0, Lio/mesalabs/unica/settings/pif/PIFActions$4;->val$context:Landroid/content/Context;
 
     invoke-static {v0}, Lio/mesalabs/unica/settings/pif/PIFActions;->-$$Nest$smkillGms(Landroid/content/Context;)V
 
-    .line 165
+    .line 176
     :cond_11
     iget-object v0, p0, Lio/mesalabs/unica/settings/pif/PIFActions$4$1;->this$0:Lio/mesalabs/unica/settings/pif/PIFActions$4;
 
@@ -75,6 +75,6 @@
 
     invoke-static {v0, v1}, Lio/mesalabs/unica/settings/pif/PIFActions;->-$$Nest$smtoast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 166
+    .line 177
     return-void
 .end method
