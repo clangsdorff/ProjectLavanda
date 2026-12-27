@@ -1,4 +1,4 @@
-if [[ "$TARGET_CODENAME" != "a13" ]]; then
+if [[ "$TARGET_CODENAME" != "a13" ]] && [[ "$TARGET_CODENAME" != "a12s" ]]; then
     LOG "\033[0;33m! Nothing to do\033[0m"
     return 0
 fi
@@ -41,29 +41,34 @@ REPLACE_PARTITION()
 }
 # ]
 
-VENDOR_ARCHIVE_URL="$(GET_URL "_vendor\.zip$")"
-ODM_IMAGE_URL="$(GET_URL "_odm\.img$")"
-
-if [ ! "$VENDOR_ARCHIVE_URL" ]; then
-    ABORT "Failed to fetch vendor archive URL"
-fi
-if [ ! "$ODM_IMAGE_URL" ]; then
-    ABORT "Failed to fetch odm image URL"
-fi
-
 if [ -d "$TMP_DIR" ]; then
     EVAL "rm -rf \"$TMP_DIR\""
 fi
 EVAL "mkdir -p \"$TMP_DIR\""
 
-DOWNLOAD_FILE "$VENDOR_ARCHIVE_URL" "$TMP_DIR/vendor.zip"
-DOWNLOAD_FILE "$ODM_IMAGE_URL" "$TMP_DIR/odm.img"
+if [[ "$TARGET_CODENAME" == "a13" ]]; then
+    VENDOR_ARCHIVE_URL="$(GET_URL "_vendor\.zip$")"
+    ODM_IMAGE_URL="$(GET_URL "_odm\.img$")"
+
+    if [ ! "$VENDOR_ARCHIVE_URL" ]; then
+        ABORT "Failed to fetch vendor archive URL"
+    fi
+    if [ ! "$ODM_IMAGE_URL" ]; then
+        ABORT "Failed to fetch odm image URL"
+    fi
+
+    DOWNLOAD_FILE "$VENDOR_ARCHIVE_URL" "$TMP_DIR/vendor.zip"
+    DOWNLOAD_FILE "$ODM_IMAGE_URL" "$TMP_DIR/odm.img"
+else
+    # Split to stay under the GitHub file size limit
+    EVAL "cat \"$SRC_DIR/target/a12s/vendor/vendor.zip.\"* > \"$TMP_DIR/vendor.zip\""
+fi
 
 LOG "- Extracting vendor.zip"
 EVAL "unzip -q \"$TMP_DIR/vendor.zip\" -d \"$TMP_DIR/vendor\""
 EVAL "rm -f \"$TMP_DIR/vendor.zip\""
 
-VENDOR_IMAGE="$(find "$TMP_DIR/vendor" -type f -name "*.img" | head -n 1)"
+VENDOR_IMAGE="$(find "$TMP_DIR/vendor" -type f -name "*.img" ! -name "odm.img" | head -n 1)"
 if [ ! "$VENDOR_IMAGE" ]; then
     ABORT "No image found in vendor archive"
 fi
@@ -76,6 +81,8 @@ for p in $SOUND_PROPS; do
 done
 
 REPLACE_PARTITION "vendor" "$VENDOR_IMAGE"
+# The A12s archive ships odm.img next to the vendor image
+[ -f "$TMP_DIR/odm.img" ] || EVAL "mv \"$TMP_DIR/vendor/odm.img\" \"$TMP_DIR/odm.img\""
 REPLACE_PARTITION "odm" "$TMP_DIR/odm.img"
 
 i=0

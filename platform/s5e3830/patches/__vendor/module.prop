@@ -1,4 +1,4 @@
 id=vendor
-name=langsdorffkernel 5.10 vendor
+name=5.10 kernel vendor
 author=clangsdorff
-description=Replaces vendor and odm with the ones from the A13 kernel project.
+description=Replaces vendor and odm with the A14 vendor port of the A13 or A12s.

@@ -1,0 +1,4 @@
+id=kernel
+name=HiggsBoson kernel
+author=rsuntk
+description=Adds the HiggsBoson 5.10 kernel to the ROM.

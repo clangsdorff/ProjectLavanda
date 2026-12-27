@@ -32,3 +32,5 @@ target/o1s/patches/variants/vendor/** binary
 target/p3s/patches/variants/vendor/** binary
 target/r9s/patches/vendor/vendor/** binary
 target/t2s/patches/variants/vendor/** binary
+target/a12s/patches/kernel/*.lz4 binary
+target/a12s/vendor/** binary
