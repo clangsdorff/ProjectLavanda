@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">बंद</string>
     <string name="unica_animation_speed_title">एनीमेशन की गति</string>
     <string name="unica_asks_title">ASKS बंद करें</string>
+    <string name="unica_clear_blur_summary">लाइव ब्लर बंद होने पर अधिक स्पष्ट और कम अपारदर्शी ब्लर कर्व का उपयोग करें।</string>
+    <string name="unica_clear_blur_title">स्पष्ट कैप्चर ब्लर</string>
     <string name="unica_device_name_title">डिवाइस का नाम</string>
     <string name="unica_dexopt_done">पूरा हुआ।</string>
     <string name="unica_dexopt_progress">%s ऐप्स</string>

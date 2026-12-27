@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">Deaktiv</string>
     <string name="unica_animation_speed_title">Animasiya sürəti</string>
     <string name="unica_asks_title">ASKS-i deaktiv et</string>
+    <string name="unica_clear_blur_summary">Canlı blur söndürüldükdə daha şəffaf və aydın bulanıqlıq tətbiq edir.</string>
+    <string name="unica_clear_blur_title">Şəffaf tutulan bulanıqlıq</string>
     <string name="unica_device_name_title">Cihaz adı</string>
     <string name="unica_dexopt_done">Tamamlandı.</string>
     <string name="unica_dexopt_progress">%s tətbiq</string>

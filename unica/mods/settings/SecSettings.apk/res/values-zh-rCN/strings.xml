@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">关闭</string>
     <string name="unica_animation_speed_title">动画速度</string>
     <string name="unica_asks_title">禁用ASKS</string>
+    <string name="unica_clear_blur_summary">关闭实时模糊时使用更通透、不透明度更低的模糊曲线。</string>
+    <string name="unica_clear_blur_title">通透捕获模糊</string>
     <string name="unica_device_name_title">设备名称</string>
     <string name="unica_dexopt_done">已完成。</string>
     <string name="unica_dexopt_progress">%s 个应用</string>

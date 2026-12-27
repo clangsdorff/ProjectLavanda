@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">Wyłączone</string>
     <string name="unica_animation_speed_title">Szybkość animacji</string>
     <string name="unica_asks_title">Wyłącz ASKS</string>
+    <string name="unica_clear_blur_summary">Używa bardziej przejrzystej i mniej kryjącej krzywej rozmycia, gdy rozmycie na żywo jest wyłączone.</string>
+    <string name="unica_clear_blur_title">Przejrzyste przechwycone rozmycie</string>
     <string name="unica_device_name_title">Nazwa urządzenia</string>
     <string name="unica_dexopt_done">Gotowe.</string>
     <string name="unica_dexopt_progress">Aplikacje: %s</string>

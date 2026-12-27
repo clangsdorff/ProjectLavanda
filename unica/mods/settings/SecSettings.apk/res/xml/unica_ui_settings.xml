@@ -2,6 +2,7 @@
 <PreferenceScreen android:title="@string/unica_ui_settings_title" settings:hierarchicalParentFragment="io.mesalabs.unica.settings.UnicaSettingsFragment" settings:topLevelPreferenceKey="unica_ui_settings"
   xmlns:android="http://schemas.android.com/apk/res/android" xmlns:settings="http://schemas.android.com/apk/res-auto">
     <SecSwitchPreference android:title="@string/unica_native_blur_title" android:key="unica_native_blur" settings:controller="io.mesalabs.unica.settings.ui.LiveBlurPreferenceController" />
+    <SecSwitchPreference android:title="@string/unica_clear_blur_title" android:key="unica_clear_blur" android:summary="@string/unica_clear_blur_summary" settings:controller="io.mesalabs.unica.settings.ui.ClearCapturedBlurPreferenceController" />
     <SecDropDownPreference android:title="@string/unica_launcher_anim_type_title" android:key="unica_launcher_anim_type" android:summary="%s" settings:controller="io.mesalabs.unica.settings.ui.LauncherAnimationTypePreferenceController" />
     <SecDropDownPreference android:title="@string/unica_animation_speed_title" android:key="unica_animation_speed" android:summary="%s" settings:controller="io.mesalabs.unica.settings.ui.AnimationSpeedPreferenceController" />
     <com.samsung.android.settings.widget.SecInsetCategoryPreference />

@@ -1,29 +1,66 @@
-From 763683679104990cb44016ed4604ea3418c5ce06 Mon Sep 17 00:00:00 2001
+From 627d059a55b273d08cf97e0c49860c13afab3983 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
-Date: Sun, 27 Dec 2026 04:45:18 +0300
+Date: Sun, 27 Dec 2026 04:58:17 +0300
 Subject: [PATCH] Fix captured blur QSColorCurve
 
 One UI 8.5 (S711B) raised the phone QUICK_PANEL_BLUR_MASSIVE radius from
 70.0f to 300.0f while captured blur screenshots are downscaled 1/5
 (216x481 on 1080x2408), washing the background into a flat gray tone.
 
-Restore the captured-blur radius to 70.0f (matching stock A145F One UI 7
-and S901B One UI 8.0) and lighten the minY/maxY color curve only when
-QUICK_PANEL_BLUR_MASSIVE is true, leaving live blur untouched:
+Always restore the captured-blur radius to 70.0f (matching stock A145F
+One UI 7 and S901B One UI 8.0), and add isClearCapturedBlur() gated on
+QUICK_PANEL_BLUR_MASSIVE and persist.sys.unica.clearblur (default true)
+to lighten minY/maxY and preserve saturation on captured blur without
+enabling live blur:
 - Dark mode / subscreen: minY 34.4f -> 10.0f, maxY 174.7f -> 200.0f
 - Light mode: minY 40.2f -> 15.0f, maxY 205.9f -> 230.0f
+- Saturation: 0.0f -> QSColorCurve.saturation (0.25f)
 
 Assisted-by: LLM
 Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
- .../android/systemui/blur/QSColorCurve.smali  | 38 ++++++++++++++++++-
- 1 file changed, 37 insertions(+), 1 deletion(-)
+ .../android/systemui/blur/QSColorCurve.smali  | 72 ++++++++++++++++++-
+ .../SecCapturedBlurBitmapGenerator.smali      | 11 +++
+ 2 files changed, 82 insertions(+), 1 deletion(-)
 
 diff --git a/smali_classes2/com/android/systemui/blur/QSColorCurve.smali b/smali_classes2/com/android/systemui/blur/QSColorCurve.smali
-index 519168d..07d17c4 100644
+index 519168d..e0ac902 100644
 --- a/smali_classes2/com/android/systemui/blur/QSColorCurve.smali
 +++ b/smali_classes2/com/android/systemui/blur/QSColorCurve.smali
-@@ -90,7 +90,7 @@
+@@ -57,6 +57,32 @@
+ .end method
+ 
+ 
++.method public static isClearCapturedBlur()Z
++    .locals 2
++
++    sget-boolean v0, Lcom/android/systemui/QpRune;->QUICK_PANEL_BLUR_MASSIVE:Z
++
++    if-eqz v0, :cond_0
++
++    const-string v0, "persist.sys.unica.clearblur"
++
++    const/4 v1, 0x1
++
++    invoke-static {v0, v1}, Landroid/os/SemSystemProperties;->getBoolean(Ljava/lang/String;Z)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_0
++
++    return v1
++
++    :cond_0
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
+ # virtual methods
+ .method public final setFraction(F)V
+     .locals 4
+@@ -90,7 +116,7 @@
      goto :goto_0
  
      :cond_0
@@ -32,11 +69,13 @@ index 519168d..07d17c4 100644
  
      goto :goto_1
  
-@@ -174,11 +174,29 @@
+@@ -174,11 +200,33 @@
      if-ne p1, v1, :cond_4
  
      :goto_2
-+    sget-boolean v3, Lcom/android/systemui/QpRune;->QUICK_PANEL_BLUR_MASSIVE:Z
++    invoke-static {}, Lcom/android/systemui/blur/QSColorCurve;->isClearCapturedBlur()Z
++
++    move-result v3
 +
 +    if-eqz v3, :cond_min_dark_stock
 +
@@ -50,7 +89,9 @@ index 519168d..07d17c4 100644
      goto :goto_3
  
      :cond_4
-+    sget-boolean v3, Lcom/android/systemui/QpRune;->QUICK_PANEL_BLUR_MASSIVE:Z
++    invoke-static {}, Lcom/android/systemui/blur/QSColorCurve;->isClearCapturedBlur()Z
++
++    move-result v3
 +
 +    if-eqz v3, :cond_min_light_stock
 +
@@ -62,11 +103,13 @@ index 519168d..07d17c4 100644
      const p1, 0x4220cccd    # 40.2f
  
      :goto_3
-@@ -232,11 +250,29 @@
+@@ -232,11 +280,33 @@
      if-ne v0, v1, :cond_6
  
      :goto_4
-+    sget-boolean v3, Lcom/android/systemui/QpRune;->QUICK_PANEL_BLUR_MASSIVE:Z
++    invoke-static {}, Lcom/android/systemui/blur/QSColorCurve;->isClearCapturedBlur()Z
++
++    move-result v3
 +
 +    if-eqz v3, :cond_max_dark_stock
 +
@@ -80,7 +123,9 @@ index 519168d..07d17c4 100644
      goto :goto_5
  
      :cond_6
-+    sget-boolean v3, Lcom/android/systemui/QpRune;->QUICK_PANEL_BLUR_MASSIVE:Z
++    invoke-static {}, Lcom/android/systemui/blur/QSColorCurve;->isClearCapturedBlur()Z
++
++    move-result v3
 +
 +    if-eqz v3, :cond_max_light_stock
 +
@@ -90,6 +135,28 @@ index 519168d..07d17c4 100644
 +
 +    :cond_max_light_stock
      const v0, 0x434de666    # 205.9f
+ 
+     :goto_5
+diff --git a/smali_classes2/com/android/systemui/blur/domain/interactor/SecCapturedBlurBitmapGenerator.smali b/smali_classes2/com/android/systemui/blur/domain/interactor/SecCapturedBlurBitmapGenerator.smali
+index e0b7d64..a07bedc 100644
+--- a/smali_classes2/com/android/systemui/blur/domain/interactor/SecCapturedBlurBitmapGenerator.smali
++++ b/smali_classes2/com/android/systemui/blur/domain/interactor/SecCapturedBlurBitmapGenerator.smali
+@@ -377,6 +377,17 @@
+     goto :goto_5
+ 
+     :cond_c
++    invoke-static {}, Lcom/android/systemui/blur/QSColorCurve;->isClearCapturedBlur()Z
++
++    move-result v5
++
++    if-eqz v5, :cond_sat_stock
++
++    iget v5, p1, Lcom/android/systemui/blur/QSColorCurve;->saturation:F
++
++    goto :goto_5
++
++    :cond_sat_stock
+     move v5, v6
  
      :goto_5
 -- 

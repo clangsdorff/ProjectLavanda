@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">Disattivata</string>
     <string name="unica_animation_speed_title">Velocità animazioni</string>
     <string name="unica_asks_title">Disattiva ASKS</string>
+    <string name="unica_clear_blur_summary">"Usa una curva di sfocatura più chiara e meno opaca quando l'effetto sfocatura nativo è disattivato."</string>
+    <string name="unica_clear_blur_title">Sfocatura acquisita nitida</string>
     <string name="unica_device_name_title">Nome dispositivo</string>
     <string name="unica_dexopt_done">Completato.</string>
     <string name="unica_dexopt_progress">%s app</string>

@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">Nonaktif</string>
     <string name="unica_animation_speed_title">Kecepatan animasi</string>
     <string name="unica_asks_title">Nonaktifkan ASKS</string>
+    <string name="unica_clear_blur_summary">Gunakan kurva blur yang lebih jernih dan tidak terlalu pekat saat live blur dinonaktifkan.</string>
+    <string name="unica_clear_blur_title">Blur tangkapan jernih</string>
     <string name="unica_device_name_title">Nama perangkat</string>
     <string name="unica_dexopt_done">Selesai.</string>
     <string name="unica_dexopt_progress">%s aplikasi</string>

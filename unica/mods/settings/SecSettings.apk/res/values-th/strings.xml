@@ -4,6 +4,8 @@
     <string name="unica_animation_speed_off">ปิด</string>
     <string name="unica_animation_speed_title">ความเร็วภาพเคลื่อนไหว</string>
     <string name="unica_asks_title">ปิด ASKS</string>
+    <string name="unica_clear_blur_summary">ใช้เส้นโค้งเบลอที่ใสขึ้นและทึบน้อยลงเมื่อปิดใช้งาน live blur</string>
+    <string name="unica_clear_blur_title">เบลอแบบจับภาพโปร่งใส</string>
     <string name="unica_device_name_title">ชื่ออุปกรณ์</string>
     <string name="unica_dexopt_done">เสร็จแล้ว</string>
     <string name="unica_dexopt_progress">%s แอพ</string>

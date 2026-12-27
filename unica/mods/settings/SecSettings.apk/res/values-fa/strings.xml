@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">خاموش</string>
     <string name="unica_animation_speed_title">سرعت انیمیشن</string>
     <string name="unica_asks_title">غیرفعال کردن ASKS</string>
+    <string name="unica_clear_blur_summary">هنگام غیرفعال بودن بلوری زنده، از منحنی بلوری شفاف‌تر و با تیرگی کمتر استفاده می‌کند.</string>
+    <string name="unica_clear_blur_title">بلوری ثبت‌شده شفاف</string>
     <string name="unica_device_name_title">نام دستگاه</string>
     <string name="unica_dexopt_done">انجام شد.</string>
     <string name="unica_dexopt_progress">%s برنامه</string>

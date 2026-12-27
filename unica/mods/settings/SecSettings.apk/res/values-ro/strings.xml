@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">Dezactivat</string>
     <string name="unica_animation_speed_title">Viteza animațiilor</string>
     <string name="unica_asks_title">Dezactivare ASKS</string>
+    <string name="unica_clear_blur_summary">Folosește o curbă de estompare mai clară și mai puțin opacă atunci când estomparea în timp real este dezactivată.</string>
+    <string name="unica_clear_blur_title">Estompare capturată clară</string>
     <string name="unica_device_name_title">Nume dispozitiv</string>
     <string name="unica_dexopt_done">Finalizat.</string>
     <string name="unica_dexopt_progress">Aplicații: %s</string>

@@ -7,6 +7,8 @@
     <string name="unica_animation_speed_off">Off</string>
     <string name="unica_animation_speed_title">Animation speed</string>
     <string name="unica_asks_title">Disable ASKS</string>
+    <string name="unica_clear_blur_summary">Use a clearer, less opaque blur curve when live blur is disabled.</string>
+    <string name="unica_clear_blur_title">Clear captured blur</string>
     <string name="unica_device_name_title">Device name</string>
     <string name="unica_dexopt_done">Done.</string>
     <string name="unica_dexopt_progress">%s apps</string>

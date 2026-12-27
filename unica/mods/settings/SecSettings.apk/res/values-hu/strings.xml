@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">Ki</string>
     <string name="unica_animation_speed_title">Animáció sebessége</string>
     <string name="unica_asks_title">ASKS letiltása</string>
+    <string name="unica_clear_blur_summary">Átlátszóbb és kevésbé fedő elmosódási görbét használ, amikor az élő elmosódás ki van kapcsolva.</string>
+    <string name="unica_clear_blur_title">Átlátszóbb rögzített elmosódás</string>
     <string name="unica_device_name_title">Eszköz neve</string>
     <string name="unica_dexopt_done">Kész.</string>
     <string name="unica_dexopt_progress">%s alkalmazás</string>

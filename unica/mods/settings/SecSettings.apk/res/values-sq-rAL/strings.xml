@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">Joaktiv</string>
     <string name="unica_animation_speed_title">Shpejtësia e animacionit</string>
     <string name="unica_asks_title">Çaktivizo ASKS</string>
+    <string name="unica_clear_blur_summary">Përdor një kurbë turbullimi më të qartë dhe më pak opake kur turbullimi në kohë reale është i çaktivizuar.</string>
+    <string name="unica_clear_blur_title">Turbullim i kapur i qartë</string>
     <string name="unica_device_name_title">Emri i pajisjes</string>
     <string name="unica_dexopt_done">Përfundoi.</string>
     <string name="unica_dexopt_progress">%s aplikacione</string>

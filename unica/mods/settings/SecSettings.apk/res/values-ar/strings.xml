@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">إيقاف</string>
     <string name="unica_animation_speed_title">سرعة الرسوم المتحركة</string>
     <string name="unica_asks_title">تعطيل ASKS</string>
+    <string name="unica_clear_blur_summary">استخدام منحنى ضبابية أكثر وضوحاً وأقل تعتيمًا عند تعطيل الضباب المباشر.</string>
+    <string name="unica_clear_blur_title">ضبابية ملتقطة شفافة</string>
     <string name="unica_device_name_title">اسم الجهاز</string>
     <string name="unica_dexopt_done">تم.</string>
     <string name="unica_dexopt_progress">التطبيقات: %s</string>

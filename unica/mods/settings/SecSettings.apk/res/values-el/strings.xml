@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">Ανενεργό</string>
     <string name="unica_animation_speed_title">Ταχύτητα κίνησης</string>
     <string name="unica_asks_title">Απενεργοποίηση ASKS</string>
+    <string name="unica_clear_blur_summary">Χρησιμοποιεί πιο διαυγή και λιγότερο αδιαφανή καμπύλη θόλωσης όταν η ζωντανή θόλωση είναι απενεργοποιημένη.</string>
+    <string name="unica_clear_blur_title">Διαυγής καταγεγραμμένη θόλωση</string>
     <string name="unica_device_name_title">Όνομα συσκευής</string>
     <string name="unica_dexopt_done">Ολοκληρώθηκε.</string>
     <string name="unica_dexopt_progress">%s εφαρμογές</string>

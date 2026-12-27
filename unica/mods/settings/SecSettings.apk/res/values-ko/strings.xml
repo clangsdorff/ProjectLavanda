@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">끄기</string>
     <string name="unica_animation_speed_title">애니메이션 속도</string>
     <string name="unica_asks_title">ASKS 비활성화</string>
+    <string name="unica_clear_blur_summary">라이브 블러가 꺼져 있을 때 더 투명하고 선명한 블러 곡선을 사용합니다.</string>
+    <string name="unica_clear_blur_title">선명한 캡처 블러</string>
     <string name="unica_device_name_title">기기 이름</string>
     <string name="unica_dexopt_done">완료되었습니다.</string>
     <string name="unica_dexopt_progress">앱 %s개</string>

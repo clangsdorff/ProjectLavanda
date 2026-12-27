@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">Изключено</string>
     <string name="unica_animation_speed_title">Скорост на анимацията</string>
     <string name="unica_asks_title">Изключване на ASKS</string>
+    <string name="unica_clear_blur_summary">Използва по-прозрачна и по-малко плътна крива на размазване, когато blur ефектът на живо е изключен.</string>
+    <string name="unica_clear_blur_title">Прозрачно заснето размазване</string>
     <string name="unica_device_name_title">Име на устройството</string>
     <string name="unica_dexopt_done">Готово.</string>
     <string name="unica_dexopt_progress">Приложения: %s</string>

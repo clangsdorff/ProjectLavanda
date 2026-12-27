@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">Искључено</string>
     <string name="unica_animation_speed_title">Брзина анимације</string>
     <string name="unica_asks_title">Онемогући ASKS</string>
+    <string name="unica_clear_blur_summary">Користи провиднију и мање непрозирну криву замућења када је замућење уживо искључено.</string>
+    <string name="unica_clear_blur_title">Провидније снимљено замућење</string>
     <string name="unica_device_name_title">Име уређаја</string>
     <string name="unica_dexopt_done">Готово.</string>
     <string name="unica_dexopt_progress">Апликације: %s</string>

@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">Tắt</string>
     <string name="unica_animation_speed_title">Tốc độ hoạt ảnh</string>
     <string name="unica_asks_title">Vô hiệu hóa ASKS</string>
+    <string name="unica_clear_blur_summary">Sử dụng đường cong làm mờ trong và ít đục hơn khi hiệu ứng làm mờ trực tiếp bị tắt.</string>
+    <string name="unica_clear_blur_title">Làm mờ chụp trong hơn</string>
     <string name="unica_device_name_title">Tên thiết bị</string>
     <string name="unica_dexopt_done">Đã xong.</string>
     <string name="unica_dexopt_progress">%s ứng dụng</string>

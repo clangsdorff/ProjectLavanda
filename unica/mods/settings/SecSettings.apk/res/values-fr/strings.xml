@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">Désactivé</string>
     <string name="unica_animation_speed_title">"Vitesse d'animation"</string>
     <string name="unica_asks_title">Désactiver ASKS</string>
+    <string name="unica_clear_blur_summary">Utilise une courbe de flou plus claire et moins opaque lorsque le flou en direct est désactivé.</string>
+    <string name="unica_clear_blur_title">Flou capturé clair</string>
     <string name="unica_device_name_title">"Nom de l'appareil"</string>
     <string name="unica_dexopt_done">Terminé.</string>
     <string name="unica_dexopt_progress">%s applications</string>

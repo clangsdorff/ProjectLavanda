@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">Desactivado</string>
     <string name="unica_animation_speed_title">Velocidad de las animaciones</string>
     <string name="unica_asks_title">Desactivar ASKS</string>
+    <string name="unica_clear_blur_summary">Usa una curva de desenfoque más clara y menos opaca cuando el desenfoque en tiempo real está desactivado.</string>
+    <string name="unica_clear_blur_title">Desenfoque capturado nítido</string>
     <string name="unica_device_name_title">Nombre del dispositivo</string>
     <string name="unica_dexopt_done">Listo.</string>
     <string name="unica_dexopt_progress">Apps: %s</string>

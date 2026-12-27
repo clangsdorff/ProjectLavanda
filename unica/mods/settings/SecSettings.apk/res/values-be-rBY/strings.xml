@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">Выкл.</string>
     <string name="unica_animation_speed_title">Хуткасць анімацыі</string>
     <string name="unica_asks_title">Адключыць ASKS</string>
+    <string name="unica_clear_blur_summary">Выкарыстоўвае больш празрыстую крывую размыцця, калі жывы блюр адключаны.</string>
+    <string name="unica_clear_blur_title">Празрыстае захопленае размыццё</string>
     <string name="unica_device_name_title">Імя прылады</string>
     <string name="unica_dexopt_done">Гатова.</string>
     <string name="unica_dexopt_progress">Праграмы: %s</string>

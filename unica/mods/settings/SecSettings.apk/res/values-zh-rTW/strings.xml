@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">關閉</string>
     <string name="unica_animation_speed_title">動畫速度</string>
     <string name="unica_asks_title">禁用系統應用程式簽名檢查</string>
+    <string name="unica_clear_blur_summary">關閉即時模糊時使用更通透、不透明度較低的模糊曲線。</string>
+    <string name="unica_clear_blur_title">通透擷取模糊</string>
     <string name="unica_device_name_title">裝置名稱</string>
     <string name="unica_dexopt_done">已完成。</string>
     <string name="unica_dexopt_progress">%s 個應用程式</string>

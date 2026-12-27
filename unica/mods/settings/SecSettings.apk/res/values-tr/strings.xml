@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">Kapalı</string>
     <string name="unica_animation_speed_title">Animasyon hızı</string>
     <string name="unica_asks_title">"ASKS'yi devre dışı bırak"</string>
+    <string name="unica_clear_blur_summary">Gerçek zamanlı bulanıklık kapalıyken daha şeffaf ve canlı yakalanan bulanıklık uygular.</string>
+    <string name="unica_clear_blur_title">Şeffaf yakalanan bulanıklık</string>
     <string name="unica_device_name_title">Cihaz adı</string>
     <string name="unica_dexopt_done">Tamamlandı.</string>
     <string name="unica_dexopt_progress">%s uygulama</string>

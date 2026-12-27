@@ -5,6 +5,8 @@
     <string name="unica_animation_speed_off">"O'chiq"</string>
     <string name="unica_animation_speed_title">Animatsiya tezligi</string>
     <string name="unica_asks_title">"ASKS ni o'chirish"</string>
+    <string name="unica_clear_blur_summary">"Live blur o'chirilganda aniqroq va kamroq xira blur egri chizig'idan foydalanadi."</string>
+    <string name="unica_clear_blur_title">Shaffof olingan blur</string>
     <string name="unica_device_name_title">Qurilma nomi</string>
     <string name="unica_dexopt_done">Bajarildi.</string>
     <string name="unica_dexopt_progress">%s ta ilova</string>
