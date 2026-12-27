@@ -1,0 +1,105 @@
+From f0ac535e71b7ed0b6118f5d03583666574df1dcc Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 16:51:07 +0000
+Subject: [PATCH] Keep status bar icon scale ratio uncapped
+
+s5e3830 targets define status_bar_height_portrait around 4.07-4.39mm
+with an 8px camera top margin, so the available height drops below
+status_bar_default_height_24dp (24dp). When displayCutout is null the
+center-cutout algorithm falls back to the 6dp top margin and
+IndicatorScaleGardener shrinks the scale ratio down to ~0.756, leaving
+status bar icons stuck small until SystemUI restarts.
+
+Return 1.0f from getMaxRatio() so the ratio stays governed by
+smallestScreenWidthDp alone.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../phone/IndicatorScaleGardener.smali        | 68 +------------------
+ 1 file changed, 1 insertion(+), 67 deletions(-)
+
+diff --git a/smali_classes3/com/android/systemui/statusbar/phone/IndicatorScaleGardener.smali b/smali_classes3/com/android/systemui/statusbar/phone/IndicatorScaleGardener.smali
+index 390971a..b269e80 100644
+--- a/smali_classes3/com/android/systemui/statusbar/phone/IndicatorScaleGardener.smali
++++ b/smali_classes3/com/android/systemui/statusbar/phone/IndicatorScaleGardener.smali
+@@ -592,75 +592,9 @@
+ .end method
+ 
+ .method public final getMaxRatio()F
+-    .locals 4
+-
+-    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/IndicatorScaleGardener;->igPresenter:Lcom/android/systemui/statusbar/phone/IndicatorGardenPresenter;
+-
+-    iget-object v0, v0, Lcom/android/systemui/statusbar/phone/IndicatorGardenPresenter;->cachedGardenModel:Lcom/android/systemui/statusbar/phone/IndicatorGardenModel;
+-
+-    iget v1, v0, Lcom/android/systemui/statusbar/phone/IndicatorGardenModel;->totalHeight:I
+-
+-    iget-boolean v2, v0, Lcom/android/systemui/statusbar/phone/IndicatorGardenModel;->hasCameraTopMargin:Z
+-
+-    const/4 v3, 0x0
+-
+-    if-eqz v2, :cond_0
+-
+-    iget v2, v0, Lcom/android/systemui/statusbar/phone/IndicatorGardenModel;->cameraTopMargin:I
+-
+-    goto :goto_0
+-
+-    :cond_0
+-    move v2, v3
+-
+-    :goto_0
+-    sub-int/2addr v1, v2
+-
+-    iget-boolean v2, v0, Lcom/android/systemui/statusbar/phone/IndicatorGardenModel;->hasCameraBottomMargin:Z
+-
+-    if-eqz v2, :cond_1
+-
+-    iget v3, v0, Lcom/android/systemui/statusbar/phone/IndicatorGardenModel;->cameraBottomMargin:I
+-
+-    :cond_1
+-    sub-int/2addr v1, v3
+-
+-    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/IndicatorScaleGardener;->context:Landroid/content/Context;
+-
+-    invoke-virtual {v0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+-
+-    move-result-object v0
+-
+-    const v2, 0x7e071725
+-
+-    invoke-virtual {v0, v2}, Landroid/content/res/Resources;->getDimensionPixelSize(I)I
+-
+-    move-result v0
+-
+-    iput v0, p0, Lcom/android/systemui/statusbar/phone/IndicatorScaleGardener;->resource24dp:I
++    .locals 0
+ 
+     const/high16 p0, 0x3f800000    # 1.0f
+ 
+-    if-lez v1, :cond_2
+-
+-    if-ge v1, v0, :cond_2
+-
+-    int-to-float v1, v1
+-
+-    int-to-float v0, v0
+-
+-    div-float/2addr v1, v0
+-
+-    const v0, 0x3d4ccccd    # 0.05f
+-
+-    add-float/2addr v1, v0
+-
+-    const/high16 v0, 0x3f400000    # 0.75f
+-
+-    invoke-static {v1, v0, p0}, Lkotlin/ranges/RangesKt___RangesKt;->coerceIn(FFF)F
+-
+-    move-result p0
+-
+-    :cond_2
+     return p0
+ .end method
+-- 
+2.43.0
+
