@@ -1,0 +1,127 @@
+From a04cef8b977a3780306ee36ab0fc7ec2aea64662 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 23:28:44 +0300
+Subject: [PATCH] SystemUI: load the plugins with their verified classes
+
+ART only opens the vdex of an apk when it knows every parent of its
+class loader. ClassLoaderFilter is not one of them, so the lock screen
+plugins verify their classes again on the main thread after every boot.
+
+Create the class loader with an empty PathClassLoader parent and set
+the filter after it so ART opens the vdex while keeping the compiled
+odex unused.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../splugins/SPluginManagerImpl.smali         |  6 +--
+ .../PluginInstance$ClassLoaderFilter.smali    | 44 +++++++++++++++++++
+ .../PluginInstance$PluginFactory.smali        |  6 +--
+ 3 files changed, 50 insertions(+), 6 deletions(-)
+
+diff --git a/smali_classes2/com/samsung/systemui/splugins/SPluginManagerImpl.smali b/smali_classes2/com/samsung/systemui/splugins/SPluginManagerImpl.smali
+index 116a4cf..972ac17 100644
+--- a/smali_classes2/com/samsung/systemui/splugins/SPluginManagerImpl.smali
++++ b/smali_classes2/com/samsung/systemui/splugins/SPluginManagerImpl.smali
+@@ -755,8 +755,6 @@
+ 
+     invoke-static {v2, v3, p1, v0, v1}, Landroid/app/LoadedApk;->makePaths(Landroid/app/ActivityThread;ZLandroid/content/pm/ApplicationInfo;Ljava/util/List;Ljava/util/List;)V
+ 
+-    new-instance v2, Ldalvik/system/PathClassLoader;
+-
+     sget-object v3, Ljava/io/File;->pathSeparator:Ljava/lang/String;
+ 
+     invoke-static {v3, v0}, Landroid/text/TextUtils;->join(Ljava/lang/CharSequence;Ljava/lang/Iterable;)Ljava/lang/String;
+@@ -771,7 +769,9 @@
+ 
+     move-result-object v3
+ 
+-    invoke-direct {v2, v0, v1, v3}, Ldalvik/system/PathClassLoader;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/ClassLoader;)V
++    invoke-static {v0, v1, v3}, Lcom/android/systemui/shared/plugins/PluginInstance$ClassLoaderFilter;->createPluginClassLoader(Ljava/lang/String;Ljava/lang/String;Ljava/lang/ClassLoader;)Ldalvik/system/PathClassLoader;
++
++    move-result-object v2
+ 
+     iget-object p0, p0, Lcom/samsung/systemui/splugins/SPluginManagerImpl;->mClassLoaders:Ljava/util/Map;
+ 
+diff --git a/smali_classes3/com/android/systemui/shared/plugins/PluginInstance$ClassLoaderFilter.smali b/smali_classes3/com/android/systemui/shared/plugins/PluginInstance$ClassLoaderFilter.smali
+index 497d40a..0181156 100644
+--- a/smali_classes3/com/android/systemui/shared/plugins/PluginInstance$ClassLoaderFilter.smali
++++ b/smali_classes3/com/android/systemui/shared/plugins/PluginInstance$ClassLoaderFilter.smali
+@@ -34,6 +34,50 @@
+ .end method
+ 
+ 
++.method public static createPluginClassLoader(Ljava/lang/String;Ljava/lang/String;Ljava/lang/ClassLoader;)Ldalvik/system/PathClassLoader;
++    .locals 4
++
++    :try_start_0
++    const-class v0, Ljava/lang/ClassLoader;
++
++    const-string v1, "parent"
++
++    invoke-virtual {v0, v1}, Ljava/lang/Class;->getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++
++    move-result-object v0
++
++    const/4 v1, 0x1
++
++    invoke-virtual {v0, v1}, Ljava/lang/reflect/Field;->setAccessible(Z)V
++
++    # the empty parent keeps ART from running code compiled against the interfaces bundled in the plugin
++    new-instance v1, Ldalvik/system/PathClassLoader;
++
++    const-string v2, ""
++
++    const/4 v3, 0x0
++
++    invoke-direct {v1, v2, v3}, Ldalvik/system/PathClassLoader;-><init>(Ljava/lang/String;Ljava/lang/ClassLoader;)V
++
++    new-instance v2, Ldalvik/system/PathClassLoader;
++
++    invoke-direct {v2, p0, p1, v1}, Ldalvik/system/PathClassLoader;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/ClassLoader;)V
++
++    invoke-virtual {v0, v2, p2}, Ljava/lang/reflect/Field;->set(Ljava/lang/Object;Ljava/lang/Object;)V
++    :try_end_0
++    .catch Ljava/lang/ReflectiveOperationException; {:try_start_0 .. :try_end_0} :catch_0
++
++    return-object v2
++
++    :catch_0
++    new-instance v0, Ldalvik/system/PathClassLoader;
++
++    invoke-direct {v0, p0, p1, p2}, Ldalvik/system/PathClassLoader;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/ClassLoader;)V
++
++    return-object v0
++.end method
++
++
+ # virtual methods
+ .method public final findClass(Ljava/lang/String;)Ljava/lang/Class;
+     .locals 2
+diff --git a/smali_classes3/com/android/systemui/shared/plugins/PluginInstance$PluginFactory.smali b/smali_classes3/com/android/systemui/shared/plugins/PluginInstance$PluginFactory.smali
+index 9955241..9084375 100644
+--- a/smali_classes3/com/android/systemui/shared/plugins/PluginInstance$PluginFactory.smali
++++ b/smali_classes3/com/android/systemui/shared/plugins/PluginInstance$PluginFactory.smali
+@@ -271,8 +271,6 @@
+ 
+     invoke-direct {v3, v4, v5, v6}, Lcom/android/systemui/shared/plugins/PluginInstance$ClassLoaderFilter;-><init>(Ljava/lang/ClassLoader;Ljava/util/List;Ljava/lang/ClassLoader;)V
+ 
+-    new-instance v4, Ldalvik/system/PathClassLoader;
+-
+     sget-object v5, Ljava/io/File;->pathSeparator:Ljava/lang/String;
+ 
+     invoke-static {v5, v1}, Landroid/text/TextUtils;->join(Ljava/lang/CharSequence;Ljava/lang/Iterable;)Ljava/lang/String;
+@@ -283,7 +281,9 @@
+ 
+     move-result-object v2
+ 
+-    invoke-direct {v4, v1, v2, v3}, Ldalvik/system/PathClassLoader;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/ClassLoader;)V
++    invoke-static {v1, v2, v3}, Lcom/android/systemui/shared/plugins/PluginInstance$ClassLoaderFilter;->createPluginClassLoader(Ljava/lang/String;Ljava/lang/String;Ljava/lang/ClassLoader;)Ldalvik/system/PathClassLoader;
++
++    move-result-object v4
+ 
+     iget-object p0, p0, Lcom/android/systemui/shared/plugins/PluginInstance$PluginFactory;->pluginAppInfo:Landroid/content/pm/ApplicationInfo;
+ 
+-- 
+2.56.0
+
