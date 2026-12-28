@@ -1,0 +1,48 @@
+From 2d9ec5c8b67ee083fa077834da93061fc8dfb762 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 18:47:23 +0300
+Subject: [PATCH] Bypass battery IC authentication for EU battery info
+
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../batteryinfo/BatteryRegulatoryPreferenceController.smali | 6 +-----
+ .../deviceinfo/batteryinfo/SecBatteryInfoFragment.smali     | 6 +-----
+ 2 files changed, 2 insertions(+), 10 deletions(-)
+
+diff --git a/smali_classes5/com/samsung/android/settings/deviceinfo/batteryinfo/BatteryRegulatoryPreferenceController.smali b/smali_classes5/com/samsung/android/settings/deviceinfo/batteryinfo/BatteryRegulatoryPreferenceController.smali
+index 2e954be..e1fc657 100644
+--- a/smali_classes5/com/samsung/android/settings/deviceinfo/batteryinfo/BatteryRegulatoryPreferenceController.smali
++++ b/smali_classes5/com/samsung/android/settings/deviceinfo/batteryinfo/BatteryRegulatoryPreferenceController.smali
+@@ -189,11 +189,7 @@
+ 
+     check-cast p0, Landroid/os/BatteryManager;
+ 
+-    const/16 v0, 0x6a
+-
+-    invoke-virtual {p0, v0}, Landroid/os/BatteryManager;->semGetValueAsBoolean(I)Z
+-
+-    move-result p0
++    const/4 p0, 0x1
+ 
+     if-eqz p0, :cond_4
+ 
+diff --git a/smali_classes5/com/samsung/android/settings/deviceinfo/batteryinfo/SecBatteryInfoFragment.smali b/smali_classes5/com/samsung/android/settings/deviceinfo/batteryinfo/SecBatteryInfoFragment.smali
+index 2809784..6e11727 100644
+--- a/smali_classes5/com/samsung/android/settings/deviceinfo/batteryinfo/SecBatteryInfoFragment.smali
++++ b/smali_classes5/com/samsung/android/settings/deviceinfo/batteryinfo/SecBatteryInfoFragment.smali
+@@ -251,11 +251,7 @@
+ 
+     check-cast v0, Landroid/os/BatteryManager;
+ 
+-    const/16 v3, 0x6a
+-
+-    invoke-virtual {v0, v3}, Landroid/os/BatteryManager;->semGetValueAsBoolean(I)Z
+-
+-    move-result v0
++    const/4 v0, 0x1
+ 
+     if-eqz v0, :cond_4
+ 
+-- 
+2.56.0
+
