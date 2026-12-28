@@ -30,14 +30,19 @@ MATCH_TARGET_FEATURES()
 {
     local SOURCE_FEATURES
     local TARGET_FEATURES
+    local HAS_EDGE
 
     SOURCE_FEATURES="$(find "$WORK_DIR/system/system/etc/permissions" -name "com.sec.feature*" -printf "%f\n")"
     SOURCE_FEATURES="$(sort <<< "$SOURCE_FEATURES")"
     TARGET_FEATURES="$(find "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/etc/permissions" -name "com.sec.feature*" -printf "%f\n")"
     TARGET_FEATURES="$(sort <<< "$TARGET_FEATURES")"
+    HAS_EDGE="$(GET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_COMMON_CONFIG_EDGE")"
 
     for f in $SOURCE_FEATURES; do
         if ! grep -q "$f" <<< "$TARGET_FEATURES"; then
+            if [ -n "$HAS_EDGE" ] && [[ "$f" == com.sec.feature.cocktail* ]]; then
+                continue
+            fi
             DELETE_FROM_WORK_DIR "system" "system/etc/permissions/$f"
         fi
     done
