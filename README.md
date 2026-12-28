@@ -94,6 +94,7 @@ This project is licensed under the terms of the [GNU General Public License v3.0
 - **[RandomPush](https://github.com/RandomPush/samsung_b7s_dump)** for the Galaxy Z Flip7 firmware dump the object capture libraries come from
 - **[rsuntk](https://github.com/rsuntk)** for the [HiggsBoson kernel](https://github.com/rsuntk/android_kernel_samsung_exynos850-5.10) and the [A12s 5.10 vendor](https://github.com/rsuntk/a12s-510_vendor)
 - **[JingMatrix](https://github.com/JingMatrix/TEESimulator)** for the single-algorithm keybox fallback behaviour in TEESimulator
+- **[魚 (fishcoooo)](https://x.com/fishcoooo)** for the [banner art](https://x.com/fishcoooo/status/1465823269596983296)
 
 # UN1CA Credits
 A special thanks goes to the following for their invaluable contributions in no particular order:
