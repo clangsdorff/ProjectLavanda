@@ -72,6 +72,10 @@ while IFS= read -r f; do
     fi
 done < <(find "$MODPATH/SecSettings.apk" -type f)
 
+# Reuse the stock "One UI version" translations for the ROM version title
+LOG "- Adding \"lavanda_version\" string to /system/system/priv-app/SecSettings.apk"
+EVAL "sed -i -E '/name=\"one_ui_version_title\">.*One UI/{p;s/one_ui_version_title/lavanda_version/;s/One UI/Project Lavanda/}' \"$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk/res/values\"*/strings.xml"
+
 # Add ROM settings SearchIndexableData registrations
 LOG "- Patching \"smali_classes2/com/android/settings/search/SearchFeatureProviderImpl\$\$ExternalSyntheticLambda0.smali\" in /system/system/priv-app/SecSettings.apk"
 SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \

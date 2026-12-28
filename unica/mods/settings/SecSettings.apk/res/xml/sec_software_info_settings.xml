@@ -1,0 +1,2 @@
+/MainlineModuleVersionPreferenceController/a
+    <Preference android:enabled="false" android:title="@string/lavanda_version" android:key="lavanda_version" android:summary="@string/summary_placeholder" android:shouldDisableView="false" settings:controller="io.mesalabs.unica.settings.ROMVersionPreferenceController" />

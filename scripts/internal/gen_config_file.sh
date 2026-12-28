@@ -84,8 +84,11 @@ fi
 # The following environment variables are considered during execution:
 #
 #   ROM_VERSION
-#     String containing the version name in the format of "x.y.z-xxxxxxxx",
+#     String containing the version name in the format of "x.y[.z]",
 #     it is set in unica/configs/version.sh.
+#
+#   ROM_CODENAME
+#     String containing the version codename, it is set in unica/configs/version.sh.
 #
 #   ROM_BUILD_TIMESTAMP
 #     Integer containing the build timestamp in seconds, this is used by the UN1CA Updates app.
@@ -491,6 +494,7 @@ fi
     echo "ROM_IS_OFFICIAL=\"$(IS_UNICA_CERT_AVAILABLE)\""
     GET_PLATFORM_KEY
     GET_BUILD_VAR "ROM_VERSION"
+    GET_BUILD_VAR "ROM_CODENAME"
     GET_BUILD_VAR "ROM_BUILD_TIMESTAMP" "$(date +%s)"
     GET_BUILD_VAR "SOURCE_FIRMWARE"
     if [ "${#SOURCE_EXTRA_FIRMWARES[@]}" -ge 1 ]; then

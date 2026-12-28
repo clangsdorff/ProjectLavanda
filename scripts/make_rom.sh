@@ -175,6 +175,12 @@ if $BUILD_TARGET_FILES || $BUILD_FLASHABLE_ZIP; then
     else
         ZIP_FILE_NAME+="$ROM_VERSION"
     fi
+    ZIP_FILE_NAME+="_"
+    if [ "$(GET_PROP "system" "ro.unica.timestamp")" ]; then
+        ZIP_FILE_NAME+="$(GET_PROP "system" "ro.unica.timestamp")"
+    else
+        ZIP_FILE_NAME+="$ROM_BUILD_TIMESTAMP"
+    fi
     ZIP_FILE_NAME+="-target_files.zip"
 
     if [ ! -f "$OUT_DIR/$ZIP_FILE_NAME" ]; then
