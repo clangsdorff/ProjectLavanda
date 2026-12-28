@@ -24,13 +24,5 @@ unica/mods/paradigm/system/** binary
 unica/mods/prophide/system/bin/rezetprop binary
 
 # Device-specific prebuilt blobs
-target/a52sxq/patches/wpss/vendor/firmware/** binary
-target/a53x/patches/*/vendor/** binary
-target/a73xq/patches/wpss/vendor/firmware/** binary
-target/m52xq/patches/wpss/vendor/firmware/** binary
-target/o1s/patches/variants/vendor/** binary
-target/p3s/patches/variants/vendor/** binary
-target/r9s/patches/vendor/vendor/** binary
-target/t2s/patches/variants/vendor/** binary
 target/a12s/patches/kernel/*.lz4 binary
 target/a12s/vendor/** binary
