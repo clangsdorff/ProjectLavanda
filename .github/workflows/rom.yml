@@ -283,7 +283,7 @@ jobs:
           TEST_KEY: ${{ inputs.test_key }}
         run: |
           mkdir -p out/artifact
-          zip=(out/UN1CA_*_"$TARGET"*.zip)
+          zip=(out/ProjectLavanda_*_"$TARGET"*.zip)
           name="$(basename "${zip[0]}")"
           if [ "$TEST_KEY" = "true" ]; then
             name="${name%.zip}"

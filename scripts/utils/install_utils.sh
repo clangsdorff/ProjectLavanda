@@ -177,9 +177,12 @@ PRINT_HEADER()
     echo    'ui_print(" ");'
     PRINT_SEPARATOR
     echo -n 'ui_print("'
-    echo -n "UN1CA $ROM_VERSION for $TARGET_NAME"
+    echo -n "Project Lavanda $ROM_VERSION by @clangsdorff"
     echo    '");'
-    echo    'ui_print("Coded by salvo_giangri @XDAforums");'
+    echo -n 'ui_print("'
+    echo -n "for $TARGET_NAME"
+    echo    '");'
+    echo    'ui_print("Based on UN1CA by salvo_giangri @XDAforums");'
     PRINT_SEPARATOR
     echo -n 'ui_print("'
     echo -n "One UI version: $ONEUI_VERSION"
