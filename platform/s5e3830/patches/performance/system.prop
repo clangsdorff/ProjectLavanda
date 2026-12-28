@@ -5,3 +5,7 @@ dalvik.vm.background-dex2oat-threads=4
 sys.use_fifo_ui=1
 # Compile installed apps with profiles instead of leaving them at verify
 pm.dexopt.install-fast=speed-profile
+# Enable Samsung performance boost subsystems
+sys.perf.boostopt=true
+sys.perf.viboost=true
+sys.perf.dynamic_boost=true
