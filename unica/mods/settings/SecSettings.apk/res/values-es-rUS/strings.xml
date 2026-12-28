@@ -72,7 +72,7 @@
     <string name="unica_rom_version_title">Versión de ROM</string>
     <string name="unica_secure_ss_title">Permitir capturas de pantalla en cualquier aplicación</string>
     <string name="unica_selected_applications_title">Aplicaciones seleccionadas</string>
-    <string name="unica_settings_title">Ajustes de UN1CA</string>
+    <string name="unica_settings_title">Ajustes de la ROM</string>
     <string name="unica_spoof_apps_footer">Para aplicar los cambios, cierra y vuelve a abrir las aplicaciones seleccionadas, o toca el menú de tres puntos en Aplicaciones seleccionadas y toca Aplicar cambios de suplantación.</string>
     <string name="unica_spoof_apps_title">Apps de suplantación</string>
     <string name="unica_spoof_codename_title">Nombre clave de suplantación</string>
@@ -80,7 +80,7 @@
     <string name="unica_ss_detection_title">Desactivar restricción de captura de pantalla</string>
     <string name="unica_spoof_settings_title">Ajustes de suplantación</string>
     <string name="unica_ui_settings_title">Ajustes de la interfaz de usuario</string>
-    <string name="unica_updates_title">Actualizaciones de UN1CA</string>
+    <string name="unica_updates_title">Actualizaciones de la ROM</string>
     <string name="unica_vulkan_summary">¡Esto es inestable y puede causar errores!</string>
     <string name="unica_vulkan_title">Activar renderizador Vulkan</string>
 </resources>

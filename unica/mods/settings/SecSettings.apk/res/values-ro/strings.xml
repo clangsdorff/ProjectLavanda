@@ -72,7 +72,7 @@
     <string name="unica_rom_version_title">Versiune ROM</string>
     <string name="unica_secure_ss_title">Permiteți captură de ecran securizată</string>
     <string name="unica_selected_applications_title">Aplicații selectate</string>
-    <string name="unica_settings_title">Setări UN1CA</string>
+    <string name="unica_settings_title">Setări ROM</string>
     <string name="unica_spoof_apps_footer">Pentru a aplica modificările, închideți și redeschideți aplicațiile selectate sau atingeți meniul cu trei puncte din Aplicații selectate și atingeți Aplică modificările de falsificare.</string>
     <string name="unica_spoof_apps_title">Aplicații de falsificare</string>
     <string name="unica_spoof_codename_title">Nume de cod de falsificare</string>
@@ -80,7 +80,7 @@
     <string name="unica_ss_detection_title">Dezactivați detecția capturii de ecran</string>
     <string name="unica_spoof_settings_title">Setări de falsificare</string>
     <string name="unica_ui_settings_title">Setări IU</string>
-    <string name="unica_updates_title">Actualizări UN1CA</string>
+    <string name="unica_updates_title">Actualizări ROM</string>
     <string name="unica_vulkan_summary">Acesta este instabil și poate cauza probleme!</string>
     <string name="unica_vulkan_title">Activați randarea prin Vulkan</string>
 </resources>

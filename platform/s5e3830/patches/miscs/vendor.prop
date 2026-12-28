@@ -1,2 +1,2 @@
-# Draw app UI with OpenGL, the Vulkan toggle in UN1CA settings can override it
+# Draw app UI with OpenGL, the Vulkan toggle in ROM settings can override it
 ro.hwui.use_vulkan=false

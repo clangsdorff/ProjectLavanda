@@ -72,7 +72,7 @@
     <string name="unica_rom_version_title">إصدار الروم</string>
     <string name="unica_secure_ss_title">السماح بالتقاط صورة شاشة آمنة</string>
     <string name="unica_selected_applications_title">التطبيقات المحددة</string>
-    <string name="unica_settings_title">إعدادات UN1CA</string>
+    <string name="unica_settings_title">إعدادات الروم</string>
     <string name="unica_spoof_apps_footer">لتطبيق التغييرات، أغلق التطبيقات المحددة وأعد فتحها، أو انقر على قائمة النقاط الثلاث في التطبيقات المحددة، ثم انقر على تطبيق تغييرات التزييف.</string>
     <string name="unica_spoof_apps_title">تطبيقات التزييف</string>
     <string name="unica_spoof_codename_title">الاسم الرمزي للتزييف</string>
@@ -80,7 +80,7 @@
     <string name="unica_ss_detection_title">تعطيل اكتشاف أخذ لقطات الشاشة</string>
     <string name="unica_spoof_settings_title">إعدادات التزييف</string>
     <string name="unica_ui_settings_title">إعدادات واجهة المستخدم</string>
-    <string name="unica_updates_title">تحديثات UN1CA</string>
+    <string name="unica_updates_title">تحديثات الروم</string>
     <string name="unica_vulkan_summary">هذا غير مستقر وقد يسبب مشاكل!</string>
     <string name="unica_vulkan_title">تمكين مُصيِّر Vulkan</string>
 </resources>

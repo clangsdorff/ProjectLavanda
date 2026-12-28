@@ -72,7 +72,7 @@
     <string name="unica_rom_version_title">Версія ROM</string>
     <string name="unica_secure_ss_title">Вимкнути заборону знімку екрана в додатках</string>
     <string name="unica_selected_applications_title">Вибрані застосунки</string>
-    <string name="unica_settings_title">Налаштування UN1CA</string>
+    <string name="unica_settings_title">Налаштування ROM</string>
     <string name="unica_spoof_apps_footer">Щоб застосувати зміни, закрийте та знову відкрийте вибрані застосунки або торкніться меню з трьома крапками у розділі «Вибрані застосунки» й торкніться «Застосувати зміни підміни».</string>
     <string name="unica_spoof_apps_title">Застосунки для підміни</string>
     <string name="unica_spoof_codename_title">Кодове ім’я підміни</string>
@@ -80,7 +80,7 @@
     <string name="unica_ss_detection_title">Вимкнути виявлення захоплення екрана</string>
     <string name="unica_spoof_settings_title">Налаштування підробки</string>
     <string name="unica_ui_settings_title">Налаштування інтерфейсу</string>
-    <string name="unica_updates_title">Оновлення UN1CA</string>
+    <string name="unica_updates_title">Оновлення ROM</string>
     <string name="unica_vulkan_summary">Це нестабільно і може спричинити проблеми!</string>
     <string name="unica_vulkan_title">Увімкнути рендерер Vulkan</string>
 </resources>

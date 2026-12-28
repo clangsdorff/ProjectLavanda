@@ -72,7 +72,7 @@
     <string name="unica_rom_version_title">ROM-Version</string>
     <string name="unica_secure_ss_title">Sicheren Screenshot erlauben</string>
     <string name="unica_selected_applications_title">Ausgewählte Apps</string>
-    <string name="unica_settings_title">UN1CA-Einstellungen</string>
+    <string name="unica_settings_title">ROM-Einstellungen</string>
     <string name="unica_spoof_apps_footer">Um die Änderungen anzuwenden, schließen Sie die ausgewählten Apps und öffnen Sie sie erneut, oder tippen Sie auf das Drei-Punkte-Menü in Ausgewählte Apps und dann auf Spoof-Änderungen anwenden.</string>
     <string name="unica_spoof_apps_title">Spoof-Apps</string>
     <string name="unica_spoof_codename_title">Spoof-Codename</string>
@@ -80,7 +80,7 @@
     <string name="unica_ss_detection_title">Bildschirmaufnahme-Erkennung deaktivieren</string>
     <string name="unica_spoof_settings_title">Spoofing-Einstellungen</string>
     <string name="unica_ui_settings_title">UI-Einstellungen</string>
-    <string name="unica_updates_title">UN1CA Updates</string>
+    <string name="unica_updates_title">ROM-Updates</string>
     <string name="unica_vulkan_summary">Das ist instabil und könnte Probleme verursachen!</string>
     <string name="unica_vulkan_title">Vulkan-Renderer aktivieren</string>
 </resources>

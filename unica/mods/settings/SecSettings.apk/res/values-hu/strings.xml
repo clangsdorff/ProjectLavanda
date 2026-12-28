@@ -72,7 +72,7 @@
     <string name="unica_rom_version_title">ROM verziója</string>
     <string name="unica_secure_ss_title">Biztonságos képernyőfotó engedélyezése</string>
     <string name="unica_selected_applications_title">Kijelölt alkalmazások</string>
-    <string name="unica_settings_title">UN1CA Beállítások</string>
+    <string name="unica_settings_title">ROM Beállítások</string>
     <string name="unica_spoof_apps_footer">A módosítások alkalmazásához zárja be és nyissa meg újra a kijelölt alkalmazásokat, vagy koppintson a hárompontos menüre a Kijelölt alkalmazásokban, majd koppintson a Spoof módosítások alkalmazása elemre.</string>
     <string name="unica_spoof_apps_title">Spoof alkalmazások</string>
     <string name="unica_spoof_codename_title">Spoof kódnév</string>
@@ -80,7 +80,7 @@
     <string name="unica_ss_detection_title">Képernyőfelvétel észlelésének letiltása</string>
     <string name="unica_spoof_settings_title">Spoof beállítások</string>
     <string name="unica_ui_settings_title">UI beállítások</string>
-    <string name="unica_updates_title">UN1CA Frissítések</string>
+    <string name="unica_updates_title">ROM Frissítések</string>
     <string name="unica_vulkan_summary">Ez instabil és problémákat okozhat!</string>
     <string name="unica_vulkan_title">Vulkan renderer engedélyezése</string>
 </resources>

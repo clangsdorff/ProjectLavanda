@@ -72,7 +72,7 @@
     <string name="unica_rom_version_title">Versione ROM</string>
     <string name="unica_secure_ss_title">Disattiva criteri di protezione screenshot</string>
     <string name="unica_selected_applications_title">Applicazioni selezionate</string>
-    <string name="unica_settings_title">Impostazioni UN1CA</string>
+    <string name="unica_settings_title">Impostazioni ROM</string>
     <string name="unica_spoof_apps_footer">Per applicare le modifiche, chiudi e riapri le applicazioni selezionate oppure tocca il menu a tre punti in Applicazioni selezionate e tocca Applica modifiche spoof.</string>
     <string name="unica_spoof_apps_title">App spoof</string>
     <string name="unica_spoof_codename_title">Nome in codice spoof</string>
@@ -80,7 +80,7 @@
     <string name="unica_ss_detection_title">Disattiva rilevamento cattura schermo</string>
     <string name="unica_spoof_settings_title">Opzioni spoofing</string>
     <string name="unica_ui_settings_title">Opzioni interfaccia</string>
-    <string name="unica_updates_title">Aggiornamenti UN1CA</string>
+    <string name="unica_updates_title">Aggiornamenti ROM</string>
     <string name="unica_vulkan_summary">Potrebbe causare problemi!</string>
     <string name="unica_vulkan_title">Abilita renderer Vulkan</string>
 </resources>

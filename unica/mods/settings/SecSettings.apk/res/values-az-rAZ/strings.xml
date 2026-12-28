@@ -72,7 +72,7 @@
     <string name="unica_rom_version_title">ROM versiyası</string>
     <string name="unica_secure_ss_title">Təhlükəsiz ekran görüntüsünə icazə ver</string>
     <string name="unica_selected_applications_title">Seçilmiş tətbiqlər</string>
-    <string name="unica_settings_title">UN1CA Parametrləri</string>
+    <string name="unica_settings_title">ROM Parametrləri</string>
     <string name="unica_spoof_apps_footer">Dəyişiklikləri tətbiq etmək üçün seçilmiş tətbiqləri bağlayıb yenidən açın və ya Seçilmiş Tətbiqlərdə üç nöqtəli menyuya toxunun və Saxtakarlıq Dəyişikliklərini Tətbiq Etə toxunun.</string>
     <string name="unica_spoof_apps_title">Saxtakarlıq tətbiqləri</string>
     <string name="unica_spoof_codename_title">Saxtakarlıq kod adı</string>
@@ -80,7 +80,7 @@
     <string name="unica_ss_detection_title">Ekran görüntüsü aşkarlanmasını deaktiv et</string>
     <string name="unica_spoof_settings_title">Saxtalaşdırma parametrləri</string>
     <string name="unica_ui_settings_title">İstifadəçi interfeysi parametrləri</string>
-    <string name="unica_updates_title">UN1CA Yeniləmələri</string>
+    <string name="unica_updates_title">ROM Yeniləmələri</string>
     <string name="unica_vulkan_summary">Bu stabil deyil və problemlərə səbəb ola bilər!</string>
     <string name="unica_vulkan_title">Vulkan renderini aktiv et</string>
 </resources>

@@ -72,7 +72,7 @@
     <string name="unica_rom_version_title">ROM 버전</string>
     <string name="unica_secure_ss_title">보안 스크린샷 허용</string>
     <string name="unica_selected_applications_title">선택한 앱</string>
-    <string name="unica_settings_title">UN1CA 설정</string>
+    <string name="unica_settings_title">ROM 설정</string>
     <string name="unica_spoof_apps_footer">변경사항을 적용하려면 선택한 앱을 닫았다가 다시 열거나, 선택한 앱의 점 3개 메뉴를 탭한 다음 스푸핑 변경사항 적용을 탭하세요.</string>
     <string name="unica_spoof_apps_title">스푸핑 앱</string>
     <string name="unica_spoof_codename_title">스푸핑 코드명</string>
@@ -80,7 +80,7 @@
     <string name="unica_ss_detection_title">화면 캡처 감지 비활성화</string>
     <string name="unica_spoof_settings_title">스푸핑 설정</string>
     <string name="unica_ui_settings_title">UI 설정</string>
-    <string name="unica_updates_title">UN1CA 업데이트</string>
+    <string name="unica_updates_title">ROM 업데이트</string>
     <string name="unica_vulkan_summary">불안정하며 문제가 발생할 수 있습니다!</string>
     <string name="unica_vulkan_title">Vulkan 렌더링 활성화</string>
 </resources>

@@ -72,7 +72,7 @@
     <string name="unica_rom_version_title">Versi ROM</string>
     <string name="unica_secure_ss_title">Izinkan tangkapan layar aman</string>
     <string name="unica_selected_applications_title">Aplikasi terpilih</string>
-    <string name="unica_settings_title">Pengaturan UN1CA</string>
+    <string name="unica_settings_title">Pengaturan ROM</string>
     <string name="unica_spoof_apps_footer">Untuk menerapkan perubahan, tutup dan buka kembali aplikasi yang dipilih, atau ketuk menu tiga titik di Aplikasi terpilih, lalu ketuk Terapkan perubahan spoof.</string>
     <string name="unica_spoof_apps_title">Aplikasi spoof</string>
     <string name="unica_spoof_codename_title">Nama kode spoof</string>
@@ -80,7 +80,7 @@
     <string name="unica_ss_detection_title">Matikan deteksi tangkapan layar</string>
     <string name="unica_spoof_settings_title">Pengaturan spoof</string>
     <string name="unica_ui_settings_title">Pengaturan UI</string>
-    <string name="unica_updates_title">Pembaruan UN1CA</string>
+    <string name="unica_updates_title">Pembaruan ROM</string>
     <string name="unica_vulkan_summary">Ini tidak stabil dan mungkin menyebabkan masalah!</string>
     <string name="unica_vulkan_title">Aktifkan perender Vulkan</string>
 </resources>

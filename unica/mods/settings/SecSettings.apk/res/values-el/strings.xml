@@ -72,7 +72,7 @@
     <string name="unica_rom_version_title">Έκδοση ROM</string>
     <string name="unica_secure_ss_title">Να επιτρέπονται τα στιγμιότυπα σε ασφαλείς εφαρμογές</string>
     <string name="unica_selected_applications_title">Επιλεγμένες εφαρμογές</string>
-    <string name="unica_settings_title">Ρυθμίσεις UN1CA</string>
+    <string name="unica_settings_title">Ρυθμίσεις ROM</string>
     <string name="unica_spoof_apps_footer">Για να εφαρμόσετε τις αλλαγές, κλείστε και ανοίξτε ξανά τις επιλεγμένες εφαρμογές ή πατήστε το μενού με τις τρεις τελείες στις Επιλεγμένες εφαρμογές και πατήστε Εφαρμογή αλλαγών spoof.</string>
     <string name="unica_spoof_apps_title">Εφαρμογές spoof</string>
     <string name="unica_spoof_codename_title">Κωδικό όνομα spoof</string>
@@ -80,7 +80,7 @@
     <string name="unica_ss_detection_title">Απενεργοποίηση ανίχνευσης στιγμιότυπου οθόνης</string>
     <string name="unica_spoof_settings_title">Ρυθμίσεις πλαστογράφησης</string>
     <string name="unica_ui_settings_title">Ρυθμίσεις διεπαφής</string>
-    <string name="unica_updates_title">Ενημερώσεις UN1CA</string>
+    <string name="unica_updates_title">Ενημερώσεις ROM</string>
     <string name="unica_vulkan_summary">Αυτή η επιλογή είναι ασταθής και μπορεί να προκαλέσει προβλήματα!</string>
     <string name="unica_vulkan_title">Ενεργοποίηση Vulkan renderer</string>
 </resources>

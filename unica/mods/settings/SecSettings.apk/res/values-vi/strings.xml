@@ -72,7 +72,7 @@
     <string name="unica_rom_version_title">Phiên bản ROM</string>
     <string name="unica_secure_ss_title">Cho phép chụp ảnh màn hình mọi ứng dụng</string>
     <string name="unica_selected_applications_title">Ứng dụng đã chọn</string>
-    <string name="unica_settings_title">Cài đặt UN1CA</string>
+    <string name="unica_settings_title">Cài đặt ROM</string>
     <string name="unica_spoof_apps_footer">Để áp dụng thay đổi, hãy đóng và mở lại các ứng dụng đã chọn, hoặc nhấn vào menu ba chấm trong Ứng dụng đã chọn rồi nhấn Áp dụng thay đổi làm giả.</string>
     <string name="unica_spoof_apps_title">Ứng dụng làm giả</string>
     <string name="unica_spoof_codename_title">Tên mã làm giả</string>
@@ -80,7 +80,7 @@
     <string name="unica_ss_detection_title">Vô hiệu hóa phát hiện chụp màn hình</string>
     <string name="unica_spoof_settings_title">Cài đặt làm giả</string>
     <string name="unica_ui_settings_title">Cài đặt giao diện người dùng</string>
-    <string name="unica_updates_title">Cập nhật UN1CA</string>
+    <string name="unica_updates_title">Cập nhật ROM</string>
     <string name="unica_vulkan_summary">Không ổn định và có thể gây ra vấn đề!</string>
     <string name="unica_vulkan_title">Bật trình kết xuất Vulkan</string>
 </resources>

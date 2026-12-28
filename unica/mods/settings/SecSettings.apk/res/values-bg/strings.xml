@@ -72,7 +72,7 @@
     <string name="unica_rom_version_title">ROM версия</string>
     <string name="unica_secure_ss_title">Позволяване на скрийншот в защитени приложения</string>
     <string name="unica_selected_applications_title">Избрани приложения</string>
-    <string name="unica_settings_title">UN1CA Настройки</string>
+    <string name="unica_settings_title">ROM Настройки</string>
     <string name="unica_spoof_apps_footer">За да приложите промените, затворете и отворете отново избраните приложения или докоснете менюто с три точки в „Избрани приложения“ и докоснете „Приложи Spoof промени“.</string>
     <string name="unica_spoof_apps_title">Spoof приложения</string>
     <string name="unica_spoof_codename_title">Spoof кодово име</string>
@@ -80,7 +80,7 @@
     <string name="unica_ss_detection_title">Деактивиране на откриването на заснемане на екрана</string>
     <string name="unica_spoof_settings_title">Spoof настройки</string>
     <string name="unica_ui_settings_title">UI настройки</string>
-    <string name="unica_updates_title">UN1CA Актуализации</string>
+    <string name="unica_updates_title">ROM Актуализации</string>
     <string name="unica_vulkan_summary">Това е нестабилно и може да причини проблеми!</string>
     <string name="unica_vulkan_title">Активиране на Vulkan renderer</string>
 </resources>
