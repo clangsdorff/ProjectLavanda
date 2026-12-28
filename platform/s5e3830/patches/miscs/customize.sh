@@ -37,3 +37,12 @@ if [ -f "$WORK_DIR/vendor/etc/init/sec-nfc-service.rc" ] && \
         '    start nfc_hal_service' \
         >> \"$WORK_DIR/vendor/etc/init/sec-nfc-service.rc\""
 fi
+
+if [ -f "$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil" ] && \
+        ! grep -qF '/kernel/mm/lru_gen/min_ttl_ms' "$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil" && \
+        grep -qF 'sysfs_lru_gen_enabled' "$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil"; then
+    LOG "- Labeling MGLRU min_ttl_ms in /system/etc/selinux/plat_sepolicy.cil"
+    EVAL "printf '%s\n' \
+        '(genfscon sysfs \"/kernel/mm/lru_gen/min_ttl_ms\" (u object_r sysfs_lru_gen_enabled ((s0) (s0))))' \
+        >> \"$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil\""
+fi

@@ -1,4 +1,6 @@
 # Samsung init.mglru.sh disables MGLRU when int(MemTotal / 1024 / 1024) < 4,
 # misclassifying 4 GB devices (~3.6 GiB usable) and overriding CONFIG_LRU_GEN_ENABLED=y.
+# Protect the active working set for 1 s to curb file page refault thrashing on 4 GB RAM.
 on boot
     write /sys/kernel/mm/lru_gen/enabled 7
+    write /sys/kernel/mm/lru_gen/min_ttl_ms 1000
