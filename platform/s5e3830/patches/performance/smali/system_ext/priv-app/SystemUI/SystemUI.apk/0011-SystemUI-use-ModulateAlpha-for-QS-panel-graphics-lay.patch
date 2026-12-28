@@ -1,0 +1,69 @@
+From 7bc9f8cb1b9cc6649e2025b00f94f9935d41bb7b Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 18:20:33 +0300
+Subject: [PATCH] SystemUI: use ModulateAlpha for QS panel graphics layers
+
+Fading the Quick Settings root container and see-through sections with
+the default CompositingStrategy.Auto promotes the entire 1080x2234
+Compose tree into an offscreen hardware layer, costing 6.8 ms per frame
+on RenderThread and saturating the Mali GPU.
+
+Switch SecQuickSettingScene and SeeThroughKt to
+CompositingStrategy.ModulateAlpha and drop the per-frame PanelAction
+debug log.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ ...ettingScene$$ExternalSyntheticLambda6.smali | 18 ++----------------
+ .../SeeThroughKt$seeThrough$1$1$1.smali        |  4 ++++
+ 2 files changed, 6 insertions(+), 16 deletions(-)
+
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/SecQuickSettingScene$$ExternalSyntheticLambda6.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/SecQuickSettingScene$$ExternalSyntheticLambda6.smali
+index 62ceccd..b0cdda2 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/SecQuickSettingScene$$ExternalSyntheticLambda6.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/SecQuickSettingScene$$ExternalSyntheticLambda6.smali
+@@ -64,23 +64,9 @@
+ 
+     invoke-virtual {p1, p0}, Landroidx/compose/ui/graphics/ReusableGraphicsLayerScope;->setTranslationX(F)V
+ 
+-    iget p0, p1, Landroidx/compose/ui/graphics/ReusableGraphicsLayerScope;->translationY:F
++    sget p0, Landroidx/compose/ui/graphics/CompositingStrategy;->ModulateAlpha:I
+ 
+-    iget p1, p1, Landroidx/compose/ui/graphics/ReusableGraphicsLayerScope;->alpha:F
+-
+-    const-string v0, "), alpha("
+-
+-    const-string v1, ")"
+-
+-    const-string v2, "[PanelAction] translationY("
+-
+-    invoke-static {v2, p0, v0, p1, v1}, Landroidx/appcompat/widget/AppCompatTextHelper$$ExternalSyntheticOutline0;->m(Ljava/lang/String;FLjava/lang/String;FLjava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    const-string p1, "SecQuickSettingScene"
+-
+-    invoke-static {p1, p0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
++    invoke-virtual {p1, p0}, Landroidx/compose/ui/graphics/ReusableGraphicsLayerScope;->setCompositingStrategy-aDBOjCE(I)V
+ 
+     sget-object p0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
+ 
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/seethrough/SeeThroughKt$seeThrough$1$1$1.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/seethrough/SeeThroughKt$seeThrough$1$1$1.smali
+index 6853453..8b13399 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/seethrough/SeeThroughKt$seeThrough$1$1$1.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/seethrough/SeeThroughKt$seeThrough$1$1$1.smali
+@@ -54,6 +54,10 @@
+ 
+     invoke-virtual {p1, p0}, Landroidx/compose/ui/graphics/ReusableGraphicsLayerScope;->setAlpha(F)V
+ 
++    sget p0, Landroidx/compose/ui/graphics/CompositingStrategy;->ModulateAlpha:I
++
++    invoke-virtual {p1, p0}, Landroidx/compose/ui/graphics/ReusableGraphicsLayerScope;->setCompositingStrategy-aDBOjCE(I)V
++
+     sget-object p0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
+ 
+     return-object p0
+-- 
+2.56.0
+
