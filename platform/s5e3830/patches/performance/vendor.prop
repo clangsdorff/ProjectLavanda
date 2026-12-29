@@ -2,3 +2,10 @@
 debug.c2.use_dmabufheaps=
 debug.stagefright.c2-poolmask=
 media.c2.dmabuf.padding=
+
+# SurfaceFlinger and HWUI ADPF scheduling hints (from s5e3830-common)
+ro.surface_flinger.enable_frame_rate_override=false
+ro.surface_flinger.uclamp.min=512
+debug.sf.enable_adpf_cpu_hint=true
+debug.sf.use_phase_offsets_as_durations=1
+debug.hwui.use_hint_manager=true
