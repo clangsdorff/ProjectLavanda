@@ -1,6 +1,6 @@
-From b205ccb2dec4ed029d5f87a6f8ed59f31b105831 Mon Sep 17 00:00:00 2001
+From 46fdcfdbe6bbe064edc44ac9ad70dd2895f92111 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
-Date: Sun, 27 Dec 2026 23:30:34 +0300
+Date: Tue, 29 Dec 2026 20:49:59 +0000
 Subject: [PATCH] SystemUI: drop the QS composable logs
 
 Remove unconditional debug log and StringBuilder allocations from the
@@ -11,11 +11,11 @@ Assisted-by: LLM
 Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
  .../SecMultiSIMPreferredBarViewModel.smali    | 178 ------------------
- .../ui/tiles/CompanionQuickTileKt.smali       | 102 ----------
+ .../ui/tiles/CompanionQuickTileKt.smali       | 110 -----------
  .../quicksetting/ui/tiles/MediaPlayerKt.smali |   6 -
  .../ui/tiles/MultiSIMPreferredBarKt.smali     | 120 ------------
  .../quicksetting/ui/tiles/QuickTileKt.smali   |  64 -------
- 5 files changed, 470 deletions(-)
+ 5 files changed, 478 deletions(-)
 
 diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/dynamic/SecMultiSIMPreferredBarViewModel.smali
 index 8ed8afd..f92cd5c 100644
@@ -300,10 +300,10 @@ index 8ed8afd..f92cd5c 100644
  
      move-result-object v0
 diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/CompanionQuickTileKt.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/CompanionQuickTileKt.smali
-index 12d02f9..15ab444 100644
+index dab5ef1..01ed466 100644
 --- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/CompanionQuickTileKt.smali
 +++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/CompanionQuickTileKt.smali
-@@ -496,8 +496,6 @@
+@@ -512,8 +512,6 @@
  
      move-result-object v9
  
@@ -312,7 +312,7 @@ index 12d02f9..15ab444 100644
      if-nez v1, :cond_11
  
      invoke-virtual/range {v24 .. v24}, Landroidx/compose/runtime/Composer$Companion;->getEmpty()Ljava/lang/Object;
-@@ -507,50 +505,6 @@
+@@ -523,58 +521,6 @@
      if-ne v9, v1, :cond_1b
  
      :cond_11
@@ -328,7 +328,15 @@ index 12d02f9..15ab444 100644
 -
 -    move-result v1
 -
--    const/4 v9, 0x1
+-    invoke-interface/range {v17 .. v17}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+-
+-    move-result-object v9
+-
+-    check-cast v9, Ljava/lang/Boolean;
+-
+-    invoke-virtual {v9}, Ljava/lang/Boolean;->booleanValue()Z
+-
+-    move-result v9
 -
 -    const-string v15, "iconDrawable refreshed -  state.state - "
 -
@@ -360,10 +368,10 @@ index 12d02f9..15ab444 100644
 -
 -    invoke-static {v13, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 -
-     if-eqz v2, :cond_14
+     invoke-interface/range {v17 .. v17}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
  
-     iget-object v1, v2, Lcom/android/systemui/samsung/quicksetting/domain/model/AvailableItem;->icon:Lcom/android/systemui/common/shared/model/Icon;
-@@ -571,24 +525,6 @@
+     move-result-object v1
+@@ -612,24 +558,6 @@
  
      if-eqz v8, :cond_15
  
@@ -388,7 +396,7 @@ index 12d02f9..15ab444 100644
      check-cast v2, Lcom/android/systemui/common/shared/model/Icon$Loaded;
  
      iget-object v1, v2, Lcom/android/systemui/common/shared/model/Icon$Loaded;->drawable:Landroid/graphics/drawable/Drawable;
-@@ -600,28 +536,6 @@
+@@ -641,28 +569,6 @@
  
      if-eqz v8, :cond_16
  
@@ -417,7 +425,7 @@ index 12d02f9..15ab444 100644
      check-cast v2, Lcom/android/systemui/common/shared/model/Icon$Resource;
  
      iget v1, v2, Lcom/android/systemui/common/shared/model/Icon$Resource;->resId:I
-@@ -842,22 +756,6 @@
+@@ -883,22 +789,6 @@
  
      check-cast v20, Landroidx/compose/runtime/State;
  
@@ -610,10 +618,10 @@ index 2797062..71aab15 100644
  
      invoke-static {v1, v3}, Landroidx/compose/ui/draw/AlphaKt;->alpha(Landroidx/compose/ui/Modifier;F)Landroidx/compose/ui/Modifier;
 diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/QuickTileKt.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/QuickTileKt.smali
-index cbed019..720c328 100644
+index dffd34a..63b64ca 100644
 --- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/QuickTileKt.smali
 +++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/QuickTileKt.smali
-@@ -862,8 +862,6 @@
+@@ -854,8 +854,6 @@
  
      move/from16 v33, v13
  
@@ -622,7 +630,7 @@ index cbed019..720c328 100644
      if-nez v33, :cond_2a
  
      move-object/from16 v33, v12
-@@ -887,56 +885,10 @@
+@@ -879,56 +877,10 @@
      move-object/from16 v33, v12
  
      :goto_16
@@ -676,10 +684,10 @@ index cbed019..720c328 100644
 -
 -    invoke-static {v13, v10}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 -
-     if-eqz v5, :cond_2c
+     invoke-interface/range {v29 .. v29}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
  
-     iget-object v10, v5, Lcom/android/systemui/samsung/quicksetting/domain/model/AvailableItem;->icon:Lcom/android/systemui/common/shared/model/Icon;
-@@ -1479,22 +1431,6 @@
+     move-result-object v10
+@@ -1488,22 +1440,6 @@
      move v11, v0
  
      :goto_23
@@ -703,5 +711,5 @@ index cbed019..720c328 100644
  
      move-result v0
 -- 
-2.56.0
+2.43.0
 
