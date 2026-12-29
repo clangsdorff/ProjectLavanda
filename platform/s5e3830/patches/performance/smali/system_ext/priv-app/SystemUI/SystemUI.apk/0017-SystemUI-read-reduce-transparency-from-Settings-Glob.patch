@@ -1,0 +1,323 @@
+From 912751bb83e9940b70980f3b28703f675c46ab54 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 20:07:19 +0000
+Subject: [PATCH] SystemUI: read reduce transparency from Settings.Global
+
+accessibility_reduce_transparency is listed in Settings$System.MOVED_TO_GLOBAL, so update all SystemUI Settings$System/SettingsUtils reads and getUriFor registrations to Settings$Global.
+
+In SettingsHelper, switch the item type to Global with mForUser=false so reflection invokes Settings$Global.getInt(ContentResolver, String, int) instead of non-existent getIntForUser, while restoring v6 for subsequent System items.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ smali/androidx/core/view/SemBlurCompat.smali                | 2 +-
+ smali/com/android/keyguard/SecNumPadKey.smali               | 2 +-
+ .../punchhole/KeyguardPunchHoleVIViewController$4.smali     | 2 +-
+ .../punchhole/KeyguardPunchHoleVIViewController.smali       | 2 +-
+ .../com/android/systemui/blur/SecCoverBlurController.smali  | 6 +++---
+ ...ngsRepositoryImpl$blurReduced$1$settingsCallback$1.smali | 2 +-
+ .../SecBlurSettingsRepositoryImpl$blurReduced$1.smali       | 2 +-
+ smali_classes2/com/android/systemui/power/SecPowerUI.smali  | 2 +-
+ .../systemui/power/view/ChargerCoverNowBarView.smali        | 2 +-
+ .../com/android/systemui/power/view/ChargerNowBarView.smali | 2 +-
+ .../qs/customize/viewcontroller/QSCMainViewController.smali | 2 +-
+ .../viewcontroller/QSTileCustomizerController.smali         | 2 +-
+ .../systemui/statusbar/KeyguardShortcutManager.smali        | 4 ++--
+ .../stack/NotificationStackScrollLayoutController$22.smali  | 2 +-
+ .../stack/NotificationStackScrollLayoutController.smali     | 2 +-
+ .../phone/ongoingactivity/CardStackview/CardStackView.smali | 2 +-
+ .../com/android/systemui/util/SettingsHelper.smali          | 6 +++++-
+ .../widget/SystemUIButton$BlurSettingsListener.smali        | 2 +-
+ .../widget/SystemUITextView$BlurSettingsListener.smali      | 2 +-
+ 19 files changed, 26 insertions(+), 22 deletions(-)
+
+diff --git a/smali/androidx/core/view/SemBlurCompat.smali b/smali/androidx/core/view/SemBlurCompat.smali
+index 48d08e5..1778723 100644
+--- a/smali/androidx/core/view/SemBlurCompat.smali
++++ b/smali/androidx/core/view/SemBlurCompat.smali
+@@ -138,7 +138,7 @@
+ 
+     move-result-object v0
+ 
+-    invoke-static {v0, v5, v6}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++    invoke-static {v0, v5, v6}, Landroid/provider/Settings$Global;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+ 
+     move-result v0
+ 
+diff --git a/smali/com/android/keyguard/SecNumPadKey.smali b/smali/com/android/keyguard/SecNumPadKey.smali
+index 94acb6b..f9b956b 100644
+--- a/smali/com/android/keyguard/SecNumPadKey.smali
++++ b/smali/com/android/keyguard/SecNumPadKey.smali
+@@ -194,7 +194,7 @@
+ 
+     const-string v2, "accessibility_reduce_transparency"
+ 
+-    invoke-static {v2}, Landroid/provider/Settings$System;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
++    invoke-static {v2}, Landroid/provider/Settings$Global;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
+ 
+     move-result-object v2
+ 
+diff --git a/smali/com/android/keyguard/punchhole/KeyguardPunchHoleVIViewController$4.smali b/smali/com/android/keyguard/punchhole/KeyguardPunchHoleVIViewController$4.smali
+index 204d97f..6716413 100644
+--- a/smali/com/android/keyguard/punchhole/KeyguardPunchHoleVIViewController$4.smali
++++ b/smali/com/android/keyguard/punchhole/KeyguardPunchHoleVIViewController$4.smali
+@@ -28,7 +28,7 @@
+ 
+     const-string v0, "accessibility_reduce_transparency"
+ 
+-    invoke-static {v0}, Landroid/provider/Settings$System;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
++    invoke-static {v0}, Landroid/provider/Settings$Global;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
+ 
+     move-result-object v0
+ 
+diff --git a/smali/com/android/keyguard/punchhole/KeyguardPunchHoleVIViewController.smali b/smali/com/android/keyguard/punchhole/KeyguardPunchHoleVIViewController.smali
+index a4aee81..e2cbce8 100644
+--- a/smali/com/android/keyguard/punchhole/KeyguardPunchHoleVIViewController.smali
++++ b/smali/com/android/keyguard/punchhole/KeyguardPunchHoleVIViewController.smali
+@@ -479,7 +479,7 @@
+ 
+     const-string p1, "accessibility_reduce_transparency"
+ 
+-    invoke-static {p1}, Landroid/provider/Settings$System;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
++    invoke-static {p1}, Landroid/provider/Settings$Global;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
+ 
+     move-result-object p1
+ 
+diff --git a/smali_classes2/com/android/systemui/blur/SecCoverBlurController.smali b/smali_classes2/com/android/systemui/blur/SecCoverBlurController.smali
+index c3870d8..89421d9 100644
+--- a/smali_classes2/com/android/systemui/blur/SecCoverBlurController.smali
++++ b/smali_classes2/com/android/systemui/blur/SecCoverBlurController.smali
+@@ -61,7 +61,7 @@
+ 
+     const-string v0, "accessibility_reduce_transparency"
+ 
+-    invoke-static {v0}, Landroid/provider/Settings$System;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
++    invoke-static {v0}, Landroid/provider/Settings$Global;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
+ 
+     move-result-object v0
+ 
+@@ -224,7 +224,7 @@
+     :cond_0
+     const-string v0, "accessibility_reduce_transparency"
+ 
+-    invoke-static {v0}, Landroid/provider/Settings$System;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
++    invoke-static {v0}, Landroid/provider/Settings$Global;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
+ 
+     move-result-object v0
+ 
+@@ -266,7 +266,7 @@
+ 
+     const/4 v2, 0x0
+ 
+-    invoke-static {v0, v1, v2}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++    invoke-static {v0, v1, v2}, Landroid/provider/Settings$Global;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+ 
+     move-result v0
+ 
+diff --git a/smali_classes2/com/android/systemui/blur/data/repository/SecBlurSettingsRepositoryImpl$blurReduced$1$settingsCallback$1.smali b/smali_classes2/com/android/systemui/blur/data/repository/SecBlurSettingsRepositoryImpl$blurReduced$1$settingsCallback$1.smali
+index 97c6108..9877eb7 100644
+--- a/smali_classes2/com/android/systemui/blur/data/repository/SecBlurSettingsRepositoryImpl$blurReduced$1$settingsCallback$1.smali
++++ b/smali_classes2/com/android/systemui/blur/data/repository/SecBlurSettingsRepositoryImpl$blurReduced$1$settingsCallback$1.smali
+@@ -45,7 +45,7 @@
+     :cond_0
+     const-string v0, "accessibility_reduce_transparency"
+ 
+-    invoke-static {v0}, Landroid/provider/Settings$System;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
++    invoke-static {v0}, Landroid/provider/Settings$Global;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
+ 
+     move-result-object v0
+ 
+diff --git a/smali_classes2/com/android/systemui/blur/data/repository/SecBlurSettingsRepositoryImpl$blurReduced$1.smali b/smali_classes2/com/android/systemui/blur/data/repository/SecBlurSettingsRepositoryImpl$blurReduced$1.smali
+index 1b9cf23..a530785 100644
+--- a/smali_classes2/com/android/systemui/blur/data/repository/SecBlurSettingsRepositoryImpl$blurReduced$1.smali
++++ b/smali_classes2/com/android/systemui/blur/data/repository/SecBlurSettingsRepositoryImpl$blurReduced$1.smali
+@@ -133,7 +133,7 @@
+ 
+     const-string v5, "accessibility_reduce_transparency"
+ 
+-    invoke-static {v5}, Landroid/provider/Settings$System;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
++    invoke-static {v5}, Landroid/provider/Settings$Global;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
+ 
+     move-result-object v5
+ 
+diff --git a/smali_classes2/com/android/systemui/power/SecPowerUI.smali b/smali_classes2/com/android/systemui/power/SecPowerUI.smali
+index 3517f46..4a56264 100644
+--- a/smali_classes2/com/android/systemui/power/SecPowerUI.smali
++++ b/smali_classes2/com/android/systemui/power/SecPowerUI.smali
+@@ -4087,7 +4087,7 @@
+ 
+     const-string v3, "accessibility_reduce_transparency"
+ 
+-    invoke-static {v2, v3, v1}, Lcom/android/systemui/power/utils/SettingsUtils;->systemGetInt(Landroid/content/Context;Ljava/lang/String;I)I
++    invoke-static {v2, v3, v1}, Lcom/android/systemui/power/utils/SettingsUtils;->globalGetInt(Landroid/content/Context;Ljava/lang/String;I)I
+ 
+     move-result v2
+ 
+diff --git a/smali_classes2/com/android/systemui/power/view/ChargerCoverNowBarView.smali b/smali_classes2/com/android/systemui/power/view/ChargerCoverNowBarView.smali
+index fb7ec17..2af28d9 100644
+--- a/smali_classes2/com/android/systemui/power/view/ChargerCoverNowBarView.smali
++++ b/smali_classes2/com/android/systemui/power/view/ChargerCoverNowBarView.smali
+@@ -538,7 +538,7 @@
+ 
+     const-string v6, "accessibility_reduce_transparency"
+ 
+-    invoke-static {v1, v6, v5}, Lcom/android/systemui/power/utils/SettingsUtils;->systemGetInt(Landroid/content/Context;Ljava/lang/String;I)I
++    invoke-static {v1, v6, v5}, Lcom/android/systemui/power/utils/SettingsUtils;->globalGetInt(Landroid/content/Context;Ljava/lang/String;I)I
+ 
+     move-result v1
+ 
+diff --git a/smali_classes2/com/android/systemui/power/view/ChargerNowBarView.smali b/smali_classes2/com/android/systemui/power/view/ChargerNowBarView.smali
+index 6338266..b0487a8 100644
+--- a/smali_classes2/com/android/systemui/power/view/ChargerNowBarView.smali
++++ b/smali_classes2/com/android/systemui/power/view/ChargerNowBarView.smali
+@@ -588,7 +588,7 @@
+ 
+     const-string v5, "accessibility_reduce_transparency"
+ 
+-    invoke-static {v0, v5, v4}, Lcom/android/systemui/power/utils/SettingsUtils;->systemGetInt(Landroid/content/Context;Ljava/lang/String;I)I
++    invoke-static {v0, v5, v4}, Lcom/android/systemui/power/utils/SettingsUtils;->globalGetInt(Landroid/content/Context;Ljava/lang/String;I)I
+ 
+     move-result v0
+ 
+diff --git a/smali_classes3/com/android/systemui/qs/customize/viewcontroller/QSCMainViewController.smali b/smali_classes3/com/android/systemui/qs/customize/viewcontroller/QSCMainViewController.smali
+index a65bc43..b657186 100644
+--- a/smali_classes3/com/android/systemui/qs/customize/viewcontroller/QSCMainViewController.smali
++++ b/smali_classes3/com/android/systemui/qs/customize/viewcontroller/QSCMainViewController.smali
+@@ -758,7 +758,7 @@
+ 
+     const-string v2, "accessibility_reduce_transparency"
+ 
+-    invoke-static {v1, v2, v4}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++    invoke-static {v1, v2, v4}, Landroid/provider/Settings$Global;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+ 
+     move-result v1
+ 
+diff --git a/smali_classes3/com/android/systemui/qs/customize/viewcontroller/QSTileCustomizerController.smali b/smali_classes3/com/android/systemui/qs/customize/viewcontroller/QSTileCustomizerController.smali
+index fd2be9d..9785888 100644
+--- a/smali_classes3/com/android/systemui/qs/customize/viewcontroller/QSTileCustomizerController.smali
++++ b/smali_classes3/com/android/systemui/qs/customize/viewcontroller/QSTileCustomizerController.smali
+@@ -2410,7 +2410,7 @@
+ 
+     const/4 v2, 0x0
+ 
+-    invoke-static {v0, v1, v2}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++    invoke-static {v0, v1, v2}, Landroid/provider/Settings$Global;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+ 
+     move-result v0
+ 
+diff --git a/smali_classes3/com/android/systemui/statusbar/KeyguardShortcutManager.smali b/smali_classes3/com/android/systemui/statusbar/KeyguardShortcutManager.smali
+index 347a99c..6655324 100644
+--- a/smali_classes3/com/android/systemui/statusbar/KeyguardShortcutManager.smali
++++ b/smali_classes3/com/android/systemui/statusbar/KeyguardShortcutManager.smali
+@@ -1789,7 +1789,7 @@
+ 
+     const-string v4, "accessibility_reduce_transparency"
+ 
+-    invoke-static {v4}, Landroid/provider/Settings$System;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
++    invoke-static {v4}, Landroid/provider/Settings$Global;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
+ 
+     move-result-object v4
+ 
+@@ -2543,7 +2543,7 @@
+     :cond_0
+     const-string v0, "accessibility_reduce_transparency"
+ 
+-    invoke-static {v0}, Landroid/provider/Settings$System;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
++    invoke-static {v0}, Landroid/provider/Settings$Global;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
+ 
+     move-result-object v0
+ 
+diff --git a/smali_classes3/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayoutController$22.smali b/smali_classes3/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayoutController$22.smali
+index 7b56fce..d718807 100644
+--- a/smali_classes3/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayoutController$22.smali
++++ b/smali_classes3/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayoutController$22.smali
+@@ -33,7 +33,7 @@
+     :cond_0
+     const-string v0, "accessibility_reduce_transparency"
+ 
+-    invoke-static {v0}, Landroid/provider/Settings$System;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
++    invoke-static {v0}, Landroid/provider/Settings$Global;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
+ 
+     move-result-object v0
+ 
+diff --git a/smali_classes3/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayoutController.smali b/smali_classes3/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayoutController.smali
+index e1f79ec..0d101f7 100644
+--- a/smali_classes3/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayoutController.smali
++++ b/smali_classes3/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayoutController.smali
+@@ -1256,7 +1256,7 @@
+ 
+     const-string v5, "accessibility_reduce_transparency"
+ 
+-    invoke-static {v5}, Landroid/provider/Settings$System;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
++    invoke-static {v5}, Landroid/provider/Settings$Global;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
+ 
+     move-result-object v5
+ 
+diff --git a/smali_classes3/com/android/systemui/statusbar/phone/ongoingactivity/CardStackview/CardStackView.smali b/smali_classes3/com/android/systemui/statusbar/phone/ongoingactivity/CardStackview/CardStackView.smali
+index 034541e..094175d 100644
+--- a/smali_classes3/com/android/systemui/statusbar/phone/ongoingactivity/CardStackview/CardStackView.smali
++++ b/smali_classes3/com/android/systemui/statusbar/phone/ongoingactivity/CardStackview/CardStackView.smali
+@@ -1031,7 +1031,7 @@
+ 
+     const/4 v1, 0x0
+ 
+-    invoke-static {p0, v0, v1}, Lcom/android/systemui/power/utils/SettingsUtils;->systemGetInt(Landroid/content/Context;Ljava/lang/String;I)I
++    invoke-static {p0, v0, v1}, Lcom/android/systemui/power/utils/SettingsUtils;->globalGetInt(Landroid/content/Context;Ljava/lang/String;I)I
+ 
+     move-result p0
+ 
+diff --git a/smali_classes4/com/android/systemui/util/SettingsHelper.smali b/smali_classes4/com/android/systemui/util/SettingsHelper.smali
+index e29b172..cb21afc 100644
+--- a/smali_classes4/com/android/systemui/util/SettingsHelper.smali
++++ b/smali_classes4/com/android/systemui/util/SettingsHelper.smali
+@@ -2329,16 +2329,20 @@
+ 
+     const-string v4, "Int"
+ 
+-    const-string v2, "System"
++    const-string v2, "Global"
+ 
+     const-string v3, "accessibility_reduce_transparency"
+ 
+     move-object v5, v10
+ 
++    const/4 v6, 0x0
++
+     invoke-direct/range {v0 .. v6}, Lcom/android/systemui/util/SettingsHelper$Item;-><init>(Lcom/android/systemui/util/SettingsHelper;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Z)V
+ 
+     invoke-virtual {v7, v0}, Lcom/android/systemui/util/SettingsHelper$ItemMap;->add(Lcom/android/systemui/util/SettingsHelper$Item;)V
+ 
++    const/4 v6, 0x1
++
+     iget-object v7, p0, Lcom/android/systemui/util/SettingsHelper;->mItemLists:Lcom/android/systemui/util/SettingsHelper$ItemMap;
+ 
+     new-instance v0, Lcom/android/systemui/util/SettingsHelper$Item;
+diff --git a/smali_classes4/com/android/systemui/widget/SystemUIButton$BlurSettingsListener.smali b/smali_classes4/com/android/systemui/widget/SystemUIButton$BlurSettingsListener.smali
+index 3ea9249..93b3ff9 100644
+--- a/smali_classes4/com/android/systemui/widget/SystemUIButton$BlurSettingsListener.smali
++++ b/smali_classes4/com/android/systemui/widget/SystemUIButton$BlurSettingsListener.smali
+@@ -20,7 +20,7 @@
+ 
+     const-string p1, "accessibility_reduce_transparency"
+ 
+-    invoke-static {p1}, Landroid/provider/Settings$System;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
++    invoke-static {p1}, Landroid/provider/Settings$Global;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
+ 
+     move-result-object p1
+ 
+diff --git a/smali_classes4/com/android/systemui/widget/SystemUITextView$BlurSettingsListener.smali b/smali_classes4/com/android/systemui/widget/SystemUITextView$BlurSettingsListener.smali
+index 91ff7bb..c776fa2 100644
+--- a/smali_classes4/com/android/systemui/widget/SystemUITextView$BlurSettingsListener.smali
++++ b/smali_classes4/com/android/systemui/widget/SystemUITextView$BlurSettingsListener.smali
+@@ -34,7 +34,7 @@
+ 
+     const-string v1, "accessibility_reduce_transparency"
+ 
+-    invoke-static {v1}, Landroid/provider/Settings$System;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
++    invoke-static {v1}, Landroid/provider/Settings$Global;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
+ 
+     move-result-object v1
+ 
+-- 
+2.43.0
+

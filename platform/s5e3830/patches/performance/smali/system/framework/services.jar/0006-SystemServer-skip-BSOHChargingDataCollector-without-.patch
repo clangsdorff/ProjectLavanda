@@ -1,0 +1,55 @@
+From a04d6e1f5c74704745d4144d4be94c360f7fa527 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 20:06:02 +0000
+Subject: [PATCH] SystemServer: skip BSOHChargingDataCollector without feature
+
+Gate BSOHChargingDataCollectorService startup on
+SEC_FLOATING_FEATURE_BATTERY_SUPPORT_BSOH_SETTINGS. On devices
+without this feature (such as A145F), the service still starts at
+boot, registers boot/charger broadcast receivers, and spawns a
+collector thread for sysfs/SohService data that nothing consumes.
+
+EU battery info in SecSettings reads EFS-backed properties via
+BatteryManager rather than BSOHChargingDataCollectorService.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ smali/com/android/server/SystemServer.smali | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/smali/com/android/server/SystemServer.smali b/smali/com/android/server/SystemServer.smali
+index 62d116a..02141c2 100644
+--- a/smali/com/android/server/SystemServer.smali
++++ b/smali/com/android/server/SystemServer.smali
+@@ -7514,6 +7514,18 @@
+ 
+     invoke-virtual {v2}, Landroid/util/TimingsTraceLog;->traceEnd()V
+ 
++    invoke-static {}, Lcom/samsung/android/feature/SemFloatingFeature;->getInstance()Lcom/samsung/android/feature/SemFloatingFeature;
++
++    move-result-object v0
++
++    const-string v4, "SEC_FLOATING_FEATURE_BATTERY_SUPPORT_BSOH_SETTINGS"
++
++    invoke-virtual {v0, v4}, Lcom/samsung/android/feature/SemFloatingFeature;->getBoolean(Ljava/lang/String;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_bsoh_skip
++
+     const-string v0, "BSOHChargingDataCollectorService"
+ 
+     invoke-virtual {v2, v0}, Lcom/android/server/utils/TimingsTraceAndSlog;->traceBegin(Ljava/lang/String;)V
+@@ -7547,6 +7559,8 @@
+     :goto_1a
+     invoke-virtual {v2}, Landroid/util/TimingsTraceLog;->traceEnd()V
+ 
++    :cond_bsoh_skip
++
+     iget v0, v1, Lcom/android/server/SystemServer;->mFactoryTestMode:I
+ 
+     const/4 v8, 0x1
+-- 
+2.43.0
+
