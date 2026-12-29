@@ -29,7 +29,6 @@ This is not an official UN1CA build.
   - Browsing assist*
   - Call assist
   - Drawing assist
-  - Interpreter
   - Note assist*
   - Photo assist
   - Transcript assist*
