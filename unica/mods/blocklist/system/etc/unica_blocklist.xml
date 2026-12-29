@@ -1,5 +1,6 @@
 <packages>
     <!-- <package name="com.example.app"/> -->
+    <package name="com.amazon.appmanager"/>
     <package name="com.aura.oobe.samsung"/>
     <package name="com.aura.oobe.samsung.gl"/>
     <package name="com.dti.samsung"/>
