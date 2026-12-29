@@ -1,0 +1,167 @@
+From 5d558bb3c8b784687f2628dc0b843cb27a1971cc Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 19:49:03 +0000
+Subject: [PATCH] SecSettings: cache account data
+
+Every return to the home page asks the Samsung account provider whether
+the account belongs to a child and decodes the profile photo again, 35
+to 48 ms of the main thread.
+
+Remember an account that is not a child, and decode the photo only when
+its bytes change.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../usefulfeature/UsefulfeatureUtils.smali    | 45 +++++++++++++++----
+ ...elSamsungAccountPreferenceController.smali | 32 ++++++++++---
+ 2 files changed, 63 insertions(+), 14 deletions(-)
+
+diff --git a/smali_classes2/com/samsung/android/settings/usefulfeature/UsefulfeatureUtils.smali b/smali_classes2/com/samsung/android/settings/usefulfeature/UsefulfeatureUtils.smali
+index 3756337..95d367d 100644
+--- a/smali_classes2/com/samsung/android/settings/usefulfeature/UsefulfeatureUtils.smali
++++ b/smali_classes2/com/samsung/android/settings/usefulfeature/UsefulfeatureUtils.smali
+@@ -8,6 +8,8 @@
+ 
+ .field public static final FUNC_KEY_DOUBLE_SELECTED_ITEM_DEFAULT:Ljava/lang/String;
+ 
++.field private static volatile sAdultAccount:Ljava/lang/String;
++
+ .field public static mAccessControlEnabled:Z = false
+ 
+ .field public static mAccessibilityEnabled:Z = false
+@@ -3019,7 +3021,7 @@
+ .end method
+ 
+ .method public static isSupportedIntelligenceService(Landroid/content/Context;)Z
+-    .locals 1
++    .locals 2
+ 
+     sget-boolean v0, Lcom/samsung/android/settings/Rune;->FEATURE_INTELLIGENCE_SERVICE:Z
+ 
+@@ -3030,28 +3032,53 @@
+     return p0
+ 
+     :cond_0
+-    invoke-static {p0}, Lcom/samsung/android/settings/account/AccountUtils;->isSamsungAccountExists(Landroid/content/Context;)Z
++    invoke-static {p0}, Landroid/accounts/AccountManager;->get(Landroid/content/Context;)Landroid/accounts/AccountManager;
+ 
+-    move-result v0
++    move-result-object v0
+ 
+-    if-eqz v0, :cond_1
++    const-string v1, "com.osp.app.signin"
+ 
+-    invoke-static {p0}, Lcom/samsung/android/settings/account/AccountUtils;->isChildAccount(Landroid/content/Context;)Z
++    invoke-virtual {v0, v1}, Landroid/accounts/AccountManager;->getAccountsByType(Ljava/lang/String;)[Landroid/accounts/Account;
+ 
+-    move-result p0
++    move-result-object v0
+ 
+-    if-eqz p0, :cond_1
++    array-length v1, v0
+ 
+-    invoke-static {}, Lcom/samsung/android/settings/Rune;->isKoreaModel()Z
++    if-eqz v1, :cond_1
++
++    const/4 v1, 0x0
++
++    aget-object v0, v0, v1
++
++    iget-object v0, v0, Landroid/accounts/Account;->name:Ljava/lang/String;
++
++    sget-object v1, Lcom/samsung/android/settings/usefulfeature/UsefulfeatureUtils;->sAdultAccount:Ljava/lang/String;
++
++    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_1
++
++    invoke-static {p0}, Lcom/samsung/android/settings/account/AccountUtils;->isChildAccount(Landroid/content/Context;)Z
+ 
+     move-result p0
+ 
+-    return p0
++    if-nez p0, :cond_2
++
++    sput-object v0, Lcom/samsung/android/settings/usefulfeature/UsefulfeatureUtils;->sAdultAccount:Ljava/lang/String;
+ 
+     :cond_1
+     const/4 p0, 0x1
+ 
+     return p0
++
++    :cond_2
++    invoke-static {}, Lcom/samsung/android/settings/Rune;->isKoreaModel()Z
++
++    move-result p0
++
++    return p0
+ .end method
+ 
+ .method public static isSupportedIntelligentFeatures(Landroid/content/Context;)Z
+diff --git a/smali_classes5/com/samsung/android/settings/homepage/TopLevelSamsungAccountPreferenceController.smali b/smali_classes5/com/samsung/android/settings/homepage/TopLevelSamsungAccountPreferenceController.smali
+index 31a807e..0a505ab 100644
+--- a/smali_classes5/com/samsung/android/settings/homepage/TopLevelSamsungAccountPreferenceController.smali
++++ b/smali_classes5/com/samsung/android/settings/homepage/TopLevelSamsungAccountPreferenceController.smali
+@@ -41,6 +41,10 @@
+ 
+ .field private mIcon:Landroid/graphics/drawable/Drawable;
+ 
++.field private mPhoto:Landroid/graphics/drawable/Drawable;
++
++.field private mPhotoBlob:[B
++
+ .field private final mMDEServiceBindingManager:Lcom/samsung/android/settings/mde/MDEServiceBindingManager;
+ 
+ .field private final mMDEServiceBindingManagerCallback:Lcom/samsung/android/settings/mde/MDEServiceBindingManager$Callback;
+@@ -509,6 +513,19 @@
+ 
+     invoke-static {v1, v3}, Lcom/samsung/android/util/SemLog;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
++    iget-object v3, p0, Lcom/samsung/android/settings/homepage/TopLevelSamsungAccountPreferenceController;->mPhotoBlob:[B
++
++    invoke-static {v0, v3}, Ljava/util/Arrays;->equals([B[B)Z
++
++    move-result v3
++
++    if-eqz v3, :cond_decode
++
++    iget-object v4, p0, Lcom/samsung/android/settings/homepage/TopLevelSamsungAccountPreferenceController;->mPhoto:Landroid/graphics/drawable/Drawable;
++
++    goto :goto_photo
++
++    :cond_decode
+     invoke-virtual {p1}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+ 
+     move-result-object v3
+@@ -517,15 +534,20 @@
+ 
+     invoke-static {v0, v8, v4}, Landroid/graphics/BitmapFactory;->decodeByteArray([BII)Landroid/graphics/Bitmap;
+ 
+-    move-result-object v0
++    move-result-object v5
+ 
+-    invoke-static {v3, v0}, Landroidx/core/graphics/drawable/RoundedBitmapDrawableFactory;->create(Landroid/content/res/Resources;Landroid/graphics/Bitmap;)Landroidx/core/graphics/drawable/RoundedBitmapDrawable21;
++    invoke-static {v3, v5}, Landroidx/core/graphics/drawable/RoundedBitmapDrawableFactory;->create(Landroid/content/res/Resources;Landroid/graphics/Bitmap;)Landroidx/core/graphics/drawable/RoundedBitmapDrawable21;
+ 
+-    move-result-object v0
++    move-result-object v4
+ 
+-    invoke-virtual {v0}, Landroidx/core/graphics/drawable/RoundedBitmapDrawable21;->setCircular()V
++    invoke-virtual {v4}, Landroidx/core/graphics/drawable/RoundedBitmapDrawable21;->setCircular()V
+ 
+-    iput-object v0, p0, Lcom/samsung/android/settings/homepage/TopLevelSamsungAccountPreferenceController;->mIcon:Landroid/graphics/drawable/Drawable;
++    iput-object v0, p0, Lcom/samsung/android/settings/homepage/TopLevelSamsungAccountPreferenceController;->mPhotoBlob:[B
++
++    iput-object v4, p0, Lcom/samsung/android/settings/homepage/TopLevelSamsungAccountPreferenceController;->mPhoto:Landroid/graphics/drawable/Drawable;
++
++    :goto_photo
++    iput-object v4, p0, Lcom/samsung/android/settings/homepage/TopLevelSamsungAccountPreferenceController;->mIcon:Landroid/graphics/drawable/Drawable;
+ 
+     goto :goto_0
+ 
+-- 
+2.43.0
+
