@@ -109,6 +109,13 @@ if $SOURCE_AUDIO_SUPPORT_DUAL_SPEAKER; then
             "$MODPATH/audio/dual_speaker/framework.jar/0001-Disable-dual-speaker-support.patch"
         APPLY_PATCH "system" "system/framework/services.jar" \
             "$MODPATH/audio/dual_speaker/services.jar/0001-Disable-dual-speaker-support.patch"
+        # SEC_AUDIO_NUMBER_OF_SPEAKER "2" -> "1"
+        HEX_PATCH "$WORK_DIR/system/system/lib64/libaudioflinger.so" \
+            "7074696f6e73206d6f64650032006f70656e4d6d61705374" \
+            "7074696f6e73206d6f64650031006f70656e4d6d61705374"
+        HEX_PATCH "$WORK_DIR/system/system/bin/audioserver" \
+            "4f4943455f55504c494e4b0032006f70656e4d6d61705374" \
+            "4f4943455f55504c494e4b0031006f70656e4d6d61705374"
     fi
 else
     if $TARGET_AUDIO_SUPPORT_DUAL_SPEAKER; then

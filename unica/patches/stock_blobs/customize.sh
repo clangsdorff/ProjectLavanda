@@ -1,10 +1,40 @@
 # [
+PATCH_AUDIOFLINGER_LIB_VERSION()
+{
+    local PREFIX="$1"
+    local SRC_VER="$2"
+    local TGT_VER="$3"
+
+    if [ -z "$SRC_VER" ] || [ -z "$TGT_VER" ] || [ "$((10#$SRC_VER))" -eq "$((10#$TGT_VER))" ]; then
+        return 0
+    fi
+
+    # Encode ARM64 movz w2, #<ver> (0x52800002 | (ver << 5)) as little-endian hex
+    local SRC_INSN=$((0x52800002 | (10#$SRC_VER << 5)))
+    local TGT_INSN=$((0x52800002 | (10#$TGT_VER << 5)))
+    local SRC_HEX
+    local TGT_HEX
+
+    SRC_HEX="$(printf "%s%02x%02x%02x%02x" "$PREFIX" \
+        $((SRC_INSN & 0xff)) $(((SRC_INSN >> 8) & 0xff)) \
+        $(((SRC_INSN >> 16) & 0xff)) $(((SRC_INSN >> 24) & 0xff)))"
+    TGT_HEX="$(printf "%s%02x%02x%02x%02x" "$PREFIX" \
+        $((TGT_INSN & 0xff)) $(((TGT_INSN >> 8) & 0xff)) \
+        $(((TGT_INSN >> 16) & 0xff)) $(((TGT_INSN >> 24) & 0xff)))"
+
+    HEX_PATCH "$WORK_DIR/system/system/lib64/libaudioflinger.so" "$SRC_HEX" "$TGT_HEX"
+    HEX_PATCH "$WORK_DIR/system/system/bin/audioserver" "$SRC_HEX" "$TGT_HEX"
+}
+
 MATCH_TARGET_AUDIO_FX_LIB()
 {
     local WRAPPER="$1"
     local PATTERN="$2"
+    local REG_PREFIX="$3"
     local SOURCE_LIB
     local TARGET_LIB
+    local SRC_VER
+    local TGT_VER
 
     for d in "lib" "lib64"; do
         SOURCE_LIB="$(find "$WORK_DIR/system/system/$d" -maxdepth 1 -name "$PATTERN" -printf "%f\n")"
@@ -22,6 +52,18 @@ MATCH_TARGET_AUDIO_FX_LIB()
             ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/$d/$WRAPPER" 0 0 644 "u:object_r:system_lib_file:s0"
         else
             DELETE_FROM_WORK_DIR "system" "system/$d/$WRAPPER"
+        fi
+
+        if [[ "$d" == "lib64" ]] && [ "$REG_PREFIX" ] && [ "$SOURCE_LIB" ] && [ "$TARGET_LIB" ]; then
+            SRC_VER=""
+            TGT_VER=""
+            if [[ "$SOURCE_LIB" =~ ver([0-9]+)\.so$ ]]; then
+                SRC_VER="${BASH_REMATCH[1]}"
+            fi
+            if [[ "$TARGET_LIB" =~ ver([0-9]+)\.so$ ]]; then
+                TGT_VER="${BASH_REMATCH[1]}"
+            fi
+            PATCH_AUDIOFLINGER_LIB_VERSION "$REG_PREFIX" "$SRC_VER" "$TGT_VER"
         fi
     done
 }
@@ -91,8 +133,22 @@ if [ -f "$WORK_DIR/system/system/lib64/extractors/libsdsfextractor.so" ] && \
     DELETE_FROM_WORK_DIR "system" "system/lib64/extractors/libsdsfextractor.so"
 fi
 
-MATCH_TARGET_AUDIO_FX_LIB "libaudiosaplus_sec_legacy.so" "lib_SoundAlive_play_plus_ver*.so"
-MATCH_TARGET_AUDIO_FX_LIB "libsamsungSoundbooster_plus_legacy.so" "lib_SoundBooster_ver*.so"
+MATCH_TARGET_AUDIO_FX_LIB "libaudiosaplus_sec_legacy.so" "lib_SoundAlive_play_plus_ver*.so" "e1031f2a"
+MATCH_TARGET_AUDIO_FX_LIB "libsamsungSoundbooster_plus_legacy.so" "lib_SoundBooster_ver*.so" "21008052"
+MATCH_TARGET_AUDIO_FX_LIB "libsoundboostereq_legacy.so" "lib_SAG_EQ_ver*.so"
+if [ ! -f "$WORK_DIR/system/system/lib64/libsoundboostereq_legacy.so" ] && \
+        [ -f "$WORK_DIR/system/system/etc/stage_policy.conf" ] && \
+        grep -q "STAGE_EFFECT_SOUNDBOOSTER_EQ" "$WORK_DIR/system/system/etc/stage_policy.conf"; then
+    LOG "- Patching /system/system/etc/stage_policy.conf"
+    EVAL "sed -e \"s/integ-pre STAGE_EFFECT_SOUNDBOOSTER|STAGE_EFFECT_SOUNDALIVE_PLUS/integ-pre STAGE_EFFECT_SOUNDALIVE_PLUS/g\" \
+        -e \"s/integ-post STAGE_EFFECT_ADAPTSOUND|STAGE_EFFECT_SOUNDBOOSTER_EQ/integ-post STAGE_EFFECT_ADAPTSOUND|STAGE_EFFECT_SOUNDBOOSTER/g\" \
+        -e \"/^[[:space:]]*integ-pre STAGE_EFFECT_SOUNDBOOSTER[[:space:]]*\\\$/d\" \
+        -e \"/^[[:space:]]*integ-post STAGE_EFFECT_SOUNDBOOSTER_EQ[[:space:]]*\\\$/d\" \
+        -e \"s/|STAGE_EFFECT_SOUNDBOOSTER_EQ:lazy//g\" \
+        -e \"s/|STAGE_EFFECT_SOUNDBOOSTER_EQ//g\" \
+        \"$WORK_DIR/system/system/etc/stage_policy.conf\" > \"$WORK_DIR/system/system/etc/stage_policy.conf.tmp\" && \
+        mv \"$WORK_DIR/system/system/etc/stage_policy.conf.tmp\" \"$WORK_DIR/system/system/etc/stage_policy.conf\""
+fi
 for d in "lib" "lib64"; do
     if [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/$d/libmysound_legacy.so" ]; then
         ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/$d/libmysound_legacy.so" 0 0 644 "u:object_r:system_lib_file:s0"
@@ -126,4 +182,4 @@ else
 fi
 
 unset TARGET_FIRMWARE_PATH
-unset -f MATCH_TARGET_AUDIO_FX_LIB MATCH_TARGET_FEATURES
+unset -f MATCH_TARGET_AUDIO_FX_LIB MATCH_TARGET_FEATURES PATCH_AUDIOFLINGER_LIB_VERSION
