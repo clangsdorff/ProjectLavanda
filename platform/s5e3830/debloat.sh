@@ -8,12 +8,20 @@
 
 # Apps debloat
 PRODUCT_DEBLOAT+="
+app/GoogleLocationHistory
+app/com.google.mainline.telemetry
+etc/permissions/carrierwifi.xml
+etc/sysconfig/carrierwifi-sysconfig.xml
+etc/sysconfig/google_xr_projected.xml
+priv-app/AndroidGlassesCore
+priv-app/CarrierWifi
 priv-app/HotwordEnrollmentOKGoogleEx4CORTEXM55
 priv-app/HotwordEnrollmentXGoogleEx4CORTEXM55
 "
 
 # system_ext clean-up
 SYSTEM_EXT_DEBLOAT+="
+app/ModemLogging
 etc/permissions/com.android.hotwordenrollment.common.util.xml
 framework/com.android.hotwordenrollment.common.util.jar
 "
@@ -57,13 +65,16 @@ system/priv-app/StickerFaceARAvatar
 SYSTEM_DEBLOAT+="
 system/app/BixbyWakeup
 system/app/VisionIntelligence3.7
+system/etc/permissions/privapp-permissions-com.samsung.android.app.interpreter.xml
 system/etc/permissions/privapp-permissions-com.samsung.android.bixby.agent.xml
 system/etc/permissions/privapp-permissions-com.samsung.android.bixby.wakeup.xml
 system/etc/permissions/privapp-permissions-com.samsung.android.visionintelligence_v3.7.xml
+system/etc/permissions/signature-permissions-com.samsung.android.app.interpreter.xml
 system/etc/permissions/signature-permissions-com.samsung.android.bixby.agent.xml
 system/etc/permissions/signature-permissions-com.samsung.android.visionintelligence_v3.7.xml
 system/etc/sysconfig/bixbyagent.xml
 system/priv-app/Bixby
+system/priv-app/BixbyInterpreter
 system/priv-app/BixbyVisionFramework3.5
 "
 
@@ -86,4 +97,51 @@ system/etc/permissions/privapp-permissions-com.microsoft.appmanager.xml
 system/etc/permissions/privapp-permissions-com.samsung.android.mdx.xml
 system/priv-app/LinkToWindowsService
 system/priv-app/YourPhone_Stub
+"
+
+# Samsung Smart Suggestions
+SYSTEM_DEBLOAT+="
+system/etc/default-permissions/default-permissions-com.samsung.android.smartsuggestions.xml
+system/etc/permissions/privapp-permissions-com.samsung.android.smartsuggestions.xml
+system/etc/sysconfig/samsungsmartsuggestions.xml
+system/priv-app/SamsungSmartSuggestions
+"
+
+# Knox enterprise and MDM
+SYSTEM_DEBLOAT+="
+system/app/BBCAgent
+system/app/MDMApp
+system/app/UniversalMDMClient
+system/etc/default-permissions/default-permissions-com.sec.enterprise.knox.cloudmdm.smdms.xml
+system/etc/permissions/privapp-permissions-com.samsung.android.knox.attestation.xml
+system/etc/permissions/privapp-permissions-com.samsung.android.knox.er.xml
+system/etc/permissions/privapp-permissions-com.samsung.android.knox.kpecore.xml
+system/etc/permissions/signature-permissions-com.sec.enterprise.knox.cloudmdm.smdms.xml
+system/priv-app/EnhancedAttestationAgent
+system/priv-app/KPECore
+system/priv-app/KnoxERAgent
+"
+
+# Telemetry and diagnostics
+SYSTEM_DEBLOAT+="
+system/bin/ewlogd
+system/bin/rdxd
+system/etc/init/dsms.rc
+system/etc/init/ewlogd.rc
+system/etc/init/libdsms.rc
+system/etc/init/rdxd.rc
+system/etc/permissions/privapp-permissions-com.samsung.android.networkdiagnostic.xml
+system/etc/permissions/privapp-permissions-com.sec.epdgtestapp.xml
+system/priv-app/NetworkDiagnostic
+system/priv-app/SmartEpdgTestApp
+"
+
+# Unused system services
+SYSTEM_DEBLOAT+="
+system/app/BrightnessBackupService
+system/app/PrivateAccessTokens
+system/app/VTCameraSetting
+system/app/ccinfo
+system/etc/default-permissions/default-permissions-com.samsung.android.vtcamerasettings.xml
+system/etc/permissions/privapp-permissions-com.samsung.android.privateaccesstokens.xml
 "
