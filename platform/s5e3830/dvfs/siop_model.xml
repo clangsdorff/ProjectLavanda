@@ -155,6 +155,11 @@
             <limiter name="GPUFreqMax" cond="for_temporary" value="-1" />
         </scenario>
 
+        <scenario name="BioCheckStart" tempType="SKIN" priority="1" >
+            <limiter name="CPUFreqMax" cond="for_temporary" value="-1" />
+            <limiter name="GPUFreqMax" cond="for_temporary" value="-1" />
+        </scenario>
+
         <scenario name="MultiWindow" tempType="SKIN" priority="2" >
             <limiter name="LimitHrr"            temp="430"     value="-1:1" />
         </scenario>

@@ -1,0 +1,154 @@
+From f850f2975b97a4d2b9c3cbd6bec9553390fa9b04 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 19:57:26 +0000
+Subject: [PATCH] SDHMS: release PSM CPU cap on biometric unlock
+
+While Power Saving Mode is active, SDHMS holds a PSM_CPU_MAX DVFS lock
+capping CPU frequency at 1456 MHz, slowing down biometric unlock.
+
+Subscribe PowerSavingMode (u) to the biometric authentication event bus
+(Lh1/c) and release PSM_CPU_MAX while Lh1/b.a() is true, re-evaluating
+once authentication ends.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ smali/com/sec/android/sdhms/power/u.smali | 75 ++++++++++++++++++++---
+ 1 file changed, 65 insertions(+), 10 deletions(-)
+
+diff --git a/smali/com/sec/android/sdhms/power/u.smali b/smali/com/sec/android/sdhms/power/u.smali
+index bcb1cfa..ecc40bb 100644
+--- a/smali/com/sec/android/sdhms/power/u.smali
++++ b/smali/com/sec/android/sdhms/power/u.smali
+@@ -1,5 +1,5 @@
+ .class public Lcom/sec/android/sdhms/power/u;
+-.super Ljava/lang/Object;
++.super Lh1/a;
+ .source "qb/118276780 5447df51b8289b2696ff35181bb138a39207f383d14c2dea6d4bcebc2cf6e1eb"
+ 
+ 
+@@ -12,6 +12,8 @@
+ 
+ .field d:Lcom/sec/android/sdhms/power/t;
+ 
++.field private volatile e:Z
++
+ 
+ # direct methods
+ .method static constructor <clinit>()V
+@@ -23,7 +25,11 @@
+ .method public constructor <init>(Landroid/content/Context;)V
+     .locals 6
+ 
+-    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++    invoke-direct {p0}, Lh1/a;-><init>()V
++
++    const/4 v0, 0x0
++
++    iput-boolean v0, p0, Lcom/sec/android/sdhms/power/u;->e:Z
+ 
+     const-string v0, "PSM_CPU_MAX"
+ 
+@@ -120,23 +126,32 @@
+ 
+     invoke-virtual {p1, v0}, La0/b;->m(Lb0/s;)Lb0/t;
+ 
+-    move-result-object p1
++    move-result-object v0
+ 
+-    check-cast p1, Lt0/f;
++    check-cast v0, Lt0/f;
+ 
+-    if-eqz p1, :cond_1
++    if-eqz v0, :cond_1
+ 
+-    iget-object p0, p0, Lcom/sec/android/sdhms/power/u;->d:Lcom/sec/android/sdhms/power/t;
++    iget-object v1, p0, Lcom/sec/android/sdhms/power/u;->d:Lcom/sec/android/sdhms/power/t;
+ 
+-    invoke-virtual {p0, p1}, Lcom/sec/android/sdhms/power/t;->onEventOccurred(Lt0/f;)V
++    invoke-virtual {v1, v0}, Lcom/sec/android/sdhms/power/t;->onEventOccurred(Lt0/f;)V
+ 
+     :cond_1
++    invoke-virtual {p1, p0}, La0/b;->m(Lb0/s;)Lb0/t;
++
++    move-result-object p1
++
++    if-eqz p1, :cond_2
++
++    invoke-virtual {p0, p1}, Lcom/sec/android/sdhms/power/u;->onEventOccurred(Lb0/t;)V
++
++    :cond_2
+     return-void
+ .end method
+ 
+ 
+ # virtual methods
+-.method a()V
++.method declared-synchronized a()V
+     .locals 2
+ 
+     iget-object v0, p0, Lcom/sec/android/sdhms/power/u;->c:Lcom/sec/android/sdhms/power/s;
+@@ -187,18 +202,58 @@
+ 
+     move-result v0
+ 
+-    if-eqz v0, :cond_2
++    if-nez v0, :cond_2
++
++    iget-boolean v0, p0, Lcom/sec/android/sdhms/power/u;->e:Z
+ 
++    if-eqz v0, :cond_3
++
++    :cond_2
+     iget-object p0, p0, Lcom/sec/android/sdhms/power/u;->a:Lcom/samsung/android/os/SemDvfsManager;
+ 
+     invoke-virtual {p0}, Lcom/samsung/android/os/SemDvfsManager;->release()V
+ 
+     return-void
+ 
+-    :cond_2
++    :cond_3
+     iget-object p0, p0, Lcom/sec/android/sdhms/power/u;->a:Lcom/samsung/android/os/SemDvfsManager;
+ 
+     invoke-virtual {p0}, Lcom/samsung/android/os/SemDvfsManager;->acquire()V
+ 
+     return-void
+ .end method
++
++.method public declared-synchronized onEventOccurred(Lb0/t;)V
++    .locals 1
++
++    instance-of v0, p1, Lh1/b;
++
++    if-eqz v0, :cond_0
++
++    check-cast p1, Lh1/b;
++
++    invoke-virtual {p1}, Lh1/b;->a()Z
++
++    move-result p1
++
++    iget-boolean v0, p0, Lcom/sec/android/sdhms/power/u;->e:Z
++
++    if-eq v0, p1, :cond_0
++
++    iput-boolean p1, p0, Lcom/sec/android/sdhms/power/u;->e:Z
++
++    iget-object p1, p0, Lcom/sec/android/sdhms/power/u;->c:Lcom/sec/android/sdhms/power/s;
++
++    invoke-virtual {p1}, Lcom/sec/android/sdhms/power/s;->b()Lcom/sec/android/sdhms/power/PowerSavingMode$Mode;
++
++    move-result-object p1
++
++    sget-object v0, Lcom/sec/android/sdhms/power/PowerSavingMode$Mode;->e:Lcom/sec/android/sdhms/power/PowerSavingMode$Mode;
++
++    if-ne p1, v0, :cond_0
++
++    invoke-virtual {p0}, Lcom/sec/android/sdhms/power/u;->a()V
++
++    :cond_0
++    return-void
++.end method
+-- 
+2.43.0
+

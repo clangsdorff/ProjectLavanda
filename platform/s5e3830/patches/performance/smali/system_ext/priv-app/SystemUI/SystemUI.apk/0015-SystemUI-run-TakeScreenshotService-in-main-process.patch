@@ -1,0 +1,48 @@
+From 2bc17150cae5ecf24204e8fdf02357a8cf586942 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 19:57:22 +0000
+Subject: [PATCH] SystemUI: run TakeScreenshotService in main process
+
+Eliminates cold-starting a separate :screenshot SystemUI process on every
+capture. Verified no process-name gates, System.exit/Process.killProcess
+calls, or cross-process blocking in screenshot classes; LongScreenshotData
+stays in-process by moving LongScreenshotActivity, ScreenshotResetReceiver,
+and ScreenshotServiceErrorReceiver alongside TakeScreenshotService.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ AndroidManifest.xml | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 8f8ad28..b3e20a9 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -470,19 +470,19 @@
+         <service android:exported="true" android:name="com.android.systemui.wallet.controller.WalletContextualLocationsService"/>
+         <service android:exported="false" android:name="com.android.systemui.dump.SystemUIAuxiliaryDumpService" android:permission="com.android.systemui.permission.SELF"/>
+         <service android:exported="false" android:name="com.android.systemui.SystemUISecondaryUserService" android:permission="com.android.systemui.permission.SELF"/>
+-        <service android:exported="true" android:name="com.android.systemui.screenshot.TakeScreenshotService" android:permission="com.android.systemui.permission.SELF" android:process=":screenshot"/>
+-        <receiver android:exported="true" android:name="com.android.systemui.screenshot.sep.ScreenshotResetReceiver" android:process=":screenshot">
++        <service android:exported="true" android:name="com.android.systemui.screenshot.TakeScreenshotService" android:permission="com.android.systemui.permission.SELF"/>
++        <receiver android:exported="true" android:name="com.android.systemui.screenshot.sep.ScreenshotResetReceiver">
+             <intent-filter>
+                 <action android:name="android.intent.action.PACKAGE_DATA_CLEARED"/>
+                 <data android:scheme="package"/>
+             </intent-filter>
+         </receiver>
+-        <receiver android:exported="false" android:name="com.android.systemui.screenshot.ScreenshotServiceErrorReceiver" android:process=":screenshot">
++        <receiver android:exported="false" android:name="com.android.systemui.screenshot.ScreenshotServiceErrorReceiver">
+             <intent-filter>
+                 <action android:name="com.android.systemui.screenshot.SHOW_ERROR"/>
+             </intent-filter>
+         </receiver>
+-        <activity android:exported="false" android:finishOnTaskLaunch="true" android:label="@string/screenshot_scroll_label" android:name="com.android.systemui.screenshot.scroll.LongScreenshotActivity" android:process=":screenshot" android:theme="@style/LongScreenshotActivity"/>
++        <activity android:exported="false" android:finishOnTaskLaunch="true" android:label="@string/screenshot_scroll_label" android:name="com.android.systemui.screenshot.scroll.LongScreenshotActivity" android:theme="@style/LongScreenshotActivity"/>
+         <service android:exported="false" android:name="com.android.systemui.screenshot.proxy.ScreenshotProxyService" android:permission="com.android.systemui.permission.SELF"/>
+         <service android:exported="false" android:name="com.android.systemui.screenshot.ScreenshotCrossProfileService" android:permission="com.android.systemui.permission.SELF"/>
+         <activity android:exported="true" android:label="@string/screenshot_preview_description" android:name="com.android.systemui.screenshot.appclips.AppClipsTrampolineActivity" android:permission="android.permission.LAUNCH_CAPTURE_CONTENT_ACTIVITY_FOR_NOTE" android:theme="@style/AppClipsTrampolineActivity">
+-- 
+2.43.0
+

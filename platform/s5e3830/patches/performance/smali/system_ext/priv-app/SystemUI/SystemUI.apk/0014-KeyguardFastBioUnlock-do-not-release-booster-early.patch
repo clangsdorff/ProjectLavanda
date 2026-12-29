@@ -1,0 +1,43 @@
+From 97f8301a672bb567acac55bbf3f4aef793266286 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 19:57:26 +0000
+Subject: [PATCH] KeyguardFastBioUnlock: do not release booster early
+
+KeyguardFastBioUnlockController acquires KEYGUARD_BIO_UNLOCK with a
+finite 1000 ms timeout in setEnabled(), but reset() synchronously
+releases dvfsManager before the unlock transition finishes.
+
+Stop calling dvfsManager.release() in reset() so the 1000 ms booster
+expires naturally.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../keyguard/KeyguardFastBioUnlockController.smali    | 11 -----------
+ 1 file changed, 11 deletions(-)
+
+diff --git a/smali_classes2/com/android/systemui/keyguard/KeyguardFastBioUnlockController.smali b/smali_classes2/com/android/systemui/keyguard/KeyguardFastBioUnlockController.smali
+index 5c009ba..fd1e4dd 100644
+--- a/smali_classes2/com/android/systemui/keyguard/KeyguardFastBioUnlockController.smali
++++ b/smali_classes2/com/android/systemui/keyguard/KeyguardFastBioUnlockController.smali
+@@ -969,17 +969,6 @@
+     invoke-virtual {v0}, Lcom/android/systemui/statusbar/phone/CentralSurfacesImpl$$ExternalSyntheticLambda4;->run()V
+ 
+     :cond_3
+-    iget-boolean v0, p0, Lcom/android/systemui/keyguard/KeyguardFastBioUnlockController;->bioUnlockBoosterEnabled:Z
+-
+-    if-eqz v0, :cond_4
+-
+-    iget-object v0, p0, Lcom/android/systemui/keyguard/KeyguardFastBioUnlockController;->dvfsManager:Lcom/samsung/android/os/SemDvfsManager;
+-
+-    if-eqz v0, :cond_4
+-
+-    invoke-virtual {v0}, Lcom/samsung/android/os/SemDvfsManager;->release()V
+-
+-    :cond_4
+     const-wide/16 v3, 0x0
+ 
+     iput-wide v3, p0, Lcom/android/systemui/keyguard/KeyguardFastBioUnlockController;->goingAwayTime:J
+-- 
+2.43.0
+
