@@ -1,0 +1,59 @@
+From 5dfc9a757b2118000d0f96de185ead1c7264728b Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 19:01:04 +0300
+Subject: [PATCH] View: do not log the requested frame rate
+
+Compose sets the frame rate on every dispatchDraw and each call took a
+stack trace on the UI thread just to log it.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ smali_classes4/android/view/View.smali | 34 --------------------------
+ 1 file changed, 34 deletions(-)
+
+diff --git a/smali_classes4/android/view/View.smali b/smali_classes4/android/view/View.smali
+index d697cf6..75f4741 100644
+--- a/smali_classes4/android/view/View.smali
++++ b/smali_classes4/android/view/View.smali
+@@ -57601,40 +57601,6 @@
+ 
+     if-eqz v0, :cond_1
+ 
+-    new-instance v0, Ljava/lang/StringBuilder;
+-
+-    const-string/jumbo v1, "setRequestedFrameRate frameRate="
+-
+-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
+-
+-    const-string v1, ", this="
+-
+-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    const-string v1, ", caller="
+-
+-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    const/4 v1, 0x5
+-
+-    invoke-static {v1}, Landroid/os/Debug;->getCallers(I)Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    const-string v1, "View"
+-
+-    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+-
+     iput p1, p0, Landroid/view/View;->mPreferredFrameRate:F
+ 
+     :cond_1

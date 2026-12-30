@@ -1,0 +1,634 @@
+From 537438612040f463ccc4ab8de4a57dc5c1b85b77 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 19:00:55 +0300
+Subject: [PATCH] SystemUI: drop the panel debug logs
+
+The Compose tiles, the captured blur and the panel animators format a
+log line on every recomposition, frame or expansion change.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../blur/SecQpBlurController$1$2$2.smali      |  6 --
+ ...SecCapturedBlurContainerBinder$1$1$3.smali | 15 -----
+ .../SecCapturedBlurContainerBinder.smali      | 42 ------------
+ .../qs/animator/PanelSplitOpenAnimator.smali  | 27 --------
+ ...ontainerKt$$ExternalSyntheticLambda2.smali |  6 --
+ ...ableGridKt$$ExternalSyntheticLambda1.smali | 67 -------------------
+ .../SpannableGridKt$SpannableGrid$17$1.smali  | 22 ------
+ .../base/spannablegrid/SpannableGridKt.smali  |  6 --
+ .../ui/panel/QuickSettingTileGridKt.smali     |  6 --
+ ...ilePanelKt$$ExternalSyntheticLambda3.smali | 30 ---------
+ .../ui/panel/QuickSettingTilePanelKt.smali    | 27 --------
+ .../panel/SwipeToCollapseViewModelImpl.smali  | 32 ---------
+ .../ui/tiles/VolumeBarWithTileKt.smali        |  6 --
+ .../NotificationPanelViewController.smali     | 33 ---------
+ 14 files changed, 325 deletions(-)
+
+diff --git a/smali_classes2/com/android/systemui/blur/SecQpBlurController$1$2$2.smali b/smali_classes2/com/android/systemui/blur/SecQpBlurController$1$2$2.smali
+index 0ab7606..e3a8816 100644
+--- a/smali_classes2/com/android/systemui/blur/SecQpBlurController$1$2$2.smali
++++ b/smali_classes2/com/android/systemui/blur/SecQpBlurController$1$2$2.smali
+@@ -122,12 +122,6 @@
+     :cond_0
+     iput v0, p1, Lcom/android/systemui/blur/SecQpBlurController;->panelExpandedFraction:F
+ 
+-    sget-object p1, Lcom/android/systemui/blur/SecQpBlurController;->TAG:Ljava/lang/String;
+-
+-    const-string v1, "onPanelExpansionChanged : "
+-
+-    invoke-static {v0, v1, p1}, Lcom/android/systemui/blur/SecQpBlurController$1$1$2$$ExternalSyntheticOutline0;->m(FLjava/lang/String;Ljava/lang/String;)V
+-
+     iget-object p1, p0, Lcom/android/systemui/blur/SecQpBlurController$1$2$2;->this$0:Lcom/android/systemui/blur/SecQpBlurController;
+ 
+     invoke-static {p1}, Lcom/android/systemui/blur/SecQpBlurController;->access$doFrame(Lcom/android/systemui/blur/SecQpBlurController;)V
+diff --git a/smali_classes2/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder$1$1$3.smali b/smali_classes2/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder$1$1$3.smali
+index 7af977e..13f0d88 100644
+--- a/smali_classes2/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder$1$1$3.smali
++++ b/smali_classes2/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder$1$1$3.smali
+@@ -148,21 +148,6 @@
+     invoke-static {p1, v0}, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurAsyncHelper;->requestBlur(Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;Lcom/android/systemui/blur/di/SecPanelBlurBinding$BlurType;)V
+ 
+     :cond_3
+-    sget-object p0, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;->TAG:Ljava/lang/String;
+-
+-    new-instance p1, Ljava/lang/StringBuilder;
+-
+-    const-string/jumbo v1, "requestCaptureBlur blurType = "
+-
+-    invoke-direct {p1, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object p1
+-
+-    invoke-static {p0, p1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+ 
+     sget-object p0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
+ 
+diff --git a/smali_classes2/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder.smali b/smali_classes2/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder.smali
+index 4f59f26..851c1b3 100644
+--- a/smali_classes2/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder.smali
++++ b/smali_classes2/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder.smali
+@@ -185,34 +185,12 @@
+ 
+     sget-object v0, Lcom/android/systemui/blur/di/SecPanelBlurBinding$BlurType;->BOUNCER:Lcom/android/systemui/blur/di/SecPanelBlurBinding$BlurType;
+ 
+-    sget-object v1, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;->TAG:Ljava/lang/String;
+-
+     if-eq p2, v0, :cond_0
+ 
+     iget-boolean v0, p0, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;->bouncerShowing:Z
+ 
+     if-eqz v0, :cond_0
+ 
+-    new-instance p0, Ljava/lang/StringBuilder;
+-
+-    const-string/jumbo p1, "setFraction blurType = "
+-
+-    invoke-direct {p0, p1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    const-string p1, ", bouncerShowing = "
+-
+-    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    invoke-static {v1, p0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     return-void
+ 
+     :cond_0
+@@ -279,26 +257,6 @@
+ 
+     move-result p0
+ 
+-    new-instance p2, Ljava/lang/StringBuilder;
+-
+-    const-string/jumbo v0, "setFraction fraction = "
+-
+-    invoke-direct {p2, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
+-
+-    const-string p1, ", mirrorShowing = "
+-
+-    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p2, p0}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    invoke-static {v1, p0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     return-void
+ .end method
+ 
+diff --git a/smali_classes3/com/android/systemui/qs/animator/PanelSplitOpenAnimator.smali b/smali_classes3/com/android/systemui/qs/animator/PanelSplitOpenAnimator.smali
+index 2a41d28..9fc55ec 100644
+--- a/smali_classes3/com/android/systemui/qs/animator/PanelSplitOpenAnimator.smali
++++ b/smali_classes3/com/android/systemui/qs/animator/PanelSplitOpenAnimator.smali
+@@ -522,28 +522,6 @@
+     :cond_0
+     sget v0, Lcom/android/systemui/qs/animator/QsAnimatorState;->state:I
+ 
+-    new-instance v1, Ljava/lang/StringBuilder;
+-
+-    const-string v2, "onPanelExpansionChanged : "
+-
+-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
+-
+-    const-string v2, " state : "
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    const-string v1, "PanelSplitOpenAnimator"
+-
+-    invoke-static {v1, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     sget v0, Lcom/android/systemui/qs/animator/QsAnimatorState;->state:I
+ 
+     const/4 v1, 0x1
+@@ -726,11 +704,6 @@
+     goto :goto_1
+ 
+     :cond_0
+-    const-string v0, "PanelSplitOpenAnimator"
+-
+-    const-string/jumbo v1, "setOverScrollAmount : "
+-
+-    invoke-static {p1, v1, v0}, Lcom/android/systemui/blur/SecQpBlurController$1$1$2$$ExternalSyntheticOutline0;->m(FLjava/lang/String;Ljava/lang/String;)V
+ 
+     iput p1, p0, Lcom/android/systemui/qs/animator/PanelSplitOpenAnimator;->overExpansionAmount:F
+ 
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/editable/EditableContainerKt$$ExternalSyntheticLambda2.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/editable/EditableContainerKt$$ExternalSyntheticLambda2.smali
+index a577439..f598c32 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/editable/EditableContainerKt$$ExternalSyntheticLambda2.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/editable/EditableContainerKt$$ExternalSyntheticLambda2.smali
+@@ -22,12 +22,6 @@
+ 
+     check-cast p1, Landroidx/compose/ui/layout/LayoutCoordinates;
+ 
+-    const-string v1, "EditableContainer"
+-
+-    const-string v2, "onGloballyPositioned"
+-
+-    invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+-
+     const/4 v1, 0x0
+ 
+     invoke-static {v1}, Ljava/lang/Float;->floatToRawIntBits(F)I
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridKt$$ExternalSyntheticLambda1.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridKt$$ExternalSyntheticLambda1.smali
+index d8a90fd..fba6af6 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridKt$$ExternalSyntheticLambda1.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridKt$$ExternalSyntheticLambda1.smali
+@@ -62,8 +62,6 @@
+ 
+     invoke-interface {v4, v10}, Landroidx/compose/runtime/MutableState;->setValue(Ljava/lang/Object;)V
+ 
+-    const-string v4, " "
+-
+     const-string v11, "SpannableGrid"
+ 
+     if-eqz v1, :cond_d
+@@ -314,38 +312,6 @@
+ 
+     iget-wide v12, v6, Landroidx/compose/ui/geometry/Offset;->packedValue:J
+ 
+-    invoke-static {v12, v13}, Landroidx/compose/ui/geometry/Offset;->toString-impl(J)Ljava/lang/String;
+-
+-    move-result-object v6
+-
+-    new-instance v10, Ljava/lang/StringBuilder;
+-
+-    const-string v12, "dropBound - original "
+-
+-    invoke-direct {v10, v12}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v10, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    const-string v5, " target "
+-
+-    invoke-virtual {v10, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v10, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    const-string v1, " offset "
+-
+-    invoke-virtual {v10, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v10, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v10, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v10}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-static {v11, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+-
+     invoke-static {v3}, Lcom/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridKt;->SpannableGrid_I6XV8Ug$getHotspot(Lcom/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridState;)J
+ 
+     move-result-wide v5
+@@ -582,8 +548,6 @@
+     :goto_4
+     const-string/jumbo v15, "targetPanelItem - "
+ 
+-    move-object/from16 v16, v4
+-
+     const-string v4, " sourceItem - "
+ 
+     move-object/from16 v18, v9
+@@ -602,8 +566,6 @@
+ 
+     invoke-static {v4, v8, v11}, Landroidx/appcompat/widget/ActionBarContextView$$ExternalSyntheticOutline0;->m(Ljava/lang/StringBuilder;ZLjava/lang/String;)V
+ 
+-    const-string v4, "[DraggingTarget] DropOnItemState to None "
+-
+     if-eqz v10, :cond_7
+ 
+     iget-wide v12, v10, Lcom/android/systemui/samsung/quicksetting/domain/model/QSPanelItem;->spanOffset:J
+@@ -776,10 +738,6 @@
+ 
+     if-eqz v1, :cond_b
+ 
+-    const-string v1, "[DraggingTarget] DropOnItemState to Confirmed "
+-
+-    invoke-static {v11, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     new-instance v1, Lcom/android/systemui/samsung/quicksetting/ui/base/spannablegrid/DropOnItemState$Confirmed;
+ 
+     invoke-direct {v1, v9}, Lcom/android/systemui/samsung/quicksetting/ui/base/spannablegrid/DropOnItemState$Confirmed;-><init>(Lcom/android/systemui/samsung/quicksetting/domain/model/items/GridTileItem;)V
+@@ -843,10 +801,6 @@
+ 
+     if-nez v0, :cond_a
+ 
+-    const-string v0, "[DraggingTarget] DropOnItemState to Entered "
+-
+-    invoke-static {v11, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     new-instance v0, Lcom/android/systemui/samsung/quicksetting/ui/base/spannablegrid/DropOnItemState$Entered;
+ 
+     const/4 v1, 0x0
+@@ -858,7 +812,6 @@
+     goto :goto_6
+ 
+     :cond_c
+-    invoke-static {v11, v4}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+ 
+     sget-object v0, Lcom/android/systemui/samsung/quicksetting/ui/base/spannablegrid/DropOnItemState$None;->INSTANCE:Lcom/android/systemui/samsung/quicksetting/ui/base/spannablegrid/DropOnItemState$None;
+ 
+@@ -873,7 +826,6 @@
+     goto :goto_8
+ 
+     :goto_7
+-    invoke-static {v11, v4}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+ 
+     sget-object v3, Lcom/android/systemui/samsung/quicksetting/ui/base/spannablegrid/DropOnItemState$None;->INSTANCE:Lcom/android/systemui/samsung/quicksetting/ui/base/spannablegrid/DropOnItemState$None;
+ 
+@@ -884,7 +836,6 @@
+     goto :goto_8
+ 
+     :cond_d
+-    move-object/from16 v16, v4
+ 
+     move-object v1, v9
+ 
+@@ -895,24 +846,6 @@
+ 
+     check-cast v0, Landroidx/compose/ui/unit/IntOffset;
+ 
+-    new-instance v1, Ljava/lang/StringBuilder;
+-
+-    const-string/jumbo v2, "spanOffset - set dropSpanOffset "
+-
+-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    move-object/from16 v0, v16
+-
+-    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-static {v11, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+-
+     sget-object v0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
+ 
+     return-object v0
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridKt$SpannableGrid$17$1.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridKt$SpannableGrid$17$1.smali
+index e7bc67e..0eddb8e 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridKt$SpannableGrid$17$1.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridKt$SpannableGrid$17$1.smali
+@@ -1132,28 +1132,6 @@
+ 
+     invoke-virtual {v7, v4}, Landroidx/compose/runtime/SnapshotMutableStateImpl;->setValue(Ljava/lang/Object;)V
+ 
+-    new-instance v4, Ljava/lang/StringBuilder;
+-
+-    const-string/jumbo v7, "write spannableGridState - "
+-
+-    invoke-direct {v4, v7}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v4, v8}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
+-
+-    const-string v7, ", "
+-
+-    invoke-virtual {v4, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v4, v10}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v4
+-
+-    const-string v7, "TAG"
+-
+-    invoke-static {v7, v4}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+-
+     invoke-virtual {v14}, Lcom/android/systemui/samsung/quicksetting/ui/base/editable/ResizingInfo;->getState()Lcom/android/systemui/samsung/quicksetting/ui/base/editable/ResizingState;
+ 
+     move-result-object v4
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridKt.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridKt.smali
+index c225b18..40b386a 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridKt.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridKt.smali
+@@ -1739,14 +1739,8 @@
+     :cond_5d
+     check-cast v6, Landroidx/compose/animation/core/Animatable;
+ 
+-    const-string v11, "SpannableGrid"
+-
+     move-object/from16 v44, v9
+ 
+-    const-string v9, "Recompositions"
+-
+-    invoke-static {v11, v9}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+-
+     const/high16 v45, 0x70000
+ 
+     if-eqz v49, :cond_6a
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/QuickSettingTileGridKt.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/QuickSettingTileGridKt.smali
+index 4d29df8..9b16fff 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/QuickSettingTileGridKt.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/QuickSettingTileGridKt.smali
+@@ -1626,12 +1626,6 @@
+ 
+     invoke-static {v14, v2, v7}, Landroidx/compose/runtime/EffectsKt;->LaunchedEffect(Landroidx/compose/runtime/Composer;Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)V
+ 
+-    const-string v2, "QuickSettingTileGrid"
+-
+-    const-string v3, "Recomposition"
+-
+-    invoke-static {v2, v3}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     invoke-interface {v5}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+ 
+     move-result-object v2
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/QuickSettingTilePanelKt$$ExternalSyntheticLambda3.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/QuickSettingTilePanelKt$$ExternalSyntheticLambda3.smali
+index 419d698..149d0a0 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/QuickSettingTilePanelKt$$ExternalSyntheticLambda3.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/QuickSettingTilePanelKt$$ExternalSyntheticLambda3.smali
+@@ -416,36 +416,6 @@
+ 
+     invoke-static {v11, v12, v13}, Landroidx/compose/runtime/EffectsKt;->DisposableEffect(Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;)V
+ 
+-    invoke-static/range {p4 .. p5}, Landroidx/compose/ui/geometry/Offset;->toString-impl(J)Ljava/lang/String;
+-
+-    move-result-object v3
+-
+-    new-instance v5, Ljava/lang/StringBuilder;
+-
+-    const-string v11, "Dnd composable - isDragOver("
+-
+-    invoke-direct {v5, v11}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v5, v15}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+-
+-    const-string v11, "), offset("
+-
+-    invoke-virtual {v5, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v5, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    const-string v3, ")"
+-
+-    invoke-virtual {v5, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v3
+-
+-    const-string v5, "QuickSettingTilePanel"
+-
+-    invoke-static {v5, v3}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+-
+     iget-object v3, v6, Lcom/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridState;->isDragging$delegate:Landroidx/compose/runtime/MutableState;
+ 
+     check-cast v3, Landroidx/compose/runtime/SnapshotMutableStateImpl;
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/QuickSettingTilePanelKt.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/QuickSettingTilePanelKt.smali
+index 965d51a..5ea2aea 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/QuickSettingTilePanelKt.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/QuickSettingTilePanelKt.smali
+@@ -354,18 +354,12 @@
+ 
+     check-cast v13, Landroid/view/View;
+ 
+-    const-string v1, "Recomposition"
+-
+     move-object/from16 v30, v5
+ 
+     const-string v5, "QuickSettingTilePanel"
+ 
+-    invoke-static {v5, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     if-eqz v0, :cond_c
+ 
+-    move-object/from16 v31, v5
+-
+     const/4 v1, 0x4
+ 
+     int-to-long v4, v1
+@@ -389,7 +383,6 @@
+     goto :goto_9
+ 
+     :cond_c
+-    move-object/from16 v31, v5
+ 
+     const/4 v1, -0x3
+ 
+@@ -1266,26 +1259,6 @@
+ 
+     sub-float/2addr v13, v9
+ 
+-    new-instance v9, Ljava/lang/StringBuilder;
+-
+-    const-string v15, "HeaderRatio - "
+-
+-    invoke-direct {v9, v15}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v9, v8}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
+-
+-    const-string v15, ", "
+-
+-    invoke-virtual {v9, v15}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v9, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v9, v15}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    move-object/from16 v15, v31
+-
+-    invoke-static {v13, v15, v9}, Landroidx/picker3/widget/SeslColorSpectrumView$$ExternalSyntheticOutline0;->m(FLjava/lang/String;Ljava/lang/StringBuilder;)V
+-
+     const/4 v9, 0x3
+ 
+     int-to-float v9, v9
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/SwipeToCollapseViewModelImpl.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/SwipeToCollapseViewModelImpl.smali
+index 7b8ce78..51c657c 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/SwipeToCollapseViewModelImpl.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/panel/SwipeToCollapseViewModelImpl.smali
+@@ -26,22 +26,6 @@
+ .method public final addCollapsibleArea(Landroidx/compose/ui/geometry/Rect;)V
+     .locals 2
+ 
+-    new-instance v0, Ljava/lang/StringBuilder;
+-
+-    const-string v1, "addCollapsibleArea - LandscapeHeader "
+-
+-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    const-string v1, "SwipeToCollapseViewModel"
+-
+-    invoke-static {v1, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     iget-object p0, p0, Lcom/android/systemui/samsung/quicksetting/ui/panel/SwipeToCollapseViewModelImpl;->composeAdapter:Lcom/android/systemui/samsung/quicksetting/SecQSPanelComposeAdapter;
+ 
+     iget-object p0, p0, Lcom/android/systemui/samsung/quicksetting/SecQSPanelComposeAdapter;->collapsibleAreas:Ljava/util/Map;
+@@ -56,22 +40,6 @@
+ .method public final addNonCollapsibleArea(Landroidx/compose/ui/geometry/Rect;)V
+     .locals 2
+ 
+-    new-instance v0, Ljava/lang/StringBuilder;
+-
+-    const-string v1, "addNonCollapsibleArea - TileBoxExpandButton "
+-
+-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    const-string v1, "SwipeToCollapseViewModel"
+-
+-    invoke-static {v1, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     iget-object p0, p0, Lcom/android/systemui/samsung/quicksetting/ui/panel/SwipeToCollapseViewModelImpl;->composeAdapter:Lcom/android/systemui/samsung/quicksetting/SecQSPanelComposeAdapter;
+ 
+     iget-object p0, p0, Lcom/android/systemui/samsung/quicksetting/SecQSPanelComposeAdapter;->nonCollapsibleAreas:Ljava/util/Map;
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/VolumeBarWithTileKt.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/VolumeBarWithTileKt.smali
+index 2e338cd..c86bb15 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/VolumeBarWithTileKt.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/VolumeBarWithTileKt.smali
+@@ -372,12 +372,6 @@
+     :cond_a
+     check-cast v8, Lkotlin/jvm/functions/Function1;
+ 
+-    const-string v4, "VolumeBarWithTile"
+-
+-    const-string v13, "Recomposition"
+-
+-    invoke-static {v4, v13}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     invoke-interface {v14}, Landroidx/compose/runtime/State;->getValue()Ljava/lang/Object;
+ 
+     move-result-object v4
+diff --git a/smali_classes3/com/android/systemui/shade/NotificationPanelViewController.smali b/smali_classes3/com/android/systemui/shade/NotificationPanelViewController.smali
+index 93d20ce..1c63d79 100644
+--- a/smali_classes3/com/android/systemui/shade/NotificationPanelViewController.smali
++++ b/smali_classes3/com/android/systemui/shade/NotificationPanelViewController.smali
+@@ -16641,34 +16641,15 @@
+ 
+     :cond_4
+     :goto_2
+-    invoke-static {v4}, Lcom/android/systemui/shade/ShadeExpansionStateManagerKt;->panelStateToString(I)Ljava/lang/String;
+ 
+     iget v8, v3, Lcom/android/systemui/shade/ShadeExpansionStateManager;->state:I
+ 
+-    invoke-static {v8}, Lcom/android/systemui/shade/ShadeExpansionStateManagerKt;->panelStateToString(I)Ljava/lang/String;
+-
+     iget v8, v3, Lcom/android/systemui/shade/ShadeExpansionStateManager;->state:I
+ 
+-    const-string v9, "onPanelExpansionChanged: "
+-
+     if-eq v4, v8, :cond_5
+ 
+-    sget-object v8, Lcom/android/systemui/shade/ShadeExpansionStateManagerKt;->TAG:Ljava/lang/String;
+-
+-    invoke-static {v4}, Lcom/android/systemui/shade/ShadeExpansionStateManagerKt;->panelStateToString(I)Ljava/lang/String;
+-
+-    move-result-object v4
+-
+     iget v10, v3, Lcom/android/systemui/shade/ShadeExpansionStateManager;->state:I
+ 
+-    invoke-static {v10}, Lcom/android/systemui/shade/ShadeExpansionStateManagerKt;->panelStateToString(I)Ljava/lang/String;
+-
+-    move-result-object v10
+-
+-    const-string v11, " -> "
+-
+-    invoke-static {v9, v4, v11, v10, v8}, Lcom/android/settingslib/volume/MediaSessions$H$$ExternalSyntheticOutline0;->m(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+-
+     :cond_5
+     const-wide/16 v10, 0x1000
+ 
+@@ -16729,20 +16710,6 @@
+ 
+     iput v1, v3, Lcom/android/systemui/shade/ShadeExpansionStateManager;->oldFraction:F
+ 
+-    sget-object v1, Lcom/android/systemui/shade/ShadeExpansionStateManagerKt;->TAG:Ljava/lang/String;
+-
+-    new-instance v2, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v2, v9}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-static {v1, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     :cond_8
+     iget-object v0, v3, Lcom/android/systemui/shade/ShadeExpansionStateManager;->expansionListeners:Ljava/util/concurrent/CopyOnWriteArrayList;
+ 

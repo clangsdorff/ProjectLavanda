@@ -1,0 +1,31 @@
+From 528b84ba724e0af1806cb5a9aa5137e40737460f Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 19:01:01 +0300
+Subject: [PATCH] SystemUI: silence the refactor flag warnings
+
+The disabled scene container paths warn on every pre-draw of the
+notification shelf. The warning is only meant for engineering builds.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../com/android/systemui/flags/RefactorFlagUtils.smali      | 6 +-----
+ 1 file changed, 1 insertion(+), 5 deletions(-)
+
+diff --git a/smali_classes2/com/android/systemui/flags/RefactorFlagUtils.smali b/smali_classes2/com/android/systemui/flags/RefactorFlagUtils.smali
+index 69c34ae..cdfb6bd 100644
+--- a/smali_classes2/com/android/systemui/flags/RefactorFlagUtils.smali
++++ b/smali_classes2/com/android/systemui/flags/RefactorFlagUtils.smali
+@@ -29,11 +29,7 @@
+ .end method
+ 
+ .method public static assertOnEngBuild(Ljava/lang/String;)V
+-    .locals 1
+-
+-    const-string v0, "RefactorFlag"
+-
+-    invoke-static {v0, p0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
++    .locals 0
+ 
+     return-void
+ .end method

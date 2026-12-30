@@ -1,0 +1,414 @@
+From af35ad53f4b2a3b777eddb6517ae24a0422e7e47 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 19:00:59 +0300
+Subject: [PATCH] SystemUI: do not record caller stack traces
+
+QSAnimView, the quick panel logger and the notification stack take a
+stack trace on every alpha or visibility change while the panel moves.
+It only feeds debug history.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../systemui/log/QuickPanelLogger.smali       |  10 -
+ .../systemui/qs/animator/QSAnimView.smali     |  82 -------
+ .../stack/NotificationStackScrollLayout.smali | 218 ------------------
+ 3 files changed, 310 deletions(-)
+
+diff --git a/smali_classes2/com/android/systemui/log/QuickPanelLogger.smali b/smali_classes2/com/android/systemui/log/QuickPanelLogger.smali
+index a0281e0..387f80d 100644
+--- a/smali_classes2/com/android/systemui/log/QuickPanelLogger.smali
++++ b/smali_classes2/com/android/systemui/log/QuickPanelLogger.smali
+@@ -209,16 +209,6 @@
+ 
+     invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 
+-    const/16 p0, 0xa
+-
+-    const-string p1, " - "
+-
+-    invoke-static {p0, p1}, Landroid/os/Debug;->getCallers(ILjava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+     iget-object p0, v0, Lcom/android/systemui/log/QuickPanelLoggerHelper$PanelStateLogger;->externalLogger:Lcom/android/systemui/log/QuickPanelExternalLogger;
+ 
+     const-string p1, "[PANEL_STATE_INFO]"
+diff --git a/smali_classes3/com/android/systemui/qs/animator/QSAnimView.smali b/smali_classes3/com/android/systemui/qs/animator/QSAnimView.smali
+index 8a06a22..c9f23cd 100644
+--- a/smali_classes3/com/android/systemui/qs/animator/QSAnimView.smali
++++ b/smali_classes3/com/android/systemui/qs/animator/QSAnimView.smali
+@@ -12,8 +12,6 @@
+ 
+ 
+ # instance fields
+-.field private final formatter:Ljava/time/format/DateTimeFormatter;
+-
+ .field private final view:Landroid/view/View;
+ 
+ .field private final viewType:Lcom/android/systemui/qs/animator/QSAnimViewProvider$ViewType;
+@@ -47,54 +45,6 @@
+ 
+     iput-object p2, p0, Lcom/android/systemui/qs/animator/QSAnimView;->viewType:Lcom/android/systemui/qs/animator/QSAnimViewProvider$ViewType;
+ 
+-    const-string/jumbo p1, "yyyy-MM-dd HH:mm:ss"
+-
+-    invoke-static {p1}, Ljava/time/format/DateTimeFormatter;->ofPattern(Ljava/lang/String;)Ljava/time/format/DateTimeFormatter;
+-
+-    move-result-object p1
+-
+-    iput-object p1, p0, Lcom/android/systemui/qs/animator/QSAnimView;->formatter:Ljava/time/format/DateTimeFormatter;
+-
+-    return-void
+-.end method
+-
+-.method private final addState(FILjava/lang/String;)V
+-    .locals 4
+-
+-    invoke-static {}, Ljava/time/LocalDateTime;->now()Ljava/time/LocalDateTime;
+-
+-    move-result-object v0
+-
+-    iget-object v1, p0, Lcom/android/systemui/qs/animator/QSAnimView;->formatter:Ljava/time/format/DateTimeFormatter;
+-
+-    invoke-virtual {v0, v1}, Ljava/time/LocalDateTime;->format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    sget-object v1, Lcom/android/systemui/qs/animator/QsAnimatorState;->animViewStateMap:Ljava/util/HashMap;
+-
+-    iget-object p0, p0, Lcom/android/systemui/qs/animator/QSAnimView;->viewType:Lcom/android/systemui/qs/animator/QSAnimViewProvider$ViewType;
+-
+-    new-instance v2, Lkotlin/Triple;
+-
+-    invoke-static {p1}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+-
+-    move-result-object p1
+-
+-    invoke-static {p2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object p2
+-
+-    const-string v3, " "
+-
+-    invoke-static {v0, v3, p3}, Landroidx/concurrent/futures/AbstractResolvableFuture$$ExternalSyntheticOutline0;->m(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object p3
+-
+-    invoke-direct {v2, p1, p2, p3}, Lkotlin/Triple;-><init>(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V
+-
+-    invoke-interface {v1, p0, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+-
+     return-void
+ .end method
+ 
+@@ -290,24 +240,6 @@
+ .method public setAlpha(F)V
+     .locals 3
+ 
+-    const/16 v0, 0x64
+-
+-    int-to-float v0, v0
+-
+-    add-float/2addr v0, p1
+-
+-    invoke-virtual {p0}, Lcom/android/systemui/qs/animator/QSAnimView;->getVisibility()I
+-
+-    move-result v1
+-
+-    const/4 v2, 0x6
+-
+-    invoke-static {v2}, Landroid/os/Debug;->getCallers(I)Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    invoke-direct {p0, v0, v1, v2}, Lcom/android/systemui/qs/animator/QSAnimView;->addState(FILjava/lang/String;)V
+-
+     iget-object p0, p0, Lcom/android/systemui/qs/animator/QSAnimView;->view:Landroid/view/View;
+ 
+     if-eqz p0, :cond_0
+@@ -399,20 +331,6 @@
+ .method public setVisibility(I)V
+     .locals 3
+ 
+-    invoke-virtual {p0}, Lcom/android/systemui/qs/animator/QSAnimView;->getAlpha()F
+-
+-    move-result v0
+-
+-    add-int/lit8 v1, p1, 0x64
+-
+-    const/4 v2, 0x6
+-
+-    invoke-static {v2}, Landroid/os/Debug;->getCallers(I)Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    invoke-direct {p0, v0, v1, v2}, Lcom/android/systemui/qs/animator/QSAnimView;->addState(FILjava/lang/String;)V
+-
+     iget-object p0, p0, Lcom/android/systemui/qs/animator/QSAnimView;->view:Landroid/view/View;
+ 
+     if-eqz p0, :cond_0
+diff --git a/smali_classes3/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.smali b/smali_classes3/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.smali
+index 4ab8c39..1eb1959 100644
+--- a/smali_classes3/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.smali
++++ b/smali_classes3/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.smali
+@@ -14247,8 +14247,6 @@
+ 
+     sget-boolean v0, Lcom/android/systemui/qs/animator/QsAnimatorState;->isCustomizerShowing:Z
+ 
+-    const-string v1, " "
+-
+     const/4 v2, 0x0
+ 
+     if-nez v0, :cond_8
+@@ -14441,48 +14439,6 @@
+     goto :goto_0
+ 
+     :cond_7
+-    cmpl-float p1, p1, v2
+-
+-    if-nez p1, :cond_9
+-
+-    new-instance p1, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    iget-object v0, p0, Lcom/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout;->mDateFormat:Ljava/text/SimpleDateFormat;
+-
+-    new-instance v2, Ljava/util/Date;
+-
+-    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+-
+-    move-result-wide v3
+-
+-    invoke-direct {v2, v3, v4}, Ljava/util/Date;-><init>(J)V
+-
+-    invoke-virtual {v0, v2}, Ljava/text/SimpleDateFormat;->format(Ljava/util/Date;)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    new-instance v0, Ljava/lang/Throwable;
+-
+-    invoke-direct {v0}, Ljava/lang/Throwable;-><init>()V
+-
+-    invoke-static {v0}, Landroid/util/Log;->getStackTraceString(Ljava/lang/Throwable;)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object p1
+-
+-    iput-object p1, p0, Lcom/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout;->mLastAlphaZeroTrace:Ljava/lang/String;
+-
+     return-void
+ 
+     :cond_8
+@@ -14493,44 +14449,6 @@
+ 
+     invoke-super {p0, v2}, Landroid/view/ViewGroup;->setAlpha(F)V
+ 
+-    new-instance p1, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    iget-object v0, p0, Lcom/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout;->mDateFormat:Ljava/text/SimpleDateFormat;
+-
+-    new-instance v2, Ljava/util/Date;
+-
+-    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+-
+-    move-result-wide v3
+-
+-    invoke-direct {v2, v3, v4}, Ljava/util/Date;-><init>(J)V
+-
+-    invoke-virtual {v0, v2}, Ljava/text/SimpleDateFormat;->format(Ljava/util/Date;)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    new-instance v0, Ljava/lang/Throwable;
+-
+-    invoke-direct {v0}, Ljava/lang/Throwable;-><init>()V
+-
+-    invoke-static {v0}, Landroid/util/Log;->getStackTraceString(Ljava/lang/Throwable;)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object p1
+-
+-    iput-object p1, p0, Lcom/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout;->mLastAlphaZeroTrace:Ljava/lang/String;
+-
+     :cond_9
+     return-void
+ .end method
+@@ -16260,8 +16178,6 @@
+ 
+     move-result v0
+ 
+-    const-string v2, " "
+-
+     if-eqz v0, :cond_1
+ 
+     if-nez p1, :cond_1
+@@ -16272,145 +16188,11 @@
+ 
+     if-eqz v0, :cond_1
+ 
+-    new-instance p1, Ljava/lang/StringBuilder;
+-
+-    const-string v0, " skip setVisibility on doze "
+-
+-    invoke-direct {p1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    iget-object v0, p0, Lcom/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout;->mDateFormat:Ljava/text/SimpleDateFormat;
+-
+-    new-instance v1, Ljava/util/Date;
+-
+-    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+-
+-    move-result-wide v3
+-
+-    invoke-direct {v1, v3, v4}, Ljava/util/Date;-><init>(J)V
+-
+-    invoke-virtual {v0, v1}, Ljava/text/SimpleDateFormat;->format(Ljava/util/Date;)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    new-instance v0, Ljava/lang/Throwable;
+-
+-    invoke-direct {v0}, Ljava/lang/Throwable;-><init>()V
+-
+-    invoke-static {v0}, Landroid/util/Log;->getStackTraceString(Ljava/lang/Throwable;)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object p1
+-
+-    iput-object p1, p0, Lcom/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout;->mLastVisibleTrace:Ljava/lang/String;
+-
+     return-void
+ 
+     :cond_1
+-    invoke-virtual {p0}, Landroid/view/ViewGroup;->getVisibility()I
+-
+-    move-result v0
+-
+-    if-eq v0, v1, :cond_2
+-
+-    if-ne p1, v1, :cond_2
+-
+-    new-instance v0, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    iget-object v1, p0, Lcom/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout;->mDateFormat:Ljava/text/SimpleDateFormat;
+-
+-    new-instance v3, Ljava/util/Date;
+-
+-    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+-
+-    move-result-wide v4
+-
+-    invoke-direct {v3, v4, v5}, Ljava/util/Date;-><init>(J)V
+-
+-    invoke-virtual {v1, v3}, Ljava/text/SimpleDateFormat;->format(Ljava/util/Date;)Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    new-instance v1, Ljava/lang/Throwable;
+-
+-    invoke-direct {v1}, Ljava/lang/Throwable;-><init>()V
+-
+-    invoke-static {v1}, Landroid/util/Log;->getStackTraceString(Ljava/lang/Throwable;)Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    iput-object v0, p0, Lcom/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout;->mLastInvisibleTrace:Ljava/lang/String;
+-
+-    :cond_2
+-    invoke-virtual {p0}, Landroid/view/ViewGroup;->getVisibility()I
+-
+-    move-result v0
+-
+     const/16 v1, 0x8
+ 
+-    if-eq v0, v1, :cond_3
+-
+-    if-ne p1, v1, :cond_3
+-
+-    new-instance v0, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    iget-object v3, p0, Lcom/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout;->mDateFormat:Ljava/text/SimpleDateFormat;
+-
+-    new-instance v4, Ljava/util/Date;
+-
+-    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+-
+-    move-result-wide v5
+-
+-    invoke-direct {v4, v5, v6}, Ljava/util/Date;-><init>(J)V
+-
+-    invoke-virtual {v3, v4}, Ljava/text/SimpleDateFormat;->format(Ljava/util/Date;)Ljava/lang/String;
+-
+-    move-result-object v3
+-
+-    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    new-instance v2, Ljava/lang/Throwable;
+-
+-    invoke-direct {v2}, Ljava/lang/Throwable;-><init>()V
+-
+-    invoke-static {v2}, Landroid/util/Log;->getStackTraceString(Ljava/lang/Throwable;)Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    iput-object v0, p0, Lcom/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout;->mLastGoneCallTrace:Ljava/lang/String;
+-
+-    :cond_3
+     invoke-virtual {p0}, Landroid/view/ViewGroup;->getVisibility()I
+ 
+     move-result v0
