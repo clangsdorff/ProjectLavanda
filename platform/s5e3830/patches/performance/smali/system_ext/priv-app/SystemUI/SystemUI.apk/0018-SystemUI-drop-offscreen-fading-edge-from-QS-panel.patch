@@ -1,0 +1,84 @@
+From 26dd74524bd124b5d952974383fb48921c6eac2e Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 00:27:59 +0000
+Subject: [PATCH] SystemUI: drop offscreen fading edge from QS panel
+
+QuickSettingTilePanelKt and QuickTileBoxSceneMainKt wrap the entire
+1080x2234 Quick Settings Compose tree in FadeMaskKt.fadingEdge(), which
+forces CompositingStrategy.Offscreen plus a BlendMode.DstIn pass on
+every frame even when stationary at alpha 1.0.
+
+This bypasses the ModulateAlpha root layer fix, keeping the 1080x2234
+hardware layer flush active on 533/546 pull-down frames (6.2 ms flush +
+4.0 ms drawLayer on RenderThread) and saturating the Mali-G52 GPU at
+98-100 percent during pull-down and scrolling.
+
+Return the unmodified Modifier from FadeMaskKt.fadingEdge() so all QS
+Compose callers skip the offscreen render target and DstIn mask pass.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../systemui/samsung/common/FadeMaskKt.smali  | 46 +------------------
+ 1 file changed, 1 insertion(+), 45 deletions(-)
+
+diff --git a/smali_classes3/com/android/systemui/samsung/common/FadeMaskKt.smali b/smali_classes3/com/android/systemui/samsung/common/FadeMaskKt.smali
+index 89badeb..1fe3b81 100644
+--- a/smali_classes3/com/android/systemui/samsung/common/FadeMaskKt.smali
++++ b/smali_classes3/com/android/systemui/samsung/common/FadeMaskKt.smali
+@@ -27,51 +27,7 @@
+ .end method
+ 
+ .method public static final fadingEdge(Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/Brush;)Landroidx/compose/ui/Modifier;
+-    .locals 13
+-
+-    sget-object v0, Landroidx/compose/ui/graphics/CompositingStrategy;->Companion:Landroidx/compose/ui/graphics/CompositingStrategy$Companion;
+-
+-    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    sget v11, Landroidx/compose/ui/graphics/CompositingStrategy;->Offscreen:I
+-
+-    const v12, 0x6ffff
+-
+-    const/4 v2, 0x0
+-
+-    const/4 v3, 0x0
+-
+-    const/4 v4, 0x0
+-
+-    const/4 v5, 0x0
+-
+-    const/4 v6, 0x0
+-
+-    const/4 v7, 0x0
+-
+-    const/4 v8, 0x0
+-
+-    const/4 v9, 0x0
+-
+-    const/4 v10, 0x0
+-
+-    move-object v1, p0
+-
+-    invoke-static/range {v1 .. v12}, Landroidx/compose/ui/graphics/GraphicsLayerModifierKt;->graphicsLayer-_6ThJ44$default(Landroidx/compose/ui/Modifier;FFFFFFFLandroidx/compose/ui/graphics/Shape;ZII)Landroidx/compose/ui/Modifier;
+-
+-    move-result-object p0
+-
+-    new-instance v0, Lcom/android/systemui/samsung/common/FadeMaskKt$$ExternalSyntheticLambda0;
+-
+-    invoke-direct {v0}, Ljava/lang/Object;-><init>()V
+-
+-    iput-object p1, v0, Lcom/android/systemui/samsung/common/FadeMaskKt$$ExternalSyntheticLambda0;->f$0:Landroidx/compose/ui/graphics/Brush;
+-
+-    invoke-static {}, Ljava/lang/invoke/VarHandle;->storeStoreFence()V
+-
+-    invoke-static {p0, v0}, Landroidx/compose/ui/draw/DrawModifierKt;->drawWithContent(Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/Modifier;
+-
+-    move-result-object p0
++    .locals 0
+ 
+     return-object p0
+ .end method
+-- 
+2.43.0
+
