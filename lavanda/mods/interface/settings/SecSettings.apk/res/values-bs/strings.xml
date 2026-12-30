@@ -69,6 +69,9 @@
     <string name="unica_pif_value_source">Izvor</string>
     <string name="unica_pif_value_version">Verzija</string>
     <string name="unica_pif_values_title">Trenutne PIF vrijednosti</string>
+    <string name="unica_play_clear_message">Postavke Play trgovine bit će vraćene na zadano. Vaše aplikacije i Google račun neće biti izbrisani.</string>
+    <string name="unica_play_clear_title">Obrisati podatke Play trgovine?</string>
+    <string name="unica_play_clear_toast_error">Brisanje podataka Play trgovine nije uspjelo.</string>
     <string name="unica_rom_version_title">Verzija ROM-a</string>
     <string name="unica_secure_ss_title">Dozvoli sigurni snimak ekrana</string>
     <string name="unica_selected_applications_title">Odabrane aplikacije</string>

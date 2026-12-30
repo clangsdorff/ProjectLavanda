@@ -50,7 +50,13 @@
 
     iget-object p0, p0, Lio/mesalabs/unica/settings/pif/PIFCustomPreferenceController;->mContext:Landroid/content/Context;
 
+    invoke-static {}, Lio/mesalabs/unica/settings/spoof/PlayStoreDataPrompt;->pifSnapshot()Ljava/lang/String;
+
+    move-result-object v1
+
     invoke-static {p0, v0, p1}, Lio/mesalabs/unica/settings/pif/PIFUtils;->loadCustomPropsFromUri(Landroid/content/Context;Landroidx/preference/Preference;Landroid/net/Uri;)V
+
+    invoke-static {p0, v1}, Lio/mesalabs/unica/settings/spoof/PlayStoreDataPrompt;->onPifChanged(Landroid/content/Context;Ljava/lang/String;)V
 
     :cond_0
     return-void

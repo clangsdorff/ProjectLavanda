@@ -69,6 +69,9 @@
     <string name="unica_pif_value_source">Извор</string>
     <string name="unica_pif_value_version">Верзија</string>
     <string name="unica_pif_values_title">Тековни PIF вредности</string>
+    <string name="unica_play_clear_message">Поставките на Play Store ќе се ресетираат. Апликациите и сметката на Google нема да се избришат.</string>
+    <string name="unica_play_clear_title">Да се избришат податоците на Play Store?</string>
+    <string name="unica_play_clear_toast_error">Не можеше да се избришат податоците на Play Store.</string>
     <string name="unica_rom_version_title">Верзија на ROM</string>
     <string name="unica_secure_ss_title">Дозволи безбедна слика од екранот</string>
     <string name="unica_selected_applications_title">Избрани апликации</string>

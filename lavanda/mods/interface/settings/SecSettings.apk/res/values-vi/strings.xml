@@ -69,6 +69,9 @@
     <string name="unica_pif_value_source">Nguồn</string>
     <string name="unica_pif_value_version">Phiên bản</string>
     <string name="unica_pif_values_title">Giá trị PIF hiện tại</string>
+    <string name="unica_play_clear_message">Cài đặt Cửa hàng Play sẽ được đặt lại. Ứng dụng và Tài khoản Google của bạn sẽ không bị xóa.</string>
+    <string name="unica_play_clear_title">Xóa dữ liệu Cửa hàng Play?</string>
+    <string name="unica_play_clear_toast_error">Không thể xóa dữ liệu Cửa hàng Play.</string>
     <string name="unica_rom_version_title">Phiên bản ROM</string>
     <string name="unica_secure_ss_title">Cho phép chụp ảnh màn hình mọi ứng dụng</string>
     <string name="unica_selected_applications_title">Ứng dụng đã chọn</string>

@@ -134,7 +134,7 @@
 .end method
 
 .method public handlePreferenceTreeClick(Landroidx/preference/Preference;)Z
-    .locals 2
+    .locals 3
 
     invoke-virtual {p1}, Landroidx/preference/Preference;->getKey()Ljava/lang/String;
 
@@ -152,6 +152,10 @@
 
     iget-object p1, p0, Lcom/android/settingslib/core/AbstractPreferenceController;->mContext:Landroid/content/Context;
 
+    invoke-static {p1}, Lio/mesalabs/unica/settings/spoof/PlayStoreDataPrompt;->keyboxSnapshot(Landroid/content/Context;)Ljava/lang/String;
+
+    move-result-object v2
+
     invoke-virtual {p1}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 
     move-result-object p1
@@ -165,6 +169,8 @@
     iget-object p1, p0, Lcom/android/settingslib/core/AbstractPreferenceController;->mContext:Landroid/content/Context;
 
     invoke-static {p1}, Lio/mesalabs/unica/settings/pif/PIFUtils;->killGMS(Landroid/content/Context;)V
+
+    invoke-static {p1, v2}, Lio/mesalabs/unica/settings/spoof/PlayStoreDataPrompt;->onKeyboxChanged(Landroid/content/Context;Ljava/lang/String;)V
 
     const-string v0, "string"
 

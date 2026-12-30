@@ -69,6 +69,9 @@
     <string name="unica_pif_value_source">Fuente</string>
     <string name="unica_pif_value_version">Versión</string>
     <string name="unica_pif_values_title">Valores actuales de PIF</string>
+    <string name="unica_play_clear_message">Se restablecerá la configuración de Play Store. No se borrarán tus apps ni tu cuenta de Google.</string>
+    <string name="unica_play_clear_title">¿Borrar los datos de Play Store?</string>
+    <string name="unica_play_clear_toast_error">No se pudieron borrar los datos de Play Store.</string>
     <string name="unica_rom_version_title">Versión de ROM</string>
     <string name="unica_secure_ss_title">Permitir capturas de pantalla en cualquier aplicación</string>
     <string name="unica_selected_applications_title">Aplicaciones seleccionadas</string>

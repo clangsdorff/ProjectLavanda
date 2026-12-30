@@ -69,6 +69,9 @@
     <string name="unica_pif_value_source">Origine</string>
     <string name="unica_pif_value_version">Versione</string>
     <string name="unica_pif_values_title">Valori PIF attuali</string>
+    <string name="unica_play_clear_message">Le impostazioni del Play Store verranno reimpostate. Le app e l’account Google non verranno eliminati.</string>
+    <string name="unica_play_clear_title">Cancellare i dati del Play Store?</string>
+    <string name="unica_play_clear_toast_error">Impossibile cancellare i dati del Play Store.</string>
     <string name="unica_rom_version_title">Versione ROM</string>
     <string name="unica_secure_ss_title">Disattiva criteri di protezione screenshot</string>
     <string name="unica_selected_applications_title">Applicazioni selezionate</string>

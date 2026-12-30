@@ -69,6 +69,9 @@
     <string name="unica_pif_value_source">Mənbə</string>
     <string name="unica_pif_value_version">Versiya</string>
     <string name="unica_pif_values_title">Cari PIF dəyərləri</string>
+    <string name="unica_play_clear_message">Play Store ayarları sıfırlanacaq. Tətbiqləriniz və Google hesabınız silinməyəcək.</string>
+    <string name="unica_play_clear_title">Play Store məlumatları təmizlənsin?</string>
+    <string name="unica_play_clear_toast_error">Play Store məlumatlarını təmizləmək mümkün olmadı.</string>
     <string name="unica_rom_version_title">ROM versiyası</string>
     <string name="unica_secure_ss_title">Təhlükəsiz ekran görüntüsünə icazə ver</string>
     <string name="unica_selected_applications_title">Seçilmiş tətbiqlər</string>

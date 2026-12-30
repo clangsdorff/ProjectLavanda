@@ -41,9 +41,13 @@
 
 # virtual methods
 .method public onClick(Landroid/content/DialogInterface;I)V
-    .registers 6
+    .registers 7
 
     .line 98
+    invoke-static {}, Lio/mesalabs/unica/settings/spoof/PlayStoreDataPrompt;->pifSnapshot()Ljava/lang/String;
+
+    move-result-object v3
+
     invoke-static {}, Lio/mesalabs/unica/settings/pif/PIFActions;->-$$Nest$sfgetPROPS()[Ljava/lang/String;
 
     move-result-object p1
@@ -72,6 +76,8 @@
     iget-object p1, p0, Lio/mesalabs/unica/settings/pif/PIFActions$1;->val$context:Landroid/content/Context;
 
     invoke-static {p1}, Lio/mesalabs/unica/settings/pif/PIFActions;->-$$Nest$smkillGms(Landroid/content/Context;)V
+
+    invoke-static {p1, v3}, Lio/mesalabs/unica/settings/spoof/PlayStoreDataPrompt;->onPifChanged(Landroid/content/Context;Ljava/lang/String;)V
 
     .line 102
     iget-object p1, p0, Lio/mesalabs/unica/settings/pif/PIFActions$1;->val$context:Landroid/content/Context;

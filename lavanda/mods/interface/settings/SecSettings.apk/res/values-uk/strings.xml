@@ -69,6 +69,9 @@
     <string name="unica_pif_value_source">Джерело</string>
     <string name="unica_pif_value_version">Версія</string>
     <string name="unica_pif_values_title">Поточні значення PIF</string>
+    <string name="unica_play_clear_message">Налаштування Play Маркету буде скинуто. Ваші додатки й обліковий запис Google не буде видалено.</string>
+    <string name="unica_play_clear_title">Очистити дані Play Маркету?</string>
+    <string name="unica_play_clear_toast_error">Не вдалося очистити дані Play Маркету.</string>
     <string name="unica_rom_version_title">Версія ROM</string>
     <string name="unica_secure_ss_title">Вимкнути заборону знімку екрана в додатках</string>
     <string name="unica_selected_applications_title">Вибрані застосунки</string>

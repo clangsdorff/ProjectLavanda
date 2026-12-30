@@ -69,6 +69,9 @@
     <string name="unica_pif_value_source">출처</string>
     <string name="unica_pif_value_version">버전</string>
     <string name="unica_pif_values_title">현재 PIF 값</string>
+    <string name="unica_play_clear_message">Play 스토어 설정이 초기화됩니다. 앱과 Google 계정은 삭제되지 않습니다.</string>
+    <string name="unica_play_clear_title">Play 스토어 데이터를 삭제할까요?</string>
+    <string name="unica_play_clear_toast_error">Play 스토어 데이터를 삭제할 수 없습니다.</string>
     <string name="unica_rom_version_title">ROM 버전</string>
     <string name="unica_secure_ss_title">보안 스크린샷 허용</string>
     <string name="unica_selected_applications_title">선택한 앱</string>

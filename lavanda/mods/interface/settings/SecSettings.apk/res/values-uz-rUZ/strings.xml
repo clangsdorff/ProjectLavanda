@@ -69,6 +69,9 @@
     <string name="unica_pif_value_source">Manba</string>
     <string name="unica_pif_value_version">Versiya</string>
     <string name="unica_pif_values_title">Joriy PIF qiymatlari</string>
+    <string name="unica_play_clear_message">Play Market sozlamalari asliga qaytadi. Ilovalaringiz va Google hisobingiz oʻchirilmaydi.</string>
+    <string name="unica_play_clear_title">Play Market maʼlumotlari tozalansinmi?</string>
+    <string name="unica_play_clear_toast_error">Play Market maʼlumotlari tozalanmadi.</string>
     <string name="unica_rom_version_title">ROM versiyasi</string>
     <string name="unica_secure_ss_title">Himoyalangan oynalarda skrinshotga ruxsat</string>
     <string name="unica_selected_applications_title">Tanlangan ilovalar</string>

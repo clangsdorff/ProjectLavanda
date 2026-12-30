@@ -41,6 +41,9 @@
     <string name="unica_pif_value_source">แหล่งที่มา</string>
     <string name="unica_pif_value_version">เวอร์ชั่น</string>
     <string name="unica_pif_values_title">ค่า PIF ปัจจุบัน</string>
+    <string name="unica_play_clear_message">การตั้งค่า Play Store จะถูกรีเซ็ต แอปและบัญชี Google ของคุณจะไม่ถูกลบ</string>
+    <string name="unica_play_clear_title">ล้างข้อมูล Play Store ไหม</string>
+    <string name="unica_play_clear_toast_error">ล้างข้อมูล Play Store ไม่ได้</string>
     <string name="unica_rom_version_title">เวอรชั่นรอม</string>
     <string name="unica_secure_ss_title">อนุญาตให้ถ่ายภาพหน้าจอในแอพที่ไม่อนุญาต</string>
     <string name="unica_selected_applications_title">แอปที่เลือก</string>

@@ -65,6 +65,8 @@
 
     invoke-static {v0}, Lio/mesalabs/unica/settings/pif/PIFActions;->-$$Nest$smkillGms(Landroid/content/Context;)V
 
+    invoke-static {v0}, Lio/mesalabs/unica/settings/spoof/PlayStoreDataPrompt;->onPifUpdated(Landroid/content/Context;)V
+
     .line 176
     :cond_11
     iget-object v0, p0, Lio/mesalabs/unica/settings/pif/PIFActions$4$1;->this$0:Lio/mesalabs/unica/settings/pif/PIFActions$4;

@@ -329,7 +329,11 @@
 .end method
 
 .method public setChecked(Z)Z
-    .locals 2
+    .locals 3
+
+    invoke-static {}, Lio/mesalabs/unica/settings/keybox/KeyboxUtils;->isKeyboxSpoofEnabled()Z
+
+    move-result v2
 
     const-string v0, "persist.sys.unica.keybox"
 
@@ -342,6 +346,8 @@
     iget-object v0, p0, Lcom/android/settingslib/core/AbstractPreferenceController;->mContext:Landroid/content/Context;
 
     invoke-static {v0}, Lio/mesalabs/unica/settings/pif/PIFUtils;->killGMS(Landroid/content/Context;)V
+
+    invoke-static {v0, v2}, Lio/mesalabs/unica/settings/spoof/PlayStoreDataPrompt;->onKeyboxToggled(Landroid/content/Context;Z)V
 
     iget-object v0, p0, Lio/mesalabs/unica/settings/keybox/KeyboxPreferenceController;->mTogglePreference:Landroidx/preference/SecSwitchPreference;
 

@@ -32,6 +32,9 @@
     <string name="unica_pif_value_source">स्रोत</string>
     <string name="unica_pif_value_version">आवृत्ती</string>
     <string name="unica_pif_values_title">सध्याची PIF मूल्ये</string>
+    <string name="unica_play_clear_message">Play Store ची सेटिंग्ज रीसेट होतील. तुमची अ‍ॅप्स आणि Google खाते हटवले जाणार नाही.</string>
+    <string name="unica_play_clear_title">Play Store चा डेटा साफ करायचा?</string>
+    <string name="unica_play_clear_toast_error">Play Store चा डेटा साफ करता आला नाही.</string>
     <string name="unica_selected_applications_title">निवडलेले ॲप्स</string>
     <string name="unica_spoof_apps_footer">बदल लागू करण्यासाठी, निवडलेले ॲप्स बंद करा आणि पुन्हा उघडा, किंवा निवडलेले ॲप्स मधील तीन-ठिपके मेनूवर टॅप करा आणि स्पूफ बदल लागू करा वर टॅप करा.</string>
     <string name="unica_spoof_apps_title">स्पूफ ॲप्स</string>

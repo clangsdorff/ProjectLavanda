@@ -48,7 +48,13 @@
 
     iget-object v0, p0, Lio/mesalabs/unica/settings/keybox/KeyboxLoadPreferenceController;->mContext:Landroid/content/Context;
 
+    invoke-static {v0}, Lio/mesalabs/unica/settings/spoof/PlayStoreDataPrompt;->keyboxSnapshot(Landroid/content/Context;)Ljava/lang/String;
+
+    move-result-object v1
+
     invoke-static {v0, p1}, Lio/mesalabs/unica/settings/keybox/KeyboxUtils;->setKeyboxData(Landroid/content/Context;Landroid/net/Uri;)V
+
+    invoke-static {v0, v1}, Lio/mesalabs/unica/settings/spoof/PlayStoreDataPrompt;->onKeyboxChanged(Landroid/content/Context;Ljava/lang/String;)V
 
     iget-object p0, p0, Lio/mesalabs/unica/settings/keybox/KeyboxLoadPreferenceController;->mClearPreference:Landroidx/preference/SecPreference;
 

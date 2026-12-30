@@ -69,6 +69,9 @@
     <string name="unica_pif_value_source">منبع</string>
     <string name="unica_pif_value_version">نسخه</string>
     <string name="unica_pif_values_title">مقادیر فعلی PIF</string>
+    <string name="unica_play_clear_message">تنظیمات فروشگاه Play بازنشانی می‌شود. برنامه‌ها و حساب Google شما حذف نمی‌شوند.</string>
+    <string name="unica_play_clear_title">داده‌های فروشگاه Play پاک شود؟</string>
+    <string name="unica_play_clear_toast_error">پاک کردن داده‌های فروشگاه Play ممکن نشد.</string>
     <string name="unica_rom_version_title">نسخه رام</string>
     <string name="unica_secure_ss_title">اجازه عکس گرفتن از صفحه بدون محدودیت</string>
     <string name="unica_selected_applications_title">برنامه‌های انتخاب‌شده</string>

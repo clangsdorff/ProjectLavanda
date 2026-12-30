@@ -71,6 +71,9 @@
     <string name="unica_pif_value_source">Source</string>
     <string name="unica_pif_value_version">Version</string>
     <string name="unica_pif_values_title">Current PIF values</string>
+    <string name="unica_play_clear_message">Play Store settings will be reset. Your apps and Google account will not be deleted.</string>
+    <string name="unica_play_clear_title">Clear Play Store data?</string>
+    <string name="unica_play_clear_toast_error">Could not clear Play Store data.</string>
     <string name="unica_rom_version_title">ROM version</string>
     <string name="unica_secure_ss_title">Allow secure screenshot</string>
     <string name="unica_selected_applications_title">Selected Applications</string>

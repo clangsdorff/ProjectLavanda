@@ -69,6 +69,9 @@
     <string name="unica_pif_value_source">स्रोत</string>
     <string name="unica_pif_value_version">संस्करण</string>
     <string name="unica_pif_values_title">मौजूदा PIF वैल्यू</string>
+    <string name="unica_play_clear_message">Play Store की सेटिंग रीसेट हो जाएंगी. आपके ऐप्लिकेशन और Google खाता नहीं मिटाए जाएंगे.</string>
+    <string name="unica_play_clear_title">Play Store का डेटा मिटाएं?</string>
+    <string name="unica_play_clear_toast_error">Play Store का डेटा नहीं मिटाया जा सका.</string>
     <string name="unica_rom_version_title">ROM संस्करण</string>
     <string name="unica_secure_ss_title">सुरक्षित स्क्रीनशॉट की अनुमति दें</string>
     <string name="unica_selected_applications_title">चयनित ऐप्स</string>

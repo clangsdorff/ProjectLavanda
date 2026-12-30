@@ -1771,7 +1771,7 @@
     move-result-object p0
 
     .line 125
-    invoke-virtual {p0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+    invoke-static {p0}, Lio/mesalabs/unica/settings/spoof/PlayStoreDataPrompt;->showOptions(Landroid/app/AlertDialog$Builder;)V
 
     .line 126
     return-void
