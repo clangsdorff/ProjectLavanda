@@ -1,0 +1,1488 @@
+From 99dcc8429403d65426571bf7b7b5380843dfe058 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 19:48:18 +0300
+Subject: [PATCH] SystemUI: fade status bar surface on full hide
+
+Fading individual status bar views redraws the StatusBar window on
+every frame while NotificationShade waits in postAndWait.
+
+When an animated update hides every element in the visibility model,
+fade the window SurfaceControl alpha from 1 to 0 over 160 ms with
+ALPHA_OUT, then hide the views without animation and leave the layer
+at alpha 0. When any element becomes visible again, a system event
+chip starts while collapsed, or a heads-up notification pins while
+in SHADE, cancel the fade, sync interrupted view alphas, and restore
+alpha 1 atomically via applyTransactionOnDraw.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../phone/HeadsUpAppearanceController.smali   |    9 +
+ .../fragment/CollapsedStatusBarFragment.smali |   48 +-
+ .../fragment/StatusBarSurfaceFader.smali      | 1349 +++++++++++++++++
+ 3 files changed, 1405 insertions(+), 1 deletion(-)
+ create mode 100644 smali_classes3/com/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader.smali
+
+diff --git a/smali_classes3/com/android/systemui/statusbar/phone/HeadsUpAppearanceController.smali b/smali_classes3/com/android/systemui/statusbar/phone/HeadsUpAppearanceController.smali
+index d479e68..6205722 100644
+--- a/smali_classes3/com/android/systemui/statusbar/phone/HeadsUpAppearanceController.smali
++++ b/smali_classes3/com/android/systemui/statusbar/phone/HeadsUpAppearanceController.smali
+@@ -55,6 +55,8 @@
+ 
+ .field public mPinnedStatus:Lcom/android/systemui/statusbar/notification/headsup/PinnedStatus;
+ 
++.field public mSurfaceFader:Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;
++
+ .field public final mSetExpandedHeight:Lcom/android/systemui/statusbar/phone/HeadsUpAppearanceController$$ExternalSyntheticLambda1;
+ 
+ .field public final mSetTrackingHeadsUp:Lcom/android/systemui/statusbar/phone/HeadsUpAppearanceController$$ExternalSyntheticLambda0;
+@@ -591,6 +593,13 @@
+ 
+     if-ne p1, v0, :cond_0
+ 
++    iget-object p1, p0, Lcom/android/systemui/statusbar/phone/HeadsUpAppearanceController;->mSurfaceFader:Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;
++
++    if-eqz p1, :cond_sf_hu
++
++    invoke-virtual {p1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->restoreForSystemEvent()V
++
++    :cond_sf_hu
+     invoke-virtual {p0, v1}, Lcom/android/systemui/statusbar/phone/HeadsUpAppearanceController;->updateParentClipping(Z)V
+ 
+     sget p1, Lcom/android/systemui/statusbar/core/StatusBarRootModernization;->$r8$clinit:I
+diff --git a/smali_classes3/com/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment.smali b/smali_classes3/com/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment.smali
+index 8d1a816..f68399b 100644
+--- a/smali_classes3/com/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment.smali
++++ b/smali_classes3/com/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment.smali
+@@ -106,6 +106,8 @@
+ 
+ .field public mStatusBar:Lcom/android/systemui/statusbar/phone/PhoneStatusBarView;
+ 
++.field public mSurfaceFader:Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;
++
+ .field public final mStatusBarConfigurationControllerStore:Lcom/android/systemui/statusbar/data/repository/StatusBarConfigurationControllerStore;
+ 
+ .field public final mStatusBarIconController:Lcom/android/systemui/statusbar/phone/ui/StatusBarIconController;
+@@ -1607,6 +1609,13 @@
+ 
+     invoke-super {p0}, Landroid/app/Fragment;->onDestroyView()V
+ 
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mSurfaceFader:Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;
++
++    if-eqz v0, :cond_sf_rst
++
++    invoke-virtual {v0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->reset()V
++
++    :cond_sf_rst
+     iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mHomeStatusBarComponent:Lcom/android/systemui/statusbar/phone/fragment/dagger/HomeStatusBarComponent;
+ 
+     if-nez v0, :cond_0
+@@ -2179,8 +2188,25 @@
+ .end method
+ 
+ .method public final onSystemEventAnimationBegin(ZZ)Lcom/android/systemui/statusbar/events/SpringAnimatorSet;
+-    .locals 0
++    .locals 1
++
++    if-eqz p2, :cond_sf_ev
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mSurfaceFader:Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;
++
++    if-eqz v0, :cond_sf_ev
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mShadeExpansionStateManager:Lcom/android/systemui/shade/ShadeExpansionStateManager;
++
++    iget v0, v0, Lcom/android/systemui/shade/ShadeExpansionStateManager;->state:I
++
++    if-nez v0, :cond_sf_ev
+ 
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mSurfaceFader:Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;
++
++    invoke-virtual {v0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->restoreForSystemEvent()V
++
++    :cond_sf_ev
+     if-eqz p1, :cond_0
+ 
+     iget-object p1, p0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mOngoingCallController:Lcom/android/systemui/statusbar/phone/ongoingcall/OngoingCallController;
+@@ -3472,6 +3498,26 @@
+ 
+     iput-object v3, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mLastModifiedVisibility:Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;
+ 
++    iget-object v5, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mSurfaceFader:Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;
++
++    if-nez v5, :cond_sf_ok
++
++    new-instance v5, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;
++
++    invoke-direct {v5, v0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;-><init>(Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;)V
++
++    iput-object v5, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mSurfaceFader:Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;
++
++    :cond_sf_ok
++    invoke-virtual {v5, v2, v3, v1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->handleVisibilityUpdate(Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;Z)Z
++
++    move-result v5
++
++    if-eqz v5, :cond_sf_normal
++
++    goto/16 :goto_7
++
++    :cond_sf_normal
+     iget-boolean v5, v2, Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;->showSystemInfo:Z
+ 
+     const/4 v6, 0x0
+diff --git a/smali_classes3/com/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader.smali b/smali_classes3/com/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader.smali
+new file mode 100644
+index 0000000..7f9fc3d
+--- /dev/null
++++ b/smali_classes3/com/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader.smali
+@@ -0,0 +1,1349 @@
++.class public final Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;
++.super Ljava/lang/Object;
++
++# interfaces
++.implements Landroid/animation/ValueAnimator$AnimatorUpdateListener;
++.implements Landroid/animation/Animator$AnimatorListener;
++.implements Landroid/view/View$OnAttachStateChangeListener;
++
++
++# instance fields
++.field public active:Z
++
++.field public alpha:F
++
++.field public animator:Landroid/animation/ValueAnimator;
++
++.field public attachedView:Landroid/view/View;
++
++.field public boundHeadsUp:Lcom/android/systemui/statusbar/phone/HeadsUpAppearanceController;
++
++.field public canceled:Z
++
++.field public final fragment:Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;
++
++.field public hidden:Z
++
++.field public surface:Landroid/view/SurfaceControl;
++
++.field public tx:Landroid/view/SurfaceControl$Transaction;
++
++
++# direct methods
++.method public constructor <init>(Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;)V
++    .locals 1
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->fragment:Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;
++
++    const/high16 v0, 0x3f800000    # 1.0f
++
++    iput v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->alpha:F
++
++    return-void
++.end method
++
++.method private applyAlphaNow(Landroid/view/SurfaceControl;F)V
++    .locals 1
++
++    if-eqz p1, :cond_2
++
++    invoke-virtual {p1}, Landroid/view/SurfaceControl;->isValid()Z
++
++    move-result v0
++
++    if-nez v0, :cond_0
++
++    goto :goto_0
++
++    :cond_0
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->tx:Landroid/view/SurfaceControl$Transaction;
++
++    if-nez v0, :cond_1
++
++    new-instance v0, Landroid/view/SurfaceControl$Transaction;
++
++    invoke-direct {v0}, Landroid/view/SurfaceControl$Transaction;-><init>()V
++
++    iput-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->tx:Landroid/view/SurfaceControl$Transaction;
++
++    :cond_1
++    invoke-virtual {v0, p1, p2}, Landroid/view/SurfaceControl$Transaction;->setAlpha(Landroid/view/SurfaceControl;F)Landroid/view/SurfaceControl$Transaction;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Landroid/view/SurfaceControl$Transaction;->apply()V
++
++    iput p2, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->alpha:F
++
++    :cond_2
++    :goto_0
++    return-void
++.end method
++
++.method private cancelAllIconAnimations()V
++    .locals 2
++
++    invoke-direct {p0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelEndSideAnimator()V
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->fragment:Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;
++
++    iget-object v1, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mClockView:Landroid/view/View;
++
++    invoke-static {v1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelViewAnim(Landroid/view/View;)V
++
++    iget-object v1, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mCarrierHomeLogoViewController:Lcom/android/systemui/statusbar/phone/logo/CarrierHomeLogoViewController;
++
++    if-eqz v1, :cond_0
++
++    iget-object v1, v1, Lcom/android/systemui/statusbar/phone/logo/CarrierHomeLogoViewController;->logoView:Lcom/android/systemui/statusbar/phone/logo/CarrierLogoView;
++
++    invoke-static {v1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelViewAnim(Landroid/view/View;)V
++
++    :cond_0
++    iget-object v1, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mNotificationIconAreaInner:Lcom/android/systemui/statusbar/phone/NotificationIconContainer;
++
++    invoke-static {v1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelViewAnim(Landroid/view/View;)V
++
++    iget-object v1, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mOngoingCallChip:Landroid/view/View;
++
++    invoke-static {v1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelViewAnim(Landroid/view/View;)V
++
++    invoke-direct {p0, v1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelChipJob(Landroid/view/View;)V
++
++    iget-object v1, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mOngoingCastChip:Landroid/view/View;
++
++    invoke-static {v1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelViewAnim(Landroid/view/View;)V
++
++    iget-object v1, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mPrimaryOngoingActivityChip:Landroid/view/View;
++
++    invoke-static {v1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelViewAnim(Landroid/view/View;)V
++
++    invoke-direct {p0, v1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelChipJob(Landroid/view/View;)V
++
++    return-void
++.end method
++
++.method private cancelAnimatorOnly()V
++    .locals 2
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->animator:Landroid/animation/ValueAnimator;
++
++    const/4 v1, 0x0
++
++    iput-object v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->animator:Landroid/animation/ValueAnimator;
++
++    const/4 v1, 0x0
++
++    iput-boolean v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->active:Z
++
++    if-eqz v0, :cond_0
++
++    const/4 v1, 0x1
++
++    iput-boolean v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->canceled:Z
++
++    invoke-virtual {v0}, Landroid/animation/ValueAnimator;->cancel()V
++
++    const/4 v1, 0x0
++
++    iput-boolean v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->canceled:Z
++
++    :cond_0
++    return-void
++.end method
++
++.method private cancelChipJob(Landroid/view/View;)V
++    .locals 2
++
++    if-nez p1, :cond_0
++
++    return-void
++
++    :cond_0
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->fragment:Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;
++
++    iget-object v0, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mChipAnimationController:Lcom/android/systemui/statusbar/phone/ongoingactivity/ChipAnimationController;
++
++    if-nez v0, :cond_1
++
++    return-void
++
++    :cond_1
++    iget-object v0, v0, Lcom/android/systemui/statusbar/phone/ongoingactivity/ChipAnimationController;->animationMap:Ljava/util/Map;
++
++    invoke-interface {v0, p1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Lkotlinx/coroutines/Job;
++
++    if-eqz v0, :cond_2
++
++    const/4 v1, 0x0
++
++    invoke-interface {v0, v1}, Lkotlinx/coroutines/Job;->cancel(Ljava/util/concurrent/CancellationException;)V
++
++    :cond_2
++    return-void
++.end method
++
++.method private cancelEndSideAnimator()V
++    .locals 2
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->fragment:Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;
++
++    iget-object v0, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mEndSideAlphaController:Lcom/android/systemui/statusbar/phone/fragment/MultiSourceMinAlphaController;
++
++    if-nez v0, :cond_0
++
++    return-void
++
++    :cond_0
++    iget-object v0, v0, Lcom/android/systemui/statusbar/phone/fragment/MultiSourceMinAlphaController;->animators:Ljava/util/Map;
++
++    const/4 v1, 0x2
++
++    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v1
++
++    invoke-interface {v0, v1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Landroidx/core/animation/ValueAnimator;
++
++    if-eqz v0, :cond_1
++
++    invoke-virtual {v0}, Landroidx/core/animation/ValueAnimator;->cancel()V
++
++    :cond_1
++    return-void
++.end method
++
++.method private static cancelViewAnim(Landroid/view/View;)V
++    .locals 1
++
++    if-eqz p0, :cond_0
++
++    invoke-virtual {p0}, Landroid/view/View;->animate()Landroid/view/ViewPropertyAnimator;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Landroid/view/ViewPropertyAnimator;->cancel()V
++
++    :cond_0
++    return-void
++.end method
++
++.method private ensureAttachListener(Landroid/view/View;)V
++    .locals 1
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->attachedView:Landroid/view/View;
++
++    if-ne v0, p1, :cond_0
++
++    return-void
++
++    :cond_0
++    if-eqz v0, :cond_1
++
++    invoke-virtual {v0, p0}, Landroid/view/View;->removeOnAttachStateChangeListener(Landroid/view/View$OnAttachStateChangeListener;)V
++
++    :cond_1
++    iput-object p1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->attachedView:Landroid/view/View;
++
++    if-eqz p1, :cond_2
++
++    invoke-virtual {p1, p0}, Landroid/view/View;->addOnAttachStateChangeListener(Landroid/view/View$OnAttachStateChangeListener;)V
++
++    :cond_2
++    return-void
++.end method
++
++.method private ensureHeadsUpController()V
++    .locals 3
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->fragment:Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;
++
++    iget-object v0, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mHomeStatusBarComponent:Lcom/android/systemui/statusbar/phone/fragment/dagger/HomeStatusBarComponent;
++
++    if-eqz v0, :cond_null
++
++    invoke-interface {v0}, Lcom/android/systemui/statusbar/phone/fragment/dagger/HomeStatusBarComponent;->getHeadsUpAppearanceController()Lcom/android/systemui/statusbar/phone/HeadsUpAppearanceController;
++
++    move-result-object v0
++
++    goto :goto_0
++
++    :cond_null
++    const/4 v0, 0x0
++
++    :goto_0
++    iget-object v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->boundHeadsUp:Lcom/android/systemui/statusbar/phone/HeadsUpAppearanceController;
++
++    if-ne v1, v0, :cond_1
++
++    return-void
++
++    :cond_1
++    if-eqz v1, :cond_2
++
++    iget-object v2, v1, Lcom/android/systemui/statusbar/phone/HeadsUpAppearanceController;->mSurfaceFader:Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;
++
++    if-ne v2, p0, :cond_2
++
++    const/4 v2, 0x0
++
++    iput-object v2, v1, Lcom/android/systemui/statusbar/phone/HeadsUpAppearanceController;->mSurfaceFader:Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;
++
++    :cond_2
++    iput-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->boundHeadsUp:Lcom/android/systemui/statusbar/phone/HeadsUpAppearanceController;
++
++    if-eqz v0, :cond_3
++
++    iput-object p0, v0, Lcom/android/systemui/statusbar/phone/HeadsUpAppearanceController;->mSurfaceFader:Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;
++
++    :cond_3
++    return-void
++.end method
++
++.method private static getValidSurface(Landroid/view/View;)Landroid/view/SurfaceControl;
++    .locals 2
++
++    const/4 v0, 0x0
++
++    if-nez p0, :cond_0
++
++    return-object v0
++
++    :cond_0
++    invoke-virtual {p0}, Landroid/view/View;->getViewRootImpl()Landroid/view/ViewRootImpl;
++
++    move-result-object v1
++
++    if-nez v1, :cond_1
++
++    return-object v0
++
++    :cond_1
++    invoke-virtual {v1}, Landroid/view/ViewRootImpl;->getSurfaceControl()Landroid/view/SurfaceControl;
++
++    move-result-object v1
++
++    if-eqz v1, :cond_3
++
++    invoke-virtual {v1}, Landroid/view/SurfaceControl;->isValid()Z
++
++    move-result p0
++
++    if-nez p0, :cond_2
++
++    goto :goto_0
++
++    :cond_2
++    return-object v1
++
++    :cond_3
++    :goto_0
++    return-object v0
++.end method
++
++.method private hideAllViewsNow()V
++    .locals 4
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->fragment:Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;
++
++    iget-object v1, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mStatusBar:Lcom/android/systemui/statusbar/phone/PhoneStatusBarView;
++
++    if-eqz v1, :cond_1
++
++    iget-object v1, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mEndSideAlphaController:Lcom/android/systemui/statusbar/phone/fragment/MultiSourceMinAlphaController;
++
++    if-nez v1, :cond_0
++
++    goto :goto_0
++
++    :cond_0
++    invoke-direct {p0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelEndSideAnimator()V
++
++    iget-object v1, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mEndSideAlphaController:Lcom/android/systemui/statusbar/phone/fragment/MultiSourceMinAlphaController;
++
++    const/4 v2, 0x0
++
++    const/4 v3, 0x2
++
++    invoke-virtual {v1, v2, v3}, Lcom/android/systemui/statusbar/phone/fragment/MultiSourceMinAlphaController;->updateAlpha(FI)V
++
++    const/4 v1, 0x0
++
++    invoke-virtual {v0, v1}, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->updateNotificationIconAreaAndOngoingActivityChip(Z)V
++
++    iget-object v2, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mClockView:Landroid/view/View;
++
++    invoke-virtual {v0}, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->clockHiddenMode()I
++
++    move-result v3
++
++    invoke-virtual {v0, v2, v3, v1}, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->animateHiddenState(Landroid/view/View;IZ)V
++
++    invoke-virtual {v0, v1, v1}, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->hideCarrierLogo(ZZ)V
++
++    :cond_1
++    :goto_0
++    return-void
++.end method
++
++.method private static isAllHidden(Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;)Z
++    .locals 1
++
++    iget-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;->showClock:Z
++
++    if-nez v0, :cond_0
++
++    iget-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;->showNotificationIcons:Z
++
++    if-nez v0, :cond_0
++
++    iget-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;->showOngoingCallChip:Z
++
++    if-nez v0, :cond_0
++
++    iget-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;->showOngoingCastChip:Z
++
++    if-nez v0, :cond_0
++
++    iget-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;->showPrimaryOngoingActivityChip:Z
++
++    if-nez v0, :cond_0
++
++    iget-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;->showSecondaryOngoingActivityChip:Z
++
++    if-nez v0, :cond_0
++
++    iget-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;->showSystemInfo:Z
++
++    if-nez v0, :cond_0
++
++    const/4 v0, 0x1
++
++    return v0
++
++    :cond_0
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++.method private isHeadsUpStatusBarVisible()Z
++    .locals 2
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->fragment:Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;
++
++    iget-object v0, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mHomeStatusBarComponent:Lcom/android/systemui/statusbar/phone/fragment/dagger/HomeStatusBarComponent;
++
++    const/4 v1, 0x0
++
++    if-nez v0, :cond_0
++
++    return v1
++
++    :cond_0
++    invoke-interface {v0}, Lcom/android/systemui/statusbar/phone/fragment/dagger/HomeStatusBarComponent;->getHeadsUpAppearanceController()Lcom/android/systemui/statusbar/phone/HeadsUpAppearanceController;
++
++    move-result-object v0
++
++    if-nez v0, :cond_1
++
++    return v1
++
++    :cond_1
++    invoke-virtual {v0}, Lcom/android/systemui/statusbar/phone/HeadsUpAppearanceController;->shouldHeadsUpStatusBarBeVisible()Z
++
++    move-result v0
++
++    return v0
++.end method
++
++.method private prepareRestoreForShow(Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;)V
++    .locals 4
++
++    iget-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->active:Z
++
++    iget v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->alpha:F
++
++    iget-object v2, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    invoke-direct {p0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelAnimatorOnly()V
++
++    if-eqz v0, :cond_0
++
++    iget-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hidden:Z
++
++    if-nez v0, :cond_0
++
++    invoke-direct {p0, p1, v1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->syncViewsForInterruptedFade(Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;F)V
++
++    :cond_0
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->fragment:Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;
++
++    iget-object v0, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mStatusBar:Lcom/android/systemui/statusbar/phone/PhoneStatusBarView;
++
++    invoke-static {v0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->getValidSurface(Landroid/view/View;)Landroid/view/SurfaceControl;
++
++    move-result-object v3
++
++    if-eqz v3, :cond_1
++
++    move-object v2, v3
++
++    :cond_1
++    invoke-direct {p0, v0, v2}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->restoreSurfaceOnDraw(Landroid/view/View;Landroid/view/SurfaceControl;)V
++
++    return-void
++.end method
++
++.method private restoreSurfaceOnDraw(Landroid/view/View;Landroid/view/SurfaceControl;)V
++    .locals 3
++
++    const/high16 v0, 0x3f800000    # 1.0f
++
++    if-eqz p2, :cond_2
++
++    invoke-virtual {p2}, Landroid/view/SurfaceControl;->isValid()Z
++
++    move-result v1
++
++    if-eqz v1, :cond_2
++
++    if-eqz p1, :cond_0
++
++    invoke-virtual {p1}, Landroid/view/View;->getViewRootImpl()Landroid/view/ViewRootImpl;
++
++    move-result-object v1
++
++    goto :goto_0
++
++    :cond_0
++    const/4 v1, 0x0
++
++    :goto_0
++    if-eqz v1, :cond_1
++
++    new-instance v2, Landroid/view/SurfaceControl$Transaction;
++
++    invoke-direct {v2}, Landroid/view/SurfaceControl$Transaction;-><init>()V
++
++    invoke-virtual {v2, p2, v0}, Landroid/view/SurfaceControl$Transaction;->setAlpha(Landroid/view/SurfaceControl;F)Landroid/view/SurfaceControl$Transaction;
++
++    invoke-virtual {v1, v2}, Landroid/view/ViewRootImpl;->applyTransactionOnDraw(Landroid/view/SurfaceControl$Transaction;)Z
++
++    invoke-virtual {v2}, Landroid/view/SurfaceControl$Transaction;->close()V
++
++    invoke-virtual {p1}, Landroid/view/View;->invalidate()V
++
++    goto :goto_1
++
++    :cond_1
++    invoke-direct {p0, p2, v0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->applyAlphaNow(Landroid/view/SurfaceControl;F)V
++
++    :cond_2
++    :goto_1
++    const/4 v1, 0x0
++
++    iput-object v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    iput v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->alpha:F
++
++    const/4 v1, 0x0
++
++    iput-boolean v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hidden:Z
++
++    return-void
++.end method
++
++.method private static syncView(Landroid/view/View;ZIF)V
++    .locals 1
++
++    if-nez p0, :cond_0
++
++    return-void
++
++    :cond_0
++    if-eqz p1, :cond_1
++
++    invoke-virtual {p0}, Landroid/view/View;->getVisibility()I
++
++    move-result v0
++
++    if-nez v0, :cond_2
++
++    invoke-virtual {p0}, Landroid/view/View;->animate()Landroid/view/ViewPropertyAnimator;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Landroid/view/ViewPropertyAnimator;->cancel()V
++
++    invoke-virtual {p0, p3}, Landroid/view/View;->setAlpha(F)V
++
++    return-void
++
++    :cond_1
++    invoke-virtual {p0}, Landroid/view/View;->animate()Landroid/view/ViewPropertyAnimator;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Landroid/view/ViewPropertyAnimator;->cancel()V
++
++    const/4 v0, 0x0
++
++    invoke-virtual {p0, v0}, Landroid/view/View;->setAlpha(F)V
++
++    invoke-virtual {p0, p2}, Landroid/view/View;->setVisibility(I)V
++
++    :cond_2
++    return-void
++.end method
++
++.method private syncViewsForInterruptedFade(Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;F)V
++    .locals 7
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->fragment:Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;
++
++    iget-object v1, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mEndSideAlphaController:Lcom/android/systemui/statusbar/phone/fragment/MultiSourceMinAlphaController;
++
++    if-eqz v1, :cond_1
++
++    invoke-direct {p0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelEndSideAnimator()V
++
++    iget-boolean v2, p1, Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;->showSystemInfo:Z
++
++    if-eqz v2, :cond_0
++
++    move v2, p2
++
++    goto :goto_0
++
++    :cond_0
++    const/4 v2, 0x0
++
++    :goto_0
++    const/4 v3, 0x2
++
++    invoke-virtual {v1, v2, v3}, Lcom/android/systemui/statusbar/phone/fragment/MultiSourceMinAlphaController;->updateAlpha(FI)V
++
++    :cond_1
++    invoke-virtual {v0}, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->clockHiddenMode()I
++
++    move-result v1
++
++    iget-boolean v2, p1, Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;->showClock:Z
++
++    iget-object v3, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mClockView:Landroid/view/View;
++
++    invoke-static {v3, v2, v1, p2}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->syncView(Landroid/view/View;ZIF)V
++
++    iget-boolean v3, p1, Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;->showOngoingCallChip:Z
++
++    iget-object v4, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mCarrierHomeLogoViewController:Lcom/android/systemui/statusbar/phone/logo/CarrierHomeLogoViewController;
++
++    const/16 v5, 0x8
++
++    if-eqz v4, :cond_4
++
++    if-eqz v2, :cond_2
++
++    if-nez v3, :cond_2
++
++    const/4 v2, 0x1
++
++    goto :goto_1
++
++    :cond_2
++    const/4 v2, 0x0
++
++    :goto_1
++    if-eqz v3, :cond_3
++
++    move v1, v5
++
++    :cond_3
++    iget-object v4, v4, Lcom/android/systemui/statusbar/phone/logo/CarrierHomeLogoViewController;->logoView:Lcom/android/systemui/statusbar/phone/logo/CarrierLogoView;
++
++    invoke-static {v4, v2, v1, p2}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->syncView(Landroid/view/View;ZIF)V
++
++    :cond_4
++    iget-boolean v1, p1, Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;->showNotificationIcons:Z
++
++    iget-object v2, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mNotificationIconAreaInner:Lcom/android/systemui/statusbar/phone/NotificationIconContainer;
++
++    const/4 v4, 0x4
++
++    invoke-static {v2, v1, v4, p2}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->syncView(Landroid/view/View;ZIF)V
++
++    const/4 v2, 0x0
++
++    if-eqz v1, :cond_5
++
++    if-eqz v3, :cond_5
++
++    iget-object v3, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mOngoingCallController:Lcom/android/systemui/statusbar/phone/ongoingcall/OngoingCallController;
++
++    invoke-virtual {v3}, Lcom/android/systemui/statusbar/phone/ongoingcall/OngoingCallController;->hasOngoingCall()Z
++
++    move-result v3
++
++    if-eqz v3, :cond_5
++
++    const/4 v3, 0x1
++
++    goto :goto_2
++
++    :cond_5
++    move v3, v2
++
++    :goto_2
++    iget-object v4, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mOngoingCallChip:Landroid/view/View;
++
++    invoke-static {v4, v3, v5, p2}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->syncView(Landroid/view/View;ZIF)V
++
++    if-eqz v1, :cond_6
++
++    iget-boolean v3, p1, Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;->showOngoingCastChip:Z
++
++    if-eqz v3, :cond_6
++
++    iget-object v3, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mOngoingCastController:Lcom/android/systemui/statusbar/phone/ongoingcast/SamsungOngoingCastController;
++
++    iget-boolean v4, v3, Lcom/android/systemui/statusbar/phone/ongoingcast/SamsungOngoingCastController;->isCasting:Z
++
++    if-eqz v4, :cond_6
++
++    iget-object v3, v3, Lcom/android/systemui/statusbar/phone/ongoingcast/SamsungOngoingCastController;->dialogHelper:Lcom/android/systemui/statusbar/phone/ongoingcast/SamsungOngoingCastDialogHelper;
++
++    iget-boolean v3, v3, Lcom/android/systemui/statusbar/phone/ongoingcast/SamsungOngoingCastDialogHelper;->isShowingDialog:Z
++
++    if-nez v3, :cond_6
++
++    const/4 v3, 0x1
++
++    goto :goto_3
++
++    :cond_6
++    move v3, v2
++
++    :goto_3
++    iget-object v4, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mOngoingCastChip:Landroid/view/View;
++
++    invoke-static {v4, v3, v5, p2}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->syncView(Landroid/view/View;ZIF)V
++
++    if-eqz v1, :cond_7
++
++    iget-boolean v1, p1, Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;->showPrimaryOngoingActivityChip:Z
++
++    if-eqz v1, :cond_7
++
++    iget-object v1, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mOngoingActivityController:Lcom/android/systemui/statusbar/phone/ongoingactivity/OngoingActivityController;
++
++    invoke-virtual {v1}, Lcom/android/systemui/statusbar/phone/ongoingactivity/OngoingActivityController;->shouldVisible()Z
++
++    move-result v1
++
++    if-eqz v1, :cond_7
++
++    const/4 v2, 0x1
++
++    :cond_7
++    iget-object v0, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mPrimaryOngoingActivityChip:Landroid/view/View;
++
++    invoke-static {v0, v2, v5, p2}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->syncView(Landroid/view/View;ZIF)V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public handleVisibilityUpdate(Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;Z)Z
++    .locals 5
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->fragment:Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;
++
++    iget-object v1, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mStatusBar:Lcom/android/systemui/statusbar/phone/PhoneStatusBarView;
++
++    invoke-direct {p0, v1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->ensureAttachListener(Landroid/view/View;)V
++
++    invoke-direct {p0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->ensureHeadsUpController()V
++
++    invoke-static {v1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->getValidSurface(Landroid/view/View;)Landroid/view/SurfaceControl;
++
++    move-result-object v1
++
++    iget-object v2, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    const/4 v3, 0x0
++
++    const/high16 v4, 0x3f800000    # 1.0f
++
++    if-eqz v2, :cond_1
++
++    if-eqz v1, :cond_0
++
++    if-eq v2, v1, :cond_1
++
++    :cond_0
++    invoke-direct {p0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelAnimatorOnly()V
++
++    const/4 v2, 0x0
++
++    iput-object v2, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    iput-boolean v3, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hidden:Z
++
++    iput v4, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->alpha:F
++
++    :cond_1
++    invoke-static {p2}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->isAllHidden(Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;)Z
++
++    move-result v2
++
++    if-eqz v2, :cond_a
++
++    invoke-direct {p0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->isHeadsUpStatusBarVisible()Z
++
++    move-result v2
++
++    if-eqz v2, :cond_4
++
++    iget-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->active:Z
++
++    if-nez v0, :cond_2
++
++    iget-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hidden:Z
++
++    if-eqz v0, :cond_3
++
++    :cond_2
++    invoke-direct {p0, p2}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->prepareRestoreForShow(Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;)V
++
++    :cond_3
++    return v3
++
++    :cond_4
++    iget-boolean v2, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->active:Z
++
++    if-nez v2, :cond_5
++
++    iget-boolean v2, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hidden:Z
++
++    if-eqz v2, :cond_9
++
++    :cond_5
++    if-eqz p3, :cond_6
++
++    iget-boolean v2, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mAnimationsEnabled:Z
++
++    if-eqz v2, :cond_6
++
++    invoke-static {}, Landroid/animation/ValueAnimator;->areAnimatorsEnabled()Z
++
++    move-result v2
++
++    if-nez v2, :cond_8
++
++    :cond_6
++    invoke-direct {p0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelAnimatorOnly()V
++
++    if-eqz v1, :cond_7
++
++    const/4 v0, 0x0
++
++    invoke-direct {p0, v1, v0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->applyAlphaNow(Landroid/view/SurfaceControl;F)V
++
++    iput-object v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    const/4 v0, 0x1
++
++    iput-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hidden:Z
++
++    goto :goto_0
++
++    :cond_7
++    const/4 v0, 0x0
++
++    iput-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    iput-boolean v3, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hidden:Z
++
++    iput v4, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->alpha:F
++
++    :goto_0
++    invoke-direct {p0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hideAllViewsNow()V
++
++    :cond_8
++    const/4 v0, 0x1
++
++    return v0
++
++    :cond_9
++    if-eqz p3, :cond_c
++
++    iget-boolean v0, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mAnimationsEnabled:Z
++
++    if-eqz v0, :cond_c
++
++    invoke-static {}, Landroid/animation/ValueAnimator;->areAnimatorsEnabled()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_c
++
++    invoke-static {p1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->isAllHidden(Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_c
++
++    if-eqz v1, :cond_c
++
++    invoke-direct {p0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelAllIconAnimations()V
++
++    iput-object v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    iput-boolean v3, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hidden:Z
++
++    iput-boolean v3, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->canceled:Z
++
++    const/4 v0, 0x1
++
++    iput-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->active:Z
++
++    iput v4, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->alpha:F
++
++    const/4 v1, 0x2
++
++    new-array v1, v1, [F
++
++    fill-array-data v1, :array_0
++
++    invoke-static {v1}, Landroid/animation/ValueAnimator;->ofFloat([F)Landroid/animation/ValueAnimator;
++
++    move-result-object v1
++
++    const-wide/16 v2, 0xa0
++
++    invoke-virtual {v1, v2, v3}, Landroid/animation/ValueAnimator;->setDuration(J)Landroid/animation/ValueAnimator;
++
++    const-wide/16 v2, 0x0
++
++    invoke-virtual {v1, v2, v3}, Landroid/animation/ValueAnimator;->setStartDelay(J)V
++
++    sget-object v2, Lcom/android/app/animation/Interpolators;->ALPHA_OUT:Landroid/view/animation/Interpolator;
++
++    invoke-virtual {v1, v2}, Landroid/animation/ValueAnimator;->setInterpolator(Landroid/animation/TimeInterpolator;)V
++
++    invoke-virtual {v1, p0}, Landroid/animation/ValueAnimator;->addUpdateListener(Landroid/animation/ValueAnimator$AnimatorUpdateListener;)V
++
++    invoke-virtual {v1, p0}, Landroid/animation/ValueAnimator;->addListener(Landroid/animation/Animator$AnimatorListener;)V
++
++    iput-object v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->animator:Landroid/animation/ValueAnimator;
++
++    invoke-virtual {v1}, Landroid/animation/ValueAnimator;->start()V
++
++    return v0
++
++    :cond_a
++    iget-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->active:Z
++
++    if-nez v0, :cond_b
++
++    iget-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hidden:Z
++
++    if-eqz v0, :cond_c
++
++    :cond_b
++    invoke-direct {p0, p2}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->prepareRestoreForShow(Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;)V
++
++    :cond_c
++    return v3
++
++    :array_0
++    .array-data 4
++        0x3f800000    # 1.0f
++        0x0
++    .end array-data
++.end method
++
++.method public onAnimationCancel(Landroid/animation/Animator;)V
++    .locals 1
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->animator:Landroid/animation/ValueAnimator;
++
++    if-ne v0, p1, :cond_0
++
++    const/4 v0, 0x1
++
++    iput-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->canceled:Z
++
++    :cond_0
++    return-void
++.end method
++
++.method public onAnimationEnd(Landroid/animation/Animator;)V
++    .locals 2
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->animator:Landroid/animation/ValueAnimator;
++
++    if-eq v0, p1, :cond_0
++
++    return-void
++
++    :cond_0
++    const/4 v0, 0x0
++
++    iput-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->animator:Landroid/animation/ValueAnimator;
++
++    const/4 v1, 0x0
++
++    iput-boolean v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->active:Z
++
++    iget-boolean v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->canceled:Z
++
++    if-eqz v1, :cond_1
++
++    const/4 v0, 0x0
++
++    iput-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->canceled:Z
++
++    return-void
++
++    :cond_1
++    iget-object v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->fragment:Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;
++
++    iget-object v1, v1, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mStatusBar:Lcom/android/systemui/statusbar/phone/PhoneStatusBarView;
++
++    invoke-static {v1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->getValidSurface(Landroid/view/View;)Landroid/view/SurfaceControl;
++
++    move-result-object v1
++
++    if-eqz v1, :cond_2
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    if-ne v1, v0, :cond_2
++
++    const/4 v0, 0x0
++
++    invoke-direct {p0, v1, v0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->applyAlphaNow(Landroid/view/SurfaceControl;F)V
++
++    const/4 v0, 0x1
++
++    iput-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hidden:Z
++
++    goto :goto_0
++
++    :cond_2
++    const/4 v0, 0x0
++
++    iput-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    const/4 v0, 0x0
++
++    iput-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hidden:Z
++
++    const/high16 v0, 0x3f800000    # 1.0f
++
++    iput v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->alpha:F
++
++    :goto_0
++    invoke-direct {p0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hideAllViewsNow()V
++
++    return-void
++.end method
++
++.method public onAnimationRepeat(Landroid/animation/Animator;)V
++    .locals 0
++
++    return-void
++.end method
++
++.method public onAnimationStart(Landroid/animation/Animator;)V
++    .locals 0
++
++    return-void
++.end method
++
++.method public onAnimationUpdate(Landroid/animation/ValueAnimator;)V
++    .locals 2
++
++    iget-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->canceled:Z
++
++    if-nez v0, :cond_3
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->animator:Landroid/animation/ValueAnimator;
++
++    if-eq v0, p1, :cond_0
++
++    goto :goto_1
++
++    :cond_0
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->fragment:Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;
++
++    iget-object v0, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mStatusBar:Lcom/android/systemui/statusbar/phone/PhoneStatusBarView;
++
++    invoke-static {v0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->getValidSurface(Landroid/view/View;)Landroid/view/SurfaceControl;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_2
++
++    iget-object v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    if-eq v0, v1, :cond_1
++
++    goto :goto_0
++
++    :cond_1
++    invoke-virtual {p1}, Landroid/animation/ValueAnimator;->getAnimatedValue()Ljava/lang/Object;
++
++    move-result-object v1
++
++    check-cast v1, Ljava/lang/Float;
++
++    invoke-virtual {v1}, Ljava/lang/Float;->floatValue()F
++
++    move-result v1
++
++    invoke-direct {p0, v0, v1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->applyAlphaNow(Landroid/view/SurfaceControl;F)V
++
++    return-void
++
++    :cond_2
++    :goto_0
++    invoke-direct {p0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelAnimatorOnly()V
++
++    const/4 v0, 0x0
++
++    iput-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    const/4 v0, 0x0
++
++    iput-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hidden:Z
++
++    const/high16 v0, 0x3f800000    # 1.0f
++
++    iput v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->alpha:F
++
++    invoke-direct {p0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hideAllViewsNow()V
++
++    :cond_3
++    :goto_1
++    return-void
++.end method
++
++.method public onViewAttachedToWindow(Landroid/view/View;)V
++    .locals 2
++
++    invoke-static {p1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->getValidSurface(Landroid/view/View;)Landroid/view/SurfaceControl;
++
++    move-result-object v0
++
++    iget-object v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    if-eqz v1, :cond_1
++
++    if-eqz v0, :cond_0
++
++    if-eq v1, v0, :cond_1
++
++    :cond_0
++    invoke-direct {p0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelAnimatorOnly()V
++
++    const/4 v0, 0x0
++
++    iput-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    const/4 v0, 0x0
++
++    iput-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hidden:Z
++
++    const/high16 v0, 0x3f800000    # 1.0f
++
++    iput v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->alpha:F
++
++    :cond_1
++    return-void
++.end method
++
++.method public onViewDetachedFromWindow(Landroid/view/View;)V
++    .locals 2
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    invoke-direct {p0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelAnimatorOnly()V
++
++    const/high16 v1, 0x3f800000    # 1.0f
++
++    if-eqz v0, :cond_0
++
++    invoke-virtual {v0}, Landroid/view/SurfaceControl;->isValid()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_0
++
++    iget v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->alpha:F
++
++    cmpl-float v0, v0, v1
++
++    if-eqz v0, :cond_0
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    invoke-direct {p0, v0, v1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->applyAlphaNow(Landroid/view/SurfaceControl;F)V
++
++    :cond_0
++    const/4 v0, 0x0
++
++    iput-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    const/4 v0, 0x0
++
++    iput-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hidden:Z
++
++    iput v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->alpha:F
++
++    return-void
++.end method
++
++.method public reset()V
++    .locals 3
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    invoke-direct {p0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelAnimatorOnly()V
++
++    iget-object v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->fragment:Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;
++
++    iget-object v1, v1, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mStatusBar:Lcom/android/systemui/statusbar/phone/PhoneStatusBarView;
++
++    invoke-static {v1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->getValidSurface(Landroid/view/View;)Landroid/view/SurfaceControl;
++
++    move-result-object v1
++
++    if-eqz v1, :cond_0
++
++    move-object v0, v1
++
++    :cond_0
++    const/high16 v1, 0x3f800000    # 1.0f
++
++    if-eqz v0, :cond_1
++
++    invoke-virtual {v0}, Landroid/view/SurfaceControl;->isValid()Z
++
++    move-result v2
++
++    if-eqz v2, :cond_1
++
++    iget v2, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->alpha:F
++
++    cmpl-float v2, v2, v1
++
++    if-eqz v2, :cond_1
++
++    invoke-direct {p0, v0, v1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->applyAlphaNow(Landroid/view/SurfaceControl;F)V
++
++    :cond_1
++    const/4 v0, 0x0
++
++    iput-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    const/4 v2, 0x0
++
++    iput-boolean v2, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hidden:Z
++
++    iput v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->alpha:F
++
++    iget-object v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->tx:Landroid/view/SurfaceControl$Transaction;
++
++    if-eqz v1, :cond_2
++
++    invoke-virtual {v1}, Landroid/view/SurfaceControl$Transaction;->close()V
++
++    iput-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->tx:Landroid/view/SurfaceControl$Transaction;
++
++    :cond_2
++    invoke-direct {p0, v0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->ensureAttachListener(Landroid/view/View;)V
++
++    iget-object v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->boundHeadsUp:Lcom/android/systemui/statusbar/phone/HeadsUpAppearanceController;
++
++    if-eqz v1, :cond_hu_done
++
++    iget-object v2, v1, Lcom/android/systemui/statusbar/phone/HeadsUpAppearanceController;->mSurfaceFader:Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;
++
++    if-ne v2, p0, :cond_hu_clr
++
++    iput-object v0, v1, Lcom/android/systemui/statusbar/phone/HeadsUpAppearanceController;->mSurfaceFader:Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;
++
++    :cond_hu_clr
++    iput-object v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->boundHeadsUp:Lcom/android/systemui/statusbar/phone/HeadsUpAppearanceController;
++
++    :cond_hu_done
++    return-void
++.end method
++
++.method public restoreForSystemEvent()V
++    .locals 4
++
++    iget-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->active:Z
++
++    if-nez v0, :cond_0
++
++    iget-boolean v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hidden:Z
++
++    if-nez v1, :cond_0
++
++    return-void
++
++    :cond_0
++    iget-object v1, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->fragment:Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;
++
++    iget-object v1, v1, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mStatusBar:Lcom/android/systemui/statusbar/phone/PhoneStatusBarView;
++
++    invoke-static {v1}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->getValidSurface(Landroid/view/View;)Landroid/view/SurfaceControl;
++
++    move-result-object v2
++
++    if-nez v2, :cond_1
++
++    iget-object v2, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->surface:Landroid/view/SurfaceControl;
++
++    :cond_1
++    if-eqz v0, :cond_2
++
++    iget-boolean v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->hidden:Z
++
++    if-nez v0, :cond_2
++
++    iget v0, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->alpha:F
++
++    invoke-direct {p0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelAnimatorOnly()V
++
++    iget-object v3, p0, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->fragment:Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;
++
++    iget-object v3, v3, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment;->mLastModifiedVisibility:Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;
++
++    invoke-direct {p0, v3, v0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->syncViewsForInterruptedFade(Lcom/android/systemui/statusbar/phone/fragment/StatusBarVisibilityModel;F)V
++
++    goto :goto_0
++
++    :cond_2
++    invoke-direct {p0}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->cancelAnimatorOnly()V
++
++    :goto_0
++    invoke-direct {p0, v1, v2}, Lcom/android/systemui/statusbar/phone/fragment/StatusBarSurfaceFader;->restoreSurfaceOnDraw(Landroid/view/View;Landroid/view/SurfaceControl;)V
++
++    return-void
++.end method
