@@ -20,7 +20,6 @@
 # ROM-specific prebuilt blobs
 prebuilts/bootable/deprecated-ota/updater binary
 prebuilts/*/*/*/** binary
-lavanda/mods/interface/paradigm/system/** binary
 lavanda/mods/integrity/prophide/system/bin/rezetprop binary
 
 # Device-specific prebuilt blobs
