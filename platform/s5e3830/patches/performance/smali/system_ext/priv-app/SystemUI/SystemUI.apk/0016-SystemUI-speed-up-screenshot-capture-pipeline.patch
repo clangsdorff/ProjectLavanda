@@ -46,9 +46,9 @@ index e7e6a8a..b3e2e9a 100644
      goto :goto_1
  
      :cond_3
-+    move-object/from16 v0, v34
++    move-object/from16 v1, v34
 +
-+    invoke-virtual {v2, v0}, Lcom/android/systemui/screenshot/ScreenshotController;->startCaptureAppRemoteServiceConnection(Ljava/util/UUID;)V
++    invoke-virtual {v2, v1}, Lcom/android/systemui/screenshot/ScreenshotController;->startCaptureAppRemoteServiceConnection(Ljava/util/UUID;)V
 +
      move-object/from16 v32, v4
  
