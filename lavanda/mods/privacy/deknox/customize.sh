@@ -2,7 +2,7 @@ SET_PROP_IF_DIFF "vendor" "ro.security.fips.ux" "Disabled"
 
 DELETE_FROM_WORK_DIR "system" "system/app/BlockchainBasicKit"
 # Support legacy sdFAT kernel drivers (pre-API 35)
-# Check unica/patches/legacy/customize.sh for more info.
+# Check lavanda/patches/hardware/legacy/customize.sh for more info.
 if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ] && \
         grep -q "SDFAT" "$WORK_DIR/kernel/boot.img" && \
         ! grep -q "bogus directory:" "$WORK_DIR/kernel/boot.img"; then

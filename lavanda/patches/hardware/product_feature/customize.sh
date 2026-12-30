@@ -173,7 +173,7 @@ if ! $SOURCE_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL; then
         ADD_TO_WORK_DIR "$([[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "qssi" ]] && echo "b0qxxx" || echo "b0sxxx")" \
             "system" "system/bin/surfaceflinger" 0 2000 755 "u:object_r:surfaceflinger_exec:s0"
         # Ensure IQtiComposer support (pre-API 36)
-        # Check unica/patches/legacy/customize.sh for more info.
+        # Check lavanda/patches/hardware/legacy/customize.sh for more info.
         if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "36" ]; then
             if [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "qssi" ]] && \
                     ! grep -q -r "IQtiComposer" "$WORK_DIR/vendor/etc/vintf"; then
@@ -309,7 +309,7 @@ if [[ "$SOURCE_FINGERPRINT_CONFIG_SENSOR" != "$TARGET_FINGERPRINT_CONFIG_SENSOR"
                 if [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "qssi" ]]; then
                     ADD_TO_WORK_DIR "r9qxxx" "system" "system/bin/surfaceflinger" 0 2000 755 "u:object_r:surfaceflinger_exec:s0"
                     # Ensure IQtiComposer support (pre-API 36)
-                    # Check unica/patches/legacy/customize.sh for more info.
+                    # Check lavanda/patches/hardware/legacy/customize.sh for more info.
                     if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "36" ]; then
                         if ! grep -q -r "IQtiComposer" "$WORK_DIR/vendor/etc/vintf"; then
                             # [b.lt #0x72914c] -> [nop]
