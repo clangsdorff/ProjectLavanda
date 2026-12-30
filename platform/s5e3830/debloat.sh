@@ -30,26 +30,10 @@ framework/com.android.hotwordenrollment.common.util.jar
 SYSTEM_DEBLOAT+="
 system/etc/permissions/com.sec.feature.cover.clearcameraviewcover.xml
 system/etc/permissions/com.sec.feature.cover.flip.xml
-system/etc/permissions/com.sec.feature.cover.ledbackcover.xml
-system/etc/permissions/com.sec.feature.cover.nfcledcover.xml
 system/etc/permissions/com.sec.feature.cover.sview.xml
 system/etc/permissions/com.sec.feature.cover.xml
 system/etc/permissions/com.sec.feature.nfc_authentication_cover.xml
 system/etc/permissions/com.sec.feature.wirelesscharger_authentication.xml
-"
-
-# Xclipse GPU driver stubs
-SYSTEM_DEBLOAT+="
-system/priv-app/DevGPUDriver-EX2200
-system/priv-app/GameDriver-EX2200
-"
-
-# Samsung DeX
-SYSTEM_DEBLOAT+="
-system/etc/permissions/privapp-permissions-com.sec.android.app.desktoplauncher.xml
-system/etc/permissions/privapp-permissions-com.sec.android.desktopmode.uiservice.xml
-system/priv-app/DesktopModeUiService
-system/priv-app/KnoxDesktopLauncher
 "
 
 # Samsung AR Emoji
