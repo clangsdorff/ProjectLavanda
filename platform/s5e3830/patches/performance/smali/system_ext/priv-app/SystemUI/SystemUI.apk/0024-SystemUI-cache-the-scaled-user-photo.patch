@@ -1,0 +1,250 @@
+From d68314f0fd42cc6194fbd89a931e9308f8ab5270 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 19:29:44 +0300
+Subject: [PATCH] SystemUI: cache the scaled user photo
+
+Every panel opening decodes the full size profile photo twice before
+scaling it down. Keep the scaled bitmap per user and decode again only
+when the photo file or the target size changes.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ ...erInteractor$getUserImage$userIcon$1.smali |  33 ++--
+ .../domain/interactor/UserIconCache.smali     | 163 ++++++++++++++++++
+ 2 files changed, 173 insertions(+), 23 deletions(-)
+ create mode 100644 smali_classes5/com/android/systemui/user/domain/interactor/UserIconCache.smali
+
+diff --git a/smali_classes3/com/android/systemui/user/domain/interactor/UserSwitcherInteractor$getUserImage$userIcon$1.smali b/smali_classes3/com/android/systemui/user/domain/interactor/UserSwitcherInteractor$getUserImage$userIcon$1.smali
+index c85d127..39befe8 100644
+--- a/smali_classes3/com/android/systemui/user/domain/interactor/UserSwitcherInteractor$getUserImage$userIcon$1.smali
++++ b/smali_classes3/com/android/systemui/user/domain/interactor/UserSwitcherInteractor$getUserImage$userIcon$1.smali
+@@ -86,7 +86,7 @@
+ .end method
+ 
+ .method public final invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
+-    .locals 1
++    .locals 2
+ 
+     sget-object v0, Lkotlin/coroutines/intrinsics/CoroutineSingletons;->COROUTINE_SUSPENDED:Lkotlin/coroutines/intrinsics/CoroutineSingletons;
+ 
+@@ -98,41 +98,28 @@
+ 
+     iget-object p1, p0, Lcom/android/systemui/user/domain/interactor/UserSwitcherInteractor$getUserImage$userIcon$1;->this$0:Lcom/android/systemui/user/domain/interactor/UserSwitcherInteractor;
+ 
+-    iget-object p1, p1, Lcom/android/systemui/user/domain/interactor/UserSwitcherInteractor;->manager:Landroid/os/UserManager;
+-
+-    iget v0, p0, Lcom/android/systemui/user/domain/interactor/UserSwitcherInteractor$getUserImage$userIcon$1;->$userId:I
++    iget-object v0, p1, Lcom/android/systemui/user/domain/interactor/UserSwitcherInteractor;->applicationContext:Landroid/content/Context;
+ 
+-    invoke-virtual {p1, v0}, Landroid/os/UserManager;->getUserIcon(I)Landroid/graphics/Bitmap;
++    invoke-virtual {v0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+ 
+-    move-result-object p1
++    move-result-object v0
+ 
+-    if-eqz p1, :cond_0
++    const v1, 0x7e070125
+ 
+-    iget-object p0, p0, Lcom/android/systemui/user/domain/interactor/UserSwitcherInteractor$getUserImage$userIcon$1;->this$0:Lcom/android/systemui/user/domain/interactor/UserSwitcherInteractor;
++    invoke-virtual {v0, v1}, Landroid/content/res/Resources;->getDimensionPixelSize(I)I
+ 
+-    iget-object p0, p0, Lcom/android/systemui/user/domain/interactor/UserSwitcherInteractor;->applicationContext:Landroid/content/Context;
+-
+-    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+-
+-    move-result-object p0
++    move-result v0
+ 
+-    const v0, 0x7e070125
+-
+-    invoke-virtual {p0, v0}, Landroid/content/res/Resources;->getDimensionPixelSize(I)I
++    iget-object p1, p1, Lcom/android/systemui/user/domain/interactor/UserSwitcherInteractor;->manager:Landroid/os/UserManager;
+ 
+-    move-result p0
++    iget v1, p0, Lcom/android/systemui/user/domain/interactor/UserSwitcherInteractor$getUserImage$userIcon$1;->$userId:I
+ 
+-    invoke-static {p1, p0, p0}, Landroid/graphics/drawable/Icon;->scaleDownIfNecessary(Landroid/graphics/Bitmap;II)Landroid/graphics/Bitmap;
++    invoke-static {p1, v1, v0}, Lcom/android/systemui/user/domain/interactor/UserIconCache;->get(Landroid/os/UserManager;II)Landroid/graphics/Bitmap;
+ 
+     move-result-object p0
+ 
+     return-object p0
+ 
+-    :cond_0
+-    const/4 p0, 0x0
+-
+-    return-object p0
+-
+     :cond_1
+     new-instance p0, Ljava/lang/IllegalStateException;
+ 
+diff --git a/smali_classes5/com/android/systemui/user/domain/interactor/UserIconCache.smali b/smali_classes5/com/android/systemui/user/domain/interactor/UserIconCache.smali
+new file mode 100644
+index 0000000..43db1f2
+--- /dev/null
++++ b/smali_classes5/com/android/systemui/user/domain/interactor/UserIconCache.smali
+@@ -0,0 +1,163 @@
++.class public final Lcom/android/systemui/user/domain/interactor/UserIconCache;
++.super Ljava/lang/Object;
++
++
++# static fields
++.field private static final sIcons:Ljava/util/concurrent/ConcurrentHashMap;
++
++
++# direct methods
++.method static constructor <clinit>()V
++    .locals 1
++
++    new-instance v0, Ljava/util/concurrent/ConcurrentHashMap;
++
++    invoke-direct {v0}, Ljava/util/concurrent/ConcurrentHashMap;-><init>()V
++
++    sput-object v0, Lcom/android/systemui/user/domain/interactor/UserIconCache;->sIcons:Ljava/util/concurrent/ConcurrentHashMap;
++
++    return-void
++.end method
++
++.method public static get(Landroid/os/UserManager;II)Landroid/graphics/Bitmap;
++    .locals 8
++
++    const/4 v0, 0x0
++
++    :try_start_0
++    const-string v1, "user"
++
++    invoke-static {v1}, Landroid/os/ServiceManager;->getService(Ljava/lang/String;)Landroid/os/IBinder;
++
++    move-result-object v1
++
++    invoke-static {v1}, Landroid/os/IUserManager$Stub;->asInterface(Landroid/os/IBinder;)Landroid/os/IUserManager;
++
++    move-result-object v1
++
++    invoke-interface {v1, p1}, Landroid/os/IUserManager;->getUserIcon(I)Landroid/os/ParcelFileDescriptor;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_2
++
++    invoke-virtual {v0}, Landroid/os/ParcelFileDescriptor;->getFileDescriptor()Ljava/io/FileDescriptor;
++
++    move-result-object v1
++
++    invoke-static {v1}, Landroid/system/Os;->fstat(Ljava/io/FileDescriptor;)Landroid/system/StructStat;
++
++    move-result-object v2
++
++    new-instance v3, Ljava/lang/StringBuilder;
++
++    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
++
++    iget-wide v4, v2, Landroid/system/StructStat;->st_ino:J
++
++    invoke-virtual {v3, v4, v5}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
++
++    const/16 v6, 0x3a
++
++    invoke-virtual {v3, v6}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
++
++    iget-wide v4, v2, Landroid/system/StructStat;->st_size:J
++
++    invoke-virtual {v3, v4, v5}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v3, v6}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
++
++    iget-object v2, v2, Landroid/system/StructStat;->st_mtim:Landroid/system/StructTimespec;
++
++    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v3, v6}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v3, p2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v2
++
++    invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v3
++
++    sget-object v4, Lcom/android/systemui/user/domain/interactor/UserIconCache;->sIcons:Ljava/util/concurrent/ConcurrentHashMap;
++
++    invoke-virtual {v4, v3}, Ljava/util/concurrent/ConcurrentHashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v5
++
++    check-cast v5, Landroid/util/Pair;
++
++    if-eqz v5, :cond_0
++
++    iget-object v6, v5, Landroid/util/Pair;->first:Ljava/lang/Object;
++
++    invoke-virtual {v2, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v6
++
++    if-eqz v6, :cond_0
++
++    iget-object v1, v5, Landroid/util/Pair;->second:Ljava/lang/Object;
++
++    check-cast v1, Landroid/graphics/Bitmap;
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++    .catchall {:try_start_0 .. :try_end_0} :catchall_0
++
++    invoke-static {v0}, Llibcore/io/IoUtils;->closeQuietly(Ljava/lang/AutoCloseable;)V
++
++    return-object v1
++
++    :cond_0
++    :try_start_1
++    invoke-static {v1}, Landroid/graphics/BitmapFactory;->decodeFileDescriptor(Ljava/io/FileDescriptor;)Landroid/graphics/Bitmap;
++
++    move-result-object v1
++
++    if-eqz v1, :cond_2
++
++    invoke-static {v1, p2, p2}, Landroid/graphics/drawable/Icon;->scaleDownIfNecessary(Landroid/graphics/Bitmap;II)Landroid/graphics/Bitmap;
++
++    move-result-object v1
++
++    invoke-static {v2, v1}, Landroid/util/Pair;->create(Ljava/lang/Object;Ljava/lang/Object;)Landroid/util/Pair;
++
++    move-result-object v2
++
++    invoke-virtual {v4, v3, v2}, Ljava/util/concurrent/ConcurrentHashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++    :try_end_1
++    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_0
++    .catchall {:try_start_1 .. :try_end_1} :catchall_0
++
++    invoke-static {v0}, Llibcore/io/IoUtils;->closeQuietly(Ljava/lang/AutoCloseable;)V
++
++    return-object v1
++
++    :catchall_0
++    move-exception p0
++
++    invoke-static {v0}, Llibcore/io/IoUtils;->closeQuietly(Ljava/lang/AutoCloseable;)V
++
++    throw p0
++
++    :catch_0
++    :cond_2
++    invoke-static {v0}, Llibcore/io/IoUtils;->closeQuietly(Ljava/lang/AutoCloseable;)V
++
++    invoke-virtual {p0, p1}, Landroid/os/UserManager;->getUserIcon(I)Landroid/graphics/Bitmap;
++
++    move-result-object p0
++
++    if-eqz p0, :cond_1
++
++    invoke-static {p0, p2, p2}, Landroid/graphics/drawable/Icon;->scaleDownIfNecessary(Landroid/graphics/Bitmap;II)Landroid/graphics/Bitmap;
++
++    move-result-object p0
++
++    :cond_1
++    return-object p0
++.end method
