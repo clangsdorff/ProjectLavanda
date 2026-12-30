@@ -18,8 +18,8 @@ if $TARGET_OS_BUILD_SYSTEM_EXT_PARTITION; then
 fi
 
 # ROM & device-specific debloat list
-if [ -f "$SRC_DIR/unica/debloat.sh" ]; then
-    source "$SRC_DIR/unica/debloat.sh"
+if [ -f "$SRC_DIR/lavanda/debloat.sh" ]; then
+    source "$SRC_DIR/lavanda/debloat.sh"
 fi
 if [ -f "$SRC_DIR/platform/$TARGET_PLATFORM/debloat.sh" ]; then
     source "$SRC_DIR/platform/$TARGET_PLATFORM/debloat.sh"

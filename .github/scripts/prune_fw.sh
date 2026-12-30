@@ -9,7 +9,7 @@ SRC_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 apps()
 {
     cd "$SRC_DIR"
-    grep -rhoIE --exclude=debloat.sh 'app/[A-Za-z0-9_.+-]+' platform scripts target unica | cut -d "/" -f 2 | LC_ALL=C sort -u
+    grep -rhoIE --exclude=debloat.sh 'app/[A-Za-z0-9_.+-]+' platform scripts target lavanda | cut -d "/" -f 2 | LC_ALL=C sort -u
 }
 
 # keep <folder> <name>...
