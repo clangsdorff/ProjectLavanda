@@ -125,16 +125,26 @@ READ_AND_APPLY_PROPS()
 }
 #]
 
-if [ "$#" != "1" ]; then
-    echo "Usage: apply_modules <folder>" >&2
+if [ "$#" -lt 1 ]; then
+    echo "Usage: apply_modules <folder>..." >&2
     exit 1
-elif [ ! -d "$1" ]; then
-    LOGE "Folder not found: ${1//$SRC_DIR\//}"
+fi
+
+for d in "$@"; do
+    if [ ! -d "$d" ]; then
+        LOGE "Folder not found: ${d//$SRC_DIR\//}"
+        exit 1
+    fi
+done
+
+DUPLICATES="$(find "$@" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | LC_ALL=C sort | uniq -d)"
+if [ "$DUPLICATES" ]; then
+    LOGE "Duplicate module name: ${DUPLICATES//$'\n'/, }"
     exit 1
 fi
 
 while IFS= read -r f; do
     APPLY_MODULE "$f"
-done < <(find "$1" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)
+done < <(find "$@" -mindepth 1 -maxdepth 1 -type d -printf '%f\t%p\n' | LC_ALL=C sort | cut -f 2)
 
 exit 0
