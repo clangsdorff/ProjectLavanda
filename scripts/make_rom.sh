@@ -153,13 +153,13 @@ if $BUILD_ROM; then
     fi
     if [ -d "$SRC_DIR/lavanda/patches" ]; then
         LOG_STEP_IN true "Applying ROM patches"
-        "$SRC_DIR/scripts/internal/apply_modules.sh" "$SRC_DIR/lavanda/patches" || exit 1
+        "$SRC_DIR/scripts/internal/apply_modules.sh" "$SRC_DIR/lavanda/patches" "$SRC_DIR/lavanda/un1ca/patches" || exit 1
         LOG_STEP_OUT
     fi
 
     if [ -d "$SRC_DIR/lavanda/mods" ]; then
         LOG_STEP_IN true "Applying ROM mods"
-        "$SRC_DIR/scripts/internal/apply_modules.sh" "$SRC_DIR/lavanda/mods" || exit 1
+        "$SRC_DIR/scripts/internal/apply_modules.sh" "$SRC_DIR/lavanda/mods" "$SRC_DIR/lavanda/un1ca/mods" || exit 1
         LOG_STEP_OUT
     fi
 

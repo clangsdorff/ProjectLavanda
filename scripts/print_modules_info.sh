@@ -51,11 +51,11 @@ MODULES_COUNT=0
 
 while read -r i; do
     PRINT_MODULE_INFO "$i"
-done <<< "$(find "$SRC_DIR/lavanda/patches" -mindepth 1 -maxdepth 1 -type d)"
+done <<< "$(find "$SRC_DIR/lavanda/patches" "$SRC_DIR/lavanda/un1ca/patches" -mindepth 1 -maxdepth 1 -type d)"
 
 while read -r i; do
     PRINT_MODULE_INFO "$i"
-done <<< "$(find "$SRC_DIR/lavanda/mods" -mindepth 1 -maxdepth 1 -type d)"
+done <<< "$(find "$SRC_DIR/lavanda/mods" "$SRC_DIR/lavanda/un1ca/mods" -mindepth 1 -maxdepth 1 -type d)"
 
 while read -r i; do
     PRINT_MODULE_INFO "$i"
