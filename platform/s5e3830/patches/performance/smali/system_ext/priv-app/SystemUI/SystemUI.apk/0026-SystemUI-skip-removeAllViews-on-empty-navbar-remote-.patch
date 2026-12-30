@@ -1,0 +1,79 @@
+From e74ff24756610f493955188068cfe99e46b31a54 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 19:48:20 +0300
+Subject: [PATCH] SystemUI: skip removeAllViews on empty navbar remote
+ containers
+
+ViewGroup.removeAllViews() unconditionally calls requestLayout() and
+invalidate(true) even when the container has zero children. Check
+getChildCount() before calling removeAllViews() in
+updateRemoteViewContainer() across all left and right branches.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../remoteview/NavBarRemoteViewManager.smali  | 26 +++++++++++++++++++
+ 1 file changed, 26 insertions(+)
+
+diff --git a/smali_classes2/com/android/systemui/navigationbar/remoteview/NavBarRemoteViewManager.smali b/smali_classes2/com/android/systemui/navigationbar/remoteview/NavBarRemoteViewManager.smali
+index a532463..942b9e4 100644
+--- a/smali_classes2/com/android/systemui/navigationbar/remoteview/NavBarRemoteViewManager.smali
++++ b/smali_classes2/com/android/systemui/navigationbar/remoteview/NavBarRemoteViewManager.smali
+@@ -999,8 +999,15 @@
+     :cond_8
+     invoke-virtual {v5, p3}, Landroid/widget/LinearLayout;->setVisibility(I)V
+ 
++    invoke-virtual {v5}, Landroid/widget/LinearLayout;->getChildCount()I
++
++    move-result v6
++
++    if-lez v6, :cond_skip_left_rm
++
+     invoke-virtual {v5}, Landroid/widget/LinearLayout;->removeAllViews()V
+ 
++    :cond_skip_left_rm
+     iget-object v3, v3, Lcom/android/systemui/navigationbar/remoteview/NavBarRemoteView;->view:Landroid/view/View;
+ 
+     invoke-virtual {v5, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+@@ -1016,6 +1023,12 @@
+ 
+     if-eqz v3, :cond_a
+ 
++    invoke-virtual {v3}, Landroid/widget/LinearLayout;->getChildCount()I
++
++    move-result v5
++
++    if-lez v5, :cond_a
++
+     invoke-virtual {v3}, Landroid/widget/LinearLayout;->removeAllViews()V
+ 
+     :cond_a
+@@ -1071,8 +1084,15 @@
+     :cond_d
+     invoke-virtual {p0, p3}, Landroid/widget/LinearLayout;->setVisibility(I)V
+ 
++    invoke-virtual {p0}, Landroid/widget/LinearLayout;->getChildCount()I
++
++    move-result p1
++
++    if-lez p1, :cond_skip_right_rm
++
+     invoke-virtual {p0}, Landroid/widget/LinearLayout;->removeAllViews()V
+ 
++    :cond_skip_right_rm
+     iget-object p1, p2, Lcom/android/systemui/navigationbar/remoteview/NavBarRemoteView;->view:Landroid/view/View;
+ 
+     invoke-virtual {p0, p1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+@@ -1088,6 +1108,12 @@
+ 
+     if-eqz p1, :cond_f
+ 
++    invoke-virtual {p1}, Landroid/widget/LinearLayout;->getChildCount()I
++
++    move-result p2
++
++    if-lez p2, :cond_f
++
+     invoke-virtual {p1}, Landroid/widget/LinearLayout;->removeAllViews()V
+ 
+     :cond_f

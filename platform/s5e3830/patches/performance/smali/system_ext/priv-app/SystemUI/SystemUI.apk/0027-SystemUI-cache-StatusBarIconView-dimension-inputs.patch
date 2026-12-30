@@ -1,0 +1,160 @@
+From d980d0d529eb9c17e779db1d311f3bc24d3e784f Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 19:48:20 +0300
+Subject: [PATCH] SystemUI: cache StatusBarIconView dimension inputs
+
+NotificationIconContainer.resetViewStates() calls reloadDimens$2() on
+every icon on every shelf appearance pass, re-querying seven
+Resources dimensions even when nothing changed.
+
+Skip reloadDimens$2() when the Resources instance, copied
+Configuration, DisplayMetrics density fields and mIconScaleFactor
+all match the previous call.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../statusbar/StatusBarIconView.smali         | 123 +++++++++++++++++-
+ 1 file changed, 122 insertions(+), 1 deletion(-)
+
+diff --git a/smali_classes3/com/android/systemui/statusbar/StatusBarIconView.smali b/smali_classes3/com/android/systemui/statusbar/StatusBarIconView.smali
+index 80a7f87..fd50ba3 100644
+--- a/smali_classes3/com/android/systemui/statusbar/StatusBarIconView.smali
++++ b/smali_classes3/com/android/systemui/statusbar/StatusBarIconView.smali
+@@ -67,6 +67,20 @@
+ 
+ .field public mIncreasedSize:Z
+ 
++.field private mLastDimensConfig:Landroid/content/res/Configuration;
++
++.field private mLastDimensDensity:F
++
++.field private mLastDimensDensityDpi:I
++
++.field private mLastDimensIconScaleFactor:F
++
++.field private mLastDimensResources:Landroid/content/res/Resources;
++
++.field private mLastDimensScaledDensity:F
++
++.field private mLastDimensXdpi:F
++
+ .field public mMatrix:[F
+ 
+ .field public mMatrixColorFilter:Landroid/graphics/ColorMatrixColorFilter;
+@@ -1196,7 +1210,114 @@
+ .end method
+ 
+ .method public final reloadDimens$2()V
+-    .locals 4
++    .locals 5
++
++    invoke-virtual {p0}, Landroid/widget/ImageView;->getResources()Landroid/content/res/Resources;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
++
++    move-result-object v2
++
++    invoke-virtual {v1}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
++
++    move-result-object v3
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mLastDimensResources:Landroid/content/res/Resources;
++
++    if-ne v0, v1, :cond_reload
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mLastDimensConfig:Landroid/content/res/Configuration;
++
++    if-eqz v0, :cond_reload
++
++    iget v4, v3, Landroid/util/DisplayMetrics;->density:F
++
++    iget v0, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mLastDimensDensity:F
++
++    cmpl-float v0, v4, v0
++
++    if-nez v0, :cond_reload
++
++    iget v4, v3, Landroid/util/DisplayMetrics;->scaledDensity:F
++
++    iget v0, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mLastDimensScaledDensity:F
++
++    cmpl-float v0, v4, v0
++
++    if-nez v0, :cond_reload
++
++    iget v4, v3, Landroid/util/DisplayMetrics;->densityDpi:I
++
++    iget v0, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mLastDimensDensityDpi:I
++
++    if-ne v4, v0, :cond_reload
++
++    iget v4, v3, Landroid/util/DisplayMetrics;->xdpi:F
++
++    iget v0, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mLastDimensXdpi:F
++
++    cmpl-float v0, v4, v0
++
++    if-nez v0, :cond_reload
++
++    iget v4, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mIconScaleFactor:F
++
++    iget v0, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mLastDimensIconScaleFactor:F
++
++    cmpl-float v0, v4, v0
++
++    if-nez v0, :cond_reload
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mLastDimensConfig:Landroid/content/res/Configuration;
++
++    invoke-virtual {v0, v2}, Landroid/content/res/Configuration;->equals(Landroid/content/res/Configuration;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_reload
++
++    return-void
++
++    :cond_reload
++    iput-object v1, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mLastDimensResources:Landroid/content/res/Resources;
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mLastDimensConfig:Landroid/content/res/Configuration;
++
++    if-nez v0, :cond_cfg_copy
++
++    new-instance v0, Landroid/content/res/Configuration;
++
++    invoke-direct {v0, v2}, Landroid/content/res/Configuration;-><init>(Landroid/content/res/Configuration;)V
++
++    iput-object v0, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mLastDimensConfig:Landroid/content/res/Configuration;
++
++    goto :goto_cfg_done
++
++    :cond_cfg_copy
++    invoke-virtual {v0, v2}, Landroid/content/res/Configuration;->setTo(Landroid/content/res/Configuration;)V
++
++    :goto_cfg_done
++    iget v0, v3, Landroid/util/DisplayMetrics;->density:F
++
++    iput v0, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mLastDimensDensity:F
++
++    iget v0, v3, Landroid/util/DisplayMetrics;->scaledDensity:F
++
++    iput v0, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mLastDimensScaledDensity:F
++
++    iget v0, v3, Landroid/util/DisplayMetrics;->densityDpi:I
++
++    iput v0, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mLastDimensDensityDpi:I
++
++    iget v0, v3, Landroid/util/DisplayMetrics;->xdpi:F
++
++    iput v0, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mLastDimensXdpi:F
++
++    iget v0, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mIconScaleFactor:F
++
++    iput v0, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mLastDimensIconScaleFactor:F
+ 
+     iget v0, p0, Lcom/android/systemui/statusbar/StatusBarIconView;->mDotRadius:F
+ 
