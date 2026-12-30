@@ -1,0 +1,37 @@
+From cdfafbccf31230ea2afb9641ee78881b820e50e4 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 03:15:45 +0300
+Subject: [PATCH] Keep QS tile icon animations with captured blur
+
+QpRune initializes QUICK_TILE_NO_ANIMATION from QUICK_PANEL_BLUR_MASSIVE,
+which becomes true whenever FloatingFeatureHooks disables
+SEC_FLOATING_FEATURE_GRAPHICS_SUPPORT_3D_SURFACE_TRANSITION_FLAG (e.g.
+persist.sys.unica.nativeblur=false). Every animated stock QS tile then
+constructs its QSTileImpl$AnimationIcon with a static frame instead of
+the AnimationDrawable resource.
+
+Store v3 (const/4 0x0) into QUICK_TILE_NO_ANIMATION so tile icon
+animations keep playing without changing QUICK_PANEL_BLUR_MASSIVE.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ smali/com/android/systemui/QpRune.smali | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/smali/com/android/systemui/QpRune.smali b/smali/com/android/systemui/QpRune.smali
+index f41fe46..2599de4 100644
+--- a/smali/com/android/systemui/QpRune.smali
++++ b/smali/com/android/systemui/QpRune.smali
+@@ -424,7 +424,7 @@
+ 
+     sput-boolean v2, Lcom/android/systemui/QpRune;->QUICK_TILE_HIDE_FROM_BAR:Z
+ 
+-    sput-boolean v0, Lcom/android/systemui/QpRune;->QUICK_TILE_NO_ANIMATION:Z
++    sput-boolean v3, Lcom/android/systemui/QpRune;->QUICK_TILE_NO_ANIMATION:Z
+ 
+     invoke-static {}, Lcom/samsung/android/feature/SemFloatingFeature;->getInstance()Lcom/samsung/android/feature/SemFloatingFeature;
+ 
+-- 
+2.56.0
+
