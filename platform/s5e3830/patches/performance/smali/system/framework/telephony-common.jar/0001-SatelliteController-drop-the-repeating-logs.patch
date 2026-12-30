@@ -1,0 +1,133 @@
+From c1ecc03a4b7de272390b4472af3ae39249d6a34f Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 19:21:39 +0300
+Subject: [PATCH] SatelliteController: drop the repeating logs
+
+Phones without satellite service log these on every signal strength
+and service state change.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../satellite/SatelliteController.smali       | 94 -------------------
+ 1 file changed, 94 deletions(-)
+
+diff --git a/smali/com/android/internal/telephony/satellite/SatelliteController.smali b/smali/com/android/internal/telephony/satellite/SatelliteController.smali
+index c03f786..5b3a6ce 100644
+--- a/smali/com/android/internal/telephony/satellite/SatelliteController.smali
++++ b/smali/com/android/internal/telephony/satellite/SatelliteController.smali
+@@ -22245,22 +22245,6 @@
+ 
+     move-result p1
+ 
+-    new-instance v0, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    const-string v1, "getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: "
+-
+-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-direct {p0, v0}, Lcom/android/internal/telephony/satellite/SatelliteController;->plogd(Ljava/lang/String;)V
+-
+     return p1
+ .end method
+ 
+@@ -29201,10 +29185,6 @@
+     if-nez v1, :cond_2
+ 
+     :cond_1
+-    const-string p1, "isInCarrierRoamingNbIotNtn: satellite is disabled"
+-
+-    invoke-direct {p0, p1}, Lcom/android/internal/telephony/satellite/SatelliteController;->plogd(Ljava/lang/String;)V
+-
+     return v0
+ 
+     :cond_2
+@@ -34592,80 +34572,6 @@
+ 
+     check-cast v2, Landroid/telephony/satellite/NtnSignalStrength;
+ 
+-    new-instance v3, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    const-string v4, "updateLastNotifiedCarrierRoamingNtnSignalStrengthAndNotify("
+-
+-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    const-string v5, ")"
+-
+-    invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v3
+-
+-    invoke-direct {p0, v3}, Lcom/android/internal/telephony/satellite/SatelliteController;->plogd(Ljava/lang/String;)V
+-
+-    if-eqz v2, :cond_1
+-
+-    new-instance v3, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    const-string v5, ") lastNotifiedSignalStrength level: "
+-
+-    invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v2}, Landroid/telephony/satellite/NtnSignalStrength;->getLevel()I
+-
+-    move-result v5
+-
+-    invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v3
+-
+-    invoke-direct {p0, v3}, Lcom/android/internal/telephony/satellite/SatelliteController;->plogd(Ljava/lang/String;)V
+-
+-    :cond_1
+-    if-eqz v0, :cond_2
+-
+-    new-instance v3, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    const-string v4, ") currSignalStrength level: "
+-
+-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0}, Landroid/telephony/satellite/NtnSignalStrength;->getLevel()I
+-
+-    move-result v4
+-
+-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v3
+-
+-    invoke-direct {p0, v3}, Lcom/android/internal/telephony/satellite/SatelliteController;->plogd(Ljava/lang/String;)V
+-
+-    :cond_2
+     if-eqz v2, :cond_4
+ 
+     invoke-virtual {v2}, Landroid/telephony/satellite/NtnSignalStrength;->getLevel()I

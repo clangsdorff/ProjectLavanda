@@ -9,3 +9,8 @@ pm.dexopt.install-fast=speed-profile
 sys.perf.boostopt=true
 sys.perf.viboost=true
 sys.perf.dynamic_boost=true
+# Drop the native logs that repeat while the device is idle
+log.tag.bauth_FPBAuthService=W
+log.tag.io_stats=W
+log.tag.SurfaceFlinger=I
+log.tag.APM_AudioPolicyManager=D

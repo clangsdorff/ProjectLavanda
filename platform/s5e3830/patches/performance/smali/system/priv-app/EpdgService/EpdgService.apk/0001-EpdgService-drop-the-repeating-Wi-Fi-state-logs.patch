@@ -1,0 +1,120 @@
+From 1402119933f7a79f4234bd06f2a58127f1d847e2 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 19:21:44 +0300
+Subject: [PATCH] EpdgService: drop the repeating Wi-Fi state logs
+
+Address updates on wlan0 and cellular signal changes are logged even
+when there is nothing to do.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ ...aceManager$NetInterfaceEventObserver.smali |  6 ---
+ .../smartwifi/SmartCellularProfiler$b.smali   | 20 ---------
+ smali/com/sec/epdg/z$a.smali                  | 45 -------------------
+ 3 files changed, 71 deletions(-)
+
+diff --git a/smali/com/sec/epdg/apassist/net/EpdgNetInterfaceManager$NetInterfaceEventObserver.smali b/smali/com/sec/epdg/apassist/net/EpdgNetInterfaceManager$NetInterfaceEventObserver.smali
+index d161ed8..4eb57eb 100644
+--- a/smali/com/sec/epdg/apassist/net/EpdgNetInterfaceManager$NetInterfaceEventObserver.smali
++++ b/smali/com/sec/epdg/apassist/net/EpdgNetInterfaceManager$NetInterfaceEventObserver.smali
+@@ -56,12 +56,6 @@
+ 
+     if-gt v1, v2, :cond_0
+ 
+-    iget-object p0, p0, Lcom/sec/epdg/apassist/net/EpdgNetInterfaceManager$NetInterfaceEventObserver;->LOCAL_TAG:Ljava/lang/String;
+-
+-    const-string p1, "sendInternalMessage, not mobile, ignore"
+-
+-    invoke-static {p0, p1}, Lcom/sec/epdg/logger/a;->n(Ljava/lang/String;Ljava/lang/String;)V
+-
+     return-void
+ 
+     :cond_0
+diff --git a/smali/com/sec/epdg/handover/smartwifi/SmartCellularProfiler$b.smali b/smali/com/sec/epdg/handover/smartwifi/SmartCellularProfiler$b.smali
+index c1ec507..7428e63 100644
+--- a/smali/com/sec/epdg/handover/smartwifi/SmartCellularProfiler$b.smali
++++ b/smali/com/sec/epdg/handover/smartwifi/SmartCellularProfiler$b.smali
+@@ -219,26 +219,6 @@
+     :cond_0
+     iget-object v0, p0, Lcom/sec/epdg/handover/smartwifi/SmartCellularProfiler$b;->a:Lcom/sec/epdg/handover/smartwifi/SmartCellularProfiler;
+ 
+-    invoke-static {v0}, Lcom/sec/epdg/handover/smartwifi/SmartCellularProfiler;->a(Lcom/sec/epdg/handover/smartwifi/SmartCellularProfiler;)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    new-instance v1, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    const-string v2, "onSignalStrengthsChanged: "
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-static {v0, v1}, Lcom/sec/epdg/logger/a;->n(Ljava/lang/String;Ljava/lang/String;)V
+-
+     iget-object v0, p0, Lcom/sec/epdg/handover/smartwifi/SmartCellularProfiler$b;->a:Lcom/sec/epdg/handover/smartwifi/SmartCellularProfiler;
+ 
+     invoke-static {v0}, Lcom/sec/epdg/handover/smartwifi/SmartCellularProfiler;->g(Lcom/sec/epdg/handover/smartwifi/SmartCellularProfiler;)Landroid/os/Handler;
+diff --git a/smali/com/sec/epdg/z$a.smali b/smali/com/sec/epdg/z$a.smali
+index 15fb6ce..65ef1a4 100644
+--- a/smali/com/sec/epdg/z$a.smali
++++ b/smali/com/sec/epdg/z$a.smali
+@@ -222,51 +222,6 @@
+     move-result-object v0
+ 
+     :goto_0
+-    iget-object v1, p0, Lcom/sec/epdg/z$a;->a:Lcom/sec/epdg/z;
+-
+-    iget-object v1, v1, Lcom/sec/epdg/z;->a:Ljava/lang/String;
+-
+-    new-instance v2, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    const-string v3, "onNetInterfaceAddressUpdated, addr="
+-
+-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-static {v0}, Lcom/sec/epdg/logger/a;->s(Ljava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    const-string v0, " iface="
+-
+-    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v2, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    const-string v0, " fqdnRetryCount="
+-
+-    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    iget-object v0, p0, Lcom/sec/epdg/z$a;->a:Lcom/sec/epdg/z;
+-
+-    invoke-static {v0}, Lcom/sec/epdg/z;->b(Lcom/sec/epdg/z;)Le/b;
+-
+-    move-result-object v0
+-
+-    invoke-interface {v0}, Le/b;->getFqdnRetryCount()I
+-
+-    move-result v0
+-
+-    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-static {v1, v0}, Lcom/sec/epdg/logger/a;->n(Ljava/lang/String;Ljava/lang/String;)V
+ 
+     invoke-static {}, Lcom/sec/epdg/apassist/net/EpdgNetInterfaceManager;->getWifiName()Ljava/lang/String;
+ 

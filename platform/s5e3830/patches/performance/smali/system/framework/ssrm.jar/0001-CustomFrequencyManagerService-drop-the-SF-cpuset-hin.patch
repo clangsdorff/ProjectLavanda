@@ -1,0 +1,32 @@
+From 629370685f1b1efc763f0bd8c0d709d5c49c0a52 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 19:21:36 +0300
+Subject: [PATCH] CustomFrequencyManagerService: drop the SF cpuset hint
+
+The hint writes the cpus file of the SurfaceFlinger cpuset, but these
+devices have no sf cpuset, so every write hits the root cpuset and is
+denied. Do not arm the hint.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../android/server/ssrm/CustomFrequencyManagerService.smali | 6 ------
+ 1 file changed, 6 deletions(-)
+
+diff --git a/smali/com/android/server/ssrm/CustomFrequencyManagerService.smali b/smali/com/android/server/ssrm/CustomFrequencyManagerService.smali
+index 3a2d94a..11702a4 100644
+--- a/smali/com/android/server/ssrm/CustomFrequencyManagerService.smali
++++ b/smali/com/android/server/ssrm/CustomFrequencyManagerService.smali
+@@ -4219,12 +4219,6 @@
+ 
+     const/4 v3, 0x0
+ 
+-    invoke-virtual {p0, p1, v3}, Lcom/android/server/ssrm/CustomFrequencyManagerService;->nativeSetProfile(IZ)Z
+-
+-    move-result v3
+-
+-    sput-boolean v3, Lcom/android/server/ssrm/CustomFrequencyManagerService;->sfHintAvailable:Z
+-
+     iput p1, p0, Lcom/android/server/ssrm/CustomFrequencyManagerService;->sfTid:I
+ 
+     goto :goto_0
