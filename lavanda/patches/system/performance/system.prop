@@ -11,5 +11,14 @@ sys.perf.dynamic_boost=true
 # Drop the native logs that repeat while the device is idle
 log.tag.bauth_FPBAuthService=W
 log.tag.io_stats=W
-log.tag.SurfaceFlinger=I
+log.tag.SurfaceFlinger=W
 log.tag.APM_AudioPolicyManager=D
+log.tag.DlbDap2Process=I
+log.tag.DlbEffectContext=I
+log.tag.DlbEndpointParamCache=I
+log.tag.HYPER-HAL=W
+log.tag.EffectManager=W
+log.tag.AudioPathManager=W
+log.tag.DVFSHelper=W
+# ImeProtoLogGroup inverts it, true turns the logcat output off
+persist.sys.ime.enable_logcat=true

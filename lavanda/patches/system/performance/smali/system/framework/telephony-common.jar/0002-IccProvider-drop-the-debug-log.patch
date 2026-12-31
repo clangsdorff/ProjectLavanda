@@ -1,0 +1,47 @@
+From 2180549d3e387ffaf90c93cdfbec3bcb5d825d7c Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 19:22:48 +0300
+Subject: [PATCH] IccProvider: drop the debug log
+
+Every field of every SIM contact is logged when the contacts are read.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../internal/telephony/IccProvider.smali      | 20 +------------------
+ 1 file changed, 1 insertion(+), 19 deletions(-)
+
+diff --git a/smali/com/android/internal/telephony/IccProvider.smali b/smali/com/android/internal/telephony/IccProvider.smali
+index 2f6e669..3c34b7e 100644
+--- a/smali/com/android/internal/telephony/IccProvider.smali
++++ b/smali/com/android/internal/telephony/IccProvider.smali
+@@ -1698,25 +1698,7 @@
+ .end method
+ 
+ .method private greylist-max-r log(Ljava/lang/String;)V
+-    .locals 1
+-
+-    new-instance p0, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    const-string v0, "[IccProvider] "
+-
+-    invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    const-string p1, "IccProvider"
+-
+-    invoke-static {p1, p0}, Lcom/android/telephony/Rlog;->d(Ljava/lang/String;Ljava/lang/String;)I
++    .locals 0
+ 
+     return-void
+ .end method
+-- 
+2.56.0
+

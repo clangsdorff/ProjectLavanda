@@ -45,4 +45,8 @@ if [ ! "$(GET_PROP "vendor" "dalvik.vm.background-dex2oat-cpu-set")" ]; then
     SET_PROP "system" "dalvik.vm.background-dex2oat-threads" "4"
 fi
 
+# AudioPolicyManager::initialize() sets log.tag.APM_AudioPolicyManager back to V
+HEX_PATCH "$WORK_DIR/system/system/lib64/libaudiopolicymanagerdefault.so" \
+    "60f9ffd000202e9161f9ffb021403091864a0094" "60f9ffd000202e9161f9ffb0214030911f2003d5"
+
 unset TARGET_FIRMWARE_PATH

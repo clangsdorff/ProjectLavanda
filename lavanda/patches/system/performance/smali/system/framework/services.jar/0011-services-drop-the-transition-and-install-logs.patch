@@ -1,0 +1,225 @@
+From 357142371aced96743c470c4d09718fd354d6db8 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 19:21:48 +0300
+Subject: [PATCH] services: drop the transition and install logs
+
+The surface animator, the window relayouts, the transitions and the
+background install service log every event.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ ...ndInstallControlService$EventHandler.smali | 10 ----
+ .../android/server/wm/SurfaceAnimator.smali   | 56 -------------------
+ .../com/android/server/wm/Transition.smali    | 14 -----
+ .../android/server/wm/WindowContainer.smali   | 26 ---------
+ .../server/wm/WindowManagerService.smali      | 34 -----------
+ 5 files changed, 140 deletions(-)
+
+diff --git a/smali_classes2/com/android/server/pm/BackgroundInstallControlService$EventHandler.smali b/smali_classes2/com/android/server/pm/BackgroundInstallControlService$EventHandler.smali
+index 6830b13..020962d 100644
+--- a/smali_classes2/com/android/server/pm/BackgroundInstallControlService$EventHandler.smali
++++ b/smali_classes2/com/android/server/pm/BackgroundInstallControlService$EventHandler.smali
+@@ -17,18 +17,8 @@
+ 
+     iget-object v2, v0, Lcom/android/server/pm/BackgroundInstallControlService$EventHandler;->mService:Lcom/android/server/pm/BackgroundInstallControlService;
+ 
+-    new-instance v0, Ljava/lang/StringBuilder;
+-
+-    const-string/jumbo v3, "Package event received: "
+-
+-    invoke-direct {v0, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    iget v3, v1, Landroid/os/Message;->what:I
+-
+     const-string v4, "BackgroundInstallControlService"
+ 
+-    invoke-static {v0, v3, v4}, Lcom/android/server/DeviceIdleController$$ExternalSyntheticOutline0;->m(Ljava/lang/StringBuilder;ILjava/lang/String;)V
+-
+     iget v0, v1, Landroid/os/Message;->what:I
+ 
+     const-string/jumbo v3, "default:0"
+diff --git a/smali_classes2/com/android/server/wm/SurfaceAnimator.smali b/smali_classes2/com/android/server/wm/SurfaceAnimator.smali
+index 2aa9f9e..3cb63f3 100644
+--- a/smali_classes2/com/android/server/wm/SurfaceAnimator.smali
++++ b/smali_classes2/com/android/server/wm/SurfaceAnimator.smali
+@@ -165,30 +165,6 @@
+ 
+     if-eqz v0, :cond_0
+ 
+-    const-string v0, "Cancelling animation restarting="
+-
+-    const-string v1, ", leash="
+-
+-    invoke-static {v0, v1, p2}, Lcom/android/server/BatteryService$$ExternalSyntheticOutline0;->m(Ljava/lang/String;Ljava/lang/String;Z)Ljava/lang/StringBuilder;
+-
+-    move-result-object v0
+-
+-    iget-object v1, p0, Lcom/android/server/wm/SurfaceAnimator;->mLeash:Landroid/view/SurfaceControl;
+-
+-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    const-string v1, ""
+-
+-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    const-string/jumbo v1, "WindowManager"
+-
+-    invoke-static {v1, v0}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
+-
+     goto :goto_0
+ 
+     :cond_0
+@@ -361,38 +337,6 @@
+     :goto_0
+     if-eqz v6, :cond_3
+ 
+-    new-instance v8, Ljava/lang/StringBuilder;
+-
+-    const-string/jumbo v9, "Reparenting to original parent: "
+-
+-    invoke-direct {v8, v9}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v8, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    const-string v9, ", destroy="
+-
+-    invoke-virtual {v8, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v8, p2}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+-
+-    const-string v9, ", surface="
+-
+-    invoke-virtual {v8, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v8, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    const-string v9, ""
+-
+-    invoke-virtual {v8, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v8}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v8
+-
+-    const-string/jumbo v9, "WindowManager"
+-
+-    invoke-static {v9, v8}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
+-
+     invoke-virtual {v4}, Landroid/view/SurfaceControl;->isValid()Z
+ 
+     move-result v8
+diff --git a/smali_classes2/com/android/server/wm/Transition.smali b/smali_classes2/com/android/server/wm/Transition.smali
+index 64c0cb2..7116a16 100644
+--- a/smali_classes2/com/android/server/wm/Transition.smali
++++ b/smali_classes2/com/android/server/wm/Transition.smali
+@@ -13209,20 +13209,6 @@
+ 
+     invoke-virtual {v11}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+ 
+-    new-instance v14, Ljava/lang/StringBuilder;
+-
+-    const-string/jumbo v15, "onTransactionReady: "
+-
+-    invoke-direct {v14, v15}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v14, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v14}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v14
+-
+-    invoke-static {v13, v14}, Landroid/util/Slog;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     sget-boolean v14, Lcom/samsung/android/rune/CoreRune;->MW_SHELL_DISPLAY_CHANGE_TRANSITION:Z
+ 
+     if-eqz v14, :cond_19
+diff --git a/smali_classes2/com/android/server/wm/WindowContainer.smali b/smali_classes2/com/android/server/wm/WindowContainer.smali
+index bb8a5ac..195bb60 100644
+--- a/smali_classes2/com/android/server/wm/WindowContainer.smali
++++ b/smali_classes2/com/android/server/wm/WindowContainer.smali
+@@ -11769,32 +11769,6 @@
+ 
+     iget-object v14, v7, Lcom/android/server/wm/WindowManagerService;->mTransactionFactory:Ljava/util/function/Supplier;
+ 
+-    new-instance v14, Ljava/lang/StringBuilder;
+-
+-    const-string/jumbo v15, "Reparenting to leash, surface="
+-
+-    invoke-direct {v14, v15}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v14, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    const-string v15, ", leashParent="
+-
+-    invoke-virtual {v14, v15}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-interface {v10}, Lcom/android/server/wm/SurfaceAnimator$Animatable;->getAnimationLeashParent()Landroid/view/SurfaceControl;
+-
+-    move-result-object v15
+-
+-    invoke-virtual {v14, v15}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v14, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v14}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v14
+-
+-    invoke-static {v9, v14}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
+-
+     invoke-interface {v10}, Lcom/android/server/wm/SurfaceAnimator$Animatable;->makeAnimationLeash()Landroid/view/SurfaceControl$Builder;
+ 
+     move-result-object v14
+diff --git a/smali_classes2/com/android/server/wm/WindowManagerService.smali b/smali_classes2/com/android/server/wm/WindowManagerService.smali
+index 81402be..a2f99ab 100644
+--- a/smali_classes2/com/android/server/wm/WindowManagerService.smali
++++ b/smali_classes2/com/android/server/wm/WindowManagerService.smali
+@@ -29528,40 +29528,6 @@
+ 
+     invoke-static {}, Lcom/android/server/wm/WindowManagerService;->resetPriorityAfterLockedSection()V
+ 
+-    const-string/jumbo v0, "WindowManager"
+-
+-    new-instance v3, Ljava/lang/StringBuilder;
+-
+-    const-string/jumbo v5, "Relayout hash="
+-
+-    invoke-direct {v3, v5}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    const-string v1, ", pid="
+-
+-    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    const-string v1, ", syncId="
+-
+-    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    const-string v1, ": mAttrs="
+-
+-    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v3, v13}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+-
+     invoke-static/range {v20 .. v21}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+ 
+     return v6
+-- 
+2.56.0
+
