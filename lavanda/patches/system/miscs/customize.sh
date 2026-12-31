@@ -25,3 +25,14 @@ SMALI_PATCH "system" "system/framework/services.jar" \
     '<clinit>()V' \
     'ro.product.model' \
     'ro.product.vendor.model'
+
+if [ ! "$(GET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_COMMON_SUPPORT_BIXBY")" ]; then
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/bixby/services.jar/0001-Default-the-side-key-long-press-to-the-power-menu.patch"
+    APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "$MODPATH/bixby/SecSettings.apk/0001-Hide-the-Wake-Bixby-side-key-option.patch"
+fi
+
+if [ ! "$(GET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_COMMON_SUPPORT_DESKTOP_WINDOWING")" ]; then
+    APPLY_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" "$MODPATH/dex/SystemUI.apk/0001-Hide-the-DeX-tile.patch"
+fi
