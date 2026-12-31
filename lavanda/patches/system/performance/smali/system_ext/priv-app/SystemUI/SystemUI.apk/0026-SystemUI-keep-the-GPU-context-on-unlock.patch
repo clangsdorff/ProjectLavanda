@@ -1,0 +1,31 @@
+From d36a66157d565e0089cfdabf1f3c0d0c399df454 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 19:22:46 +0300
+Subject: [PATCH] SystemUI: keep the GPU context on unlock
+
+Every unlock trims with TRIM_MEMORY_BACKGROUND, which makes HWUI destroy
+its rendering context and every Skia cache, so the first panel pull has
+to build them again. Trim the unlocked resources only.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../statusbar/phone/SecStatusBarKeyguardViewManager.smali       | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/smali_classes3/com/android/systemui/statusbar/phone/SecStatusBarKeyguardViewManager.smali b/smali_classes3/com/android/systemui/statusbar/phone/SecStatusBarKeyguardViewManager.smali
+index 1864d0a..bf79654 100644
+--- a/smali_classes3/com/android/systemui/statusbar/phone/SecStatusBarKeyguardViewManager.smali
++++ b/smali_classes3/com/android/systemui/statusbar/phone/SecStatusBarKeyguardViewManager.smali
+@@ -1435,7 +1435,7 @@
+ 
+     iput-boolean v1, p0, Lcom/android/systemui/statusbar/phone/SecStatusBarKeyguardViewManager;->mLaunchEditMode:Z
+ 
+-    const/16 p0, 0x28
++    const/16 p0, 0x14
+ 
+     invoke-static {}, Landroid/view/WindowManagerGlobal;->getInstance()Landroid/view/WindowManagerGlobal;
+ 
+-- 
+2.56.0
+

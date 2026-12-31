@@ -1,0 +1,328 @@
+From b8b5f3d0201fa4c8f68c1b2707a913ebf6c7c6d1 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 19:21:45 +0300
+Subject: [PATCH] StatusBarManagerService: lock the pages SystemUI asks
+
+SystemUI cannot lock memory itself, its memlock limit is 64 kB and
+raising it would raise it for every app. system_server holds
+CAP_IPC_LOCK, so pin the ranges here, at most 56 MB and only for the
+SystemUI uid.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../statusbar/StatusBarManagerService.smali   |  23 ++
+ .../android/server/pinner/HotPagePins.smali   | 267 ++++++++++++++++++
+ 2 files changed, 290 insertions(+)
+ create mode 100644 smali_classes3/com/android/server/pinner/HotPagePins.smali
+
+diff --git a/smali_classes2/com/android/server/statusbar/StatusBarManagerService.smali b/smali_classes2/com/android/server/statusbar/StatusBarManagerService.smali
+index 4ec692b..e519591 100644
+--- a/smali_classes2/com/android/server/statusbar/StatusBarManagerService.smali
++++ b/smali_classes2/com/android/server/statusbar/StatusBarManagerService.smali
+@@ -4254,6 +4254,29 @@
+     return-void
+ .end method
+ 
++.method public final onTransact(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z
++    .locals 1
++
++    const v0, 0x504e4c
++
++    if-ne p1, v0, :cond_0
++
++    iget-object v0, p0, Lcom/android/server/statusbar/StatusBarManagerService;->mContext:Landroid/content/Context;
++
++    invoke-static {v0, p2}, Lcom/android/server/pinner/HotPagePins;->pin(Landroid/content/Context;Landroid/os/Parcel;)V
++
++    const/4 p0, 0x1
++
++    return p0
++
++    :cond_0
++    invoke-super {p0, p1, p2, p3, p4}, Lcom/android/internal/statusbar/IStatusBarService$Stub;->onTransact(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z
++
++    move-result p0
++
++    return p0
++.end method
++
+ .method public final onBiometricAuthenticated(I)V
+     .locals 3
+ 
+diff --git a/smali_classes3/com/android/server/pinner/HotPagePins.smali b/smali_classes3/com/android/server/pinner/HotPagePins.smali
+new file mode 100644
+index 0000000..830859c
+--- /dev/null
++++ b/smali_classes3/com/android/server/pinner/HotPagePins.smali
+@@ -0,0 +1,267 @@
++.class public final Lcom/android/server/pinner/HotPagePins;
++.super Ljava/lang/Object;
++.source "HotPagePins.java"
++
++
++# static fields
++.field private static final sPins:Ljava/util/ArrayList;
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "Ljava/util/ArrayList<",
++            "Lcom/android/server/pinner/PinnedFile;",
++            ">;"
++        }
++    .end annotation
++.end field
++
++
++# direct methods
++.method static constructor <clinit>()V
++    .locals 1
++
++    .line 13
++    new-instance v0, Ljava/util/ArrayList;
++
++    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
++
++    sput-object v0, Lcom/android/server/pinner/HotPagePins;->sPins:Ljava/util/ArrayList;
++
++    return-void
++.end method
++
++.method public constructor <init>()V
++    .locals 0
++
++    .line 12
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method public static declared-synchronized pin(Landroid/content/Context;Landroid/os/Parcel;)V
++    .locals 6
++
++    const-class v0, Lcom/android/server/pinner/HotPagePins;
++
++    monitor-enter v0
++
++    .line 17
++    :try_start_0
++    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
++
++    move-result v1
++
++    invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
++
++    move-result-object p0
++
++    const-string v2, "com.android.systemui"
++
++    const/4 v3, 0x0
++
++    .line 18
++    invoke-virtual {p0, v2, v3}, Landroid/content/pm/PackageManager;->getPackageUid(Ljava/lang/String;I)I
++
++    move-result p0
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++    .catchall {:try_start_0 .. :try_end_0} :catchall_0
++
++    if-eq v1, p0, :cond_0
++
++    .line 19
++    monitor-exit v0
++
++    return-void
++
++    .line 21
++    :cond_0
++    :try_start_1
++    const-string p0, "com.android.internal.statusbar.IStatusBarService"
++
++    invoke-virtual {p1, p0}, Landroid/os/Parcel;->enforceInterface(Ljava/lang/String;)V
++
++    .line 22
++    new-instance p0, Ljava/util/ArrayList;
++
++    invoke-direct {p0}, Ljava/util/ArrayList;-><init>()V
++
++    .line 25
++    :cond_1
++    :goto_0
++    invoke-virtual {p1}, Landroid/os/Parcel;->readString()Ljava/lang/String;
++
++    move-result-object v1
++
++    if-eqz v1, :cond_3
++
++    .line 26
++    invoke-virtual {p1}, Landroid/os/Parcel;->createByteArray()[B
++
++    move-result-object v2
++
++    .line 27
++    const-string v3, "/data/data/"
++
++    invoke-virtual {v1, v3}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
++
++    move-result v3
++
++    if-nez v3, :cond_1
++
++    const-string v3, "/data/user"
++
++    .line 28
++    invoke-virtual {v1, v3}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
++
++    move-result v3
++
++    if-eqz v3, :cond_2
++
++    goto :goto_0
++
++    .line 31
++    :cond_2
++    new-instance v3, Lcom/android/server/pinner/PinRangeSourceStream;
++
++    invoke-direct {v3}, Ljava/lang/Object;-><init>()V
++
++    .line 32
++    new-instance v4, Ljava/io/DataInputStream;
++
++    new-instance v5, Ljava/io/ByteArrayInputStream;
++
++    invoke-direct {v5, v2}, Ljava/io/ByteArrayInputStream;-><init>([B)V
++
++    invoke-direct {v4, v5}, Ljava/io/DataInputStream;-><init>(Ljava/io/InputStream;)V
++
++    iput-object v4, v3, Lcom/android/server/pinner/PinRangeSourceStream;->mStream:Ljava/io/DataInputStream;
++
++    const-wide/32 v4, 0x3800000
++
++    .line 33
++    invoke-static {v1, v4, v5, v3}, Lcom/android/server/pinner/PinnerService;->pinFileRanges(Ljava/lang/String;JLcom/android/server/pinner/PinRangeSource;)Lcom/android/server/pinner/PinnedFile;
++
++    move-result-object v1
++
++    if-eqz v1, :cond_1
++
++    .line 35
++    invoke-virtual {p0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
++
++    .line 36
++    invoke-static {v1}, Ljava/util/Objects;->requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;
++
++    goto :goto_0
++
++    .line 39
++    :cond_3
++    invoke-virtual {p0}, Ljava/util/ArrayList;->isEmpty()Z
++
++    move-result p1
++    :try_end_1
++    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_0
++    .catchall {:try_start_1 .. :try_end_1} :catchall_0
++
++    if-eqz p1, :cond_4
++
++    .line 40
++    monitor-exit v0
++
++    return-void
++
++    .line 42
++    :cond_4
++    :try_start_2
++    sget-object p1, Lcom/android/server/pinner/HotPagePins;->sPins:Ljava/util/ArrayList;
++
++    invoke-virtual {p1}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
++
++    move-result-object p1
++
++    :goto_1
++    invoke-interface {p1}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v1
++
++    if-eqz v1, :cond_5
++
++    invoke-interface {p1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v1
++
++    check-cast v1, Lcom/android/server/pinner/PinnedFile;
++
++    .line 43
++    invoke-virtual {v1}, Lcom/android/server/pinner/PinnedFile;->close()V
++
++    goto :goto_1
++
++    .line 45
++    :cond_5
++    sget-object p1, Lcom/android/server/pinner/HotPagePins;->sPins:Ljava/util/ArrayList;
++
++    invoke-virtual {p1}, Ljava/util/ArrayList;->clear()V
++
++    .line 46
++    invoke-virtual {p1, p0}, Ljava/util/ArrayList;->addAll(Ljava/util/Collection;)Z
++
++    .line 47
++    const-string p0, "HotPagePins"
++
++    new-instance p1, Ljava/lang/StringBuilder;
++
++    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v1, "pinned "
++
++    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    const-wide/16 v1, 0x0
++
++    invoke-virtual {p1, v1, v2}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
++
++    const-string v1, " kB"
++
++    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-static {p0, p1}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
++    :try_end_2
++    .catch Ljava/lang/Exception; {:try_start_2 .. :try_end_2} :catch_0
++    .catchall {:try_start_2 .. :try_end_2} :catchall_0
++
++    goto :goto_2
++
++    :catchall_0
++    move-exception p0
++
++    goto :goto_3
++
++    :catch_0
++    move-exception p0
++
++    .line 49
++    :try_start_3
++    const-string p1, "HotPagePins"
++
++    const-string v1, "pin failed"
++
++    invoke-static {p1, v1, p0}, Landroid/util/Slog;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++    :try_end_3
++    .catchall {:try_start_3 .. :try_end_3} :catchall_0
++
++    .line 51
++    :goto_2
++    monitor-exit v0
++
++    return-void
++
++    :goto_3
++    monitor-exit v0
++
++    throw p0
++.end method
+-- 
+2.56.0
+
