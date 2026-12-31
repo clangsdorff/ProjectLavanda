@@ -1,20 +1,21 @@
-From 252708efc2556a36158772b7f0c25049073cf1f4 Mon Sep 17 00:00:00 2001
+From c725cdea2290d2864bd44ba394e6c1420cb29000 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 00:17:55 +0300
 Subject: [PATCH] MediaCodecInfo: limit VP9 and AV1 to 720p in Meta apps
 
-Meta apps pick 1080p VP9 streams that the software decoder can not
-keep up with. Report the swcodec slow-cpu limits to com.instagram.*
-and com.facebook.* only, so every other app keeps the full range.
+Meta apps pick 1080p VP9 streams that the software decoder can not keep
+up with on little cores. Report the swcodec slow-cpu limits to
+com.instagram.* and com.facebook.* only, so every other app keeps the
+full range, and not at all when the CPU has big cores.
 
 Assisted-by: LLM
 Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
- ...odecCapabilities$CodecCapsLegacyImpl.smali | 82 +++++++++++++++++++
- 1 file changed, 82 insertions(+)
+ ...odecCapabilities$CodecCapsLegacyImpl.smali | 131 ++++++++++++++++++
+ 1 file changed, 131 insertions(+)
 
 diff --git a/smali_classes3/android/media/MediaCodecInfo$CodecCapabilities$CodecCapsLegacyImpl.smali b/smali_classes3/android/media/MediaCodecInfo$CodecCapabilities$CodecCapsLegacyImpl.smali
-index 412b48f..66eadd8 100644
+index 2acbaf1..7f09f78 100644
 --- a/smali_classes3/android/media/MediaCodecInfo$CodecCapabilities$CodecCapsLegacyImpl.smali
 +++ b/smali_classes3/android/media/MediaCodecInfo$CodecCapabilities$CodecCapsLegacyImpl.smali
 @@ -362,6 +362,8 @@
@@ -26,10 +27,53 @@ index 412b48f..66eadd8 100644
      move-object v0, p4
  
      new-instance p4, Landroid/media/MediaFormat;
-@@ -859,6 +861,86 @@
+@@ -859,6 +861,135 @@
  .end method
  
  
++.method private static blacklist hasBigCores()Z
++    .locals 3
++
++    :try_start_0
++    new-instance v0, Ljava/io/File;
++
++    const-string v1, "/proc/cpuinfo"
++
++    invoke-direct {v0, v1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
++
++    const/4 v1, 0x0
++
++    const/4 v2, 0x0
++
++    invoke-static {v0, v1, v2}, Landroid/os/FileUtils;->readTextFile(Ljava/io/File;ILjava/lang/String;)Ljava/lang/String;
++
++    move-result-object v0
++    :try_end_0
++    .catch Ljava/io/IOException; {:try_start_0 .. :try_end_0} :catch_0
++
++    # Cortex-A53, A35, A55, A510 and A520
++    const-string v1, "CPU part\\s*: 0x(?!d03|d04|d05|d46|d80)"
++
++    invoke-static {v1}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
++
++    move-result-object v1
++
++    invoke-virtual {v1, v0}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/util/regex/Matcher;->find()Z
++
++    move-result v0
++
++    return v0
++
++    :catch_0
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
 +.method private static blacklist limitMetaDecoders(ZLjava/util/Map;Ljava/util/Map;)V
 +    .locals 2
 +
@@ -81,6 +125,12 @@ index 412b48f..66eadd8 100644
 +    if-eqz v1, :cond_2
 +
 +    :cond_1
++    invoke-static {}, Landroid/media/MediaCodecInfo$CodecCapabilities$CodecCapsLegacyImpl;->hasBigCores()Z
++
++    move-result v0
++
++    if-nez v0, :cond_2
++
 +    const-string v0, "size-range"
 +
 +    const-string v1, "2x2-1280x1280"
