@@ -83,6 +83,13 @@ system/priv-app/LinkToWindowsService
 system/priv-app/YourPhone_Stub
 "
 
+# Samsung Media Search
+SYSTEM_DEBLOAT+="
+system/etc/default-permissions/default-permissions-com.samsung.mediasearch.xml
+system/etc/permissions/privapp-permissions-com.samsung.mediasearch.xml
+system/priv-app/MediaSearch
+"
+
 # Samsung Smart Suggestions
 SYSTEM_DEBLOAT+="
 system/etc/default-permissions/default-permissions-com.samsung.android.smartsuggestions.xml
