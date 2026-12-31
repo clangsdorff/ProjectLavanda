@@ -1,0 +1,151 @@
+From 60f1d8d10a2e9b6ee3a5302fdaeb8775d6eb4e07 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 19:21:46 +0300
+Subject: [PATCH] ActivityRecord: set rapid launch before the splash
+
+The launcher asks for a rapid launch, so the transition plays without
+waiting for the splash. The starting data is only marked after the
+starting surface is created, so the theme coloured placeholder is never
+made and the icon fades out with no window behind it for 50 to 100 ms.
+
+Set the flag first, and drop the placeholder on the removal paths where
+the splash was never shown.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../android/server/wm/ActivityRecord.smali    | 30 +++++++++++++++++++
+ .../com/android/server/wm/StartingData.smali  | 25 ++++++++++++++++
+ .../com/android/server/wm/Transition.smali    |  7 +++++
+ 3 files changed, 62 insertions(+)
+
+diff --git a/smali_classes2/com/android/server/wm/ActivityRecord.smali b/smali_classes2/com/android/server/wm/ActivityRecord.smali
+index 914c555..cf8feb4 100644
+--- a/smali_classes2/com/android/server/wm/ActivityRecord.smali
++++ b/smali_classes2/com/android/server/wm/ActivityRecord.smali
+@@ -248,6 +248,8 @@
+ 
+ .field public mPendingOptions:Landroid/app/ActivityOptions;
+ 
++.field public mPendingRapidLaunch:Z
++
+ .field public mPendingRelaunchCount:I
+ 
+ .field public mPendingRemoteAnimation:Landroid/view/RemoteAnimationAdapter;
+@@ -22736,6 +22738,8 @@
+ 
+     if-eqz v1, :cond_9
+ 
++    invoke-virtual {v1}, Lcom/android/server/wm/StartingData;->removeStarterSurface()V
++
+     aget-boolean p1, v4, v0
+ 
+     if-eqz p1, :cond_1
+@@ -22810,6 +22814,8 @@
+     :cond_5
+     iget-object v1, p0, Lcom/android/server/wm/ActivityRecord;->mStartingData:Lcom/android/server/wm/StartingData;
+ 
++    invoke-virtual {v1}, Lcom/android/server/wm/StartingData;->removeStarterSurface()V
++
+     invoke-virtual {v1}, Lcom/android/server/wm/StartingData;->hasImeSurface()Z
+ 
+     move-result v1
+@@ -27048,6 +27054,15 @@
+     :cond_0
+     iget-object v2, p0, Lcom/android/server/wm/ActivityRecord;->mStartingData:Lcom/android/server/wm/StartingData;
+ 
++    iget-boolean v3, p0, Lcom/android/server/wm/ActivityRecord;->mPendingRapidLaunch:Z
++
++    if-eqz v3, :cond_rapid
++
++    iput-boolean v3, v2, Lcom/android/server/wm/StartingData;->mRapidLaunch:Z
++
++    iput-boolean v1, p0, Lcom/android/server/wm/ActivityRecord;->mPendingRapidLaunch:Z
++
++    :cond_rapid
+     invoke-virtual {v2, p0}, Lcom/android/server/wm/StartingData;->createStartingSurface(Lcom/android/server/wm/ActivityRecord;)Lcom/android/server/wm/StartingSurfaceController$StartingSurface;
+ 
+     move-result-object v2
+@@ -32083,10 +32098,25 @@
+ 
+     move/from16 v6, p3
+ 
++    const/4 v0, 0x0
++
++    if-eqz v12, :cond_options
++
++    invoke-virtual {v12}, Landroid/app/ActivityOptions;->getRapidLaunch()Z
++
++    move-result v0
++
++    :cond_options
++    iput-boolean v0, v1, Lcom/android/server/wm/ActivityRecord;->mPendingRapidLaunch:Z
++
+     invoke-virtual/range {v1 .. v11}, Lcom/android/server/wm/ActivityRecord;->addStartingWindow(Ljava/lang/String;ILcom/android/server/wm/ActivityRecord;ZZZZZZZ)Z
+ 
+     move-result v0
+ 
++    const/4 v2, 0x0
++
++    iput-boolean v2, p0, Lcom/android/server/wm/ActivityRecord;->mPendingRapidLaunch:Z
++
+     sget-boolean v2, Lcom/samsung/android/rune/CoreRune;->FW_SHELL_TRANSITION_RAPID_LAUNCH:Z
+ 
+     if-eqz v2, :cond_2a
+diff --git a/smali_classes2/com/android/server/wm/StartingData.smali b/smali_classes2/com/android/server/wm/StartingData.smali
+index ba5b559..4a3a112 100644
+--- a/smali_classes2/com/android/server/wm/StartingData.smali
++++ b/smali_classes2/com/android/server/wm/StartingData.smali
+@@ -66,6 +66,31 @@
+ .method public abstract needRevealAnimation()Z
+ .end method
+ 
++.method public final removeStarterSurface()V
++    .locals 3
++
++    iget-object p0, p0, Lcom/android/server/wm/StartingData;->mStarterSurface:Lcom/android/server/wm/StartingData$StarterSurface;
++
++    iget-object v0, p0, Lcom/android/server/wm/StartingData$StarterSurface;->mSurfaceControl:Landroid/view/SurfaceControl;
++
++    if-eqz v0, :cond_0
++
++    new-instance v1, Landroid/view/SurfaceControl$Transaction;
++
++    invoke-direct {v1}, Landroid/view/SurfaceControl$Transaction;-><init>()V
++
++    invoke-virtual {v1, v0}, Landroid/view/SurfaceControl$Transaction;->remove(Landroid/view/SurfaceControl;)Landroid/view/SurfaceControl$Transaction;
++
++    invoke-virtual {v1}, Landroid/view/SurfaceControl$Transaction;->apply()V
++
++    const/4 v2, 0x0
++
++    iput-object v2, p0, Lcom/android/server/wm/StartingData$StarterSurface;->mSurfaceControl:Landroid/view/SurfaceControl;
++
++    :cond_0
++    return-void
++.end method
++
+ .method public final toString()Ljava/lang/String;
+     .locals 2
+ 
+diff --git a/smali_classes2/com/android/server/wm/Transition.smali b/smali_classes2/com/android/server/wm/Transition.smali
+index ae0319a..64c0cb2 100644
+--- a/smali_classes2/com/android/server/wm/Transition.smali
++++ b/smali_classes2/com/android/server/wm/Transition.smali
+@@ -16589,6 +16589,13 @@
+     invoke-static {v3, v4}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;)I
+ 
+     :goto_3
++    iget-object v3, v2, Lcom/android/server/wm/ActivityRecord;->mStartingData:Lcom/android/server/wm/StartingData;
++
++    if-eqz v3, :cond_starter
++
++    invoke-virtual {v3}, Lcom/android/server/wm/StartingData;->removeStarterSurface()V
++
++    :cond_starter
+     iput-object v5, v2, Lcom/android/server/wm/ActivityRecord;->mStartingData:Lcom/android/server/wm/StartingData;
+ 
+     iput-object v5, v2, Lcom/android/server/wm/ActivityRecord;->mStartingSurface:Lcom/android/server/wm/StartingSurfaceController$StartingSurface;
+-- 
+2.56.0
+
