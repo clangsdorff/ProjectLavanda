@@ -1,0 +1,120 @@
+From 7ca3d2f253a0904b04b632a3dee11e2d4004b47e Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 19:30:44 +0300
+Subject: [PATCH] MediaCodecInfo: let Meta apps use the platform dav1d
+
+Meta apps decode AV1 with their own dav1d, which is pinned to two
+workers and can not keep up with 1080p on little cores. They only pick a
+platform decoder that claims to be hardware, so report
+c2.android.av1-dav1d.decoder that way to com.instagram.* and
+com.facebook.* only.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../android/media/MediaCodecInfo.smali        | 73 ++++++++++++++++++-
+ 1 file changed, 71 insertions(+), 2 deletions(-)
+
+diff --git a/smali_classes3/android/media/MediaCodecInfo.smali b/smali_classes3/android/media/MediaCodecInfo.smali
+index 52bf59e..9504bb3 100644
+--- a/smali_classes3/android/media/MediaCodecInfo.smali
++++ b/smali_classes3/android/media/MediaCodecInfo.smali
+@@ -426,6 +426,53 @@
+ .end method
+ 
+ 
++.method private blacklist isMetaDav1d()Z
++    .locals 2
++
++    const-string v0, "c2.android.av1-dav1d.decoder"
++
++    iget-object v1, p0, Landroid/media/MediaCodecInfo;->mName:Ljava/lang/String;
++
++    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_1
++
++    invoke-static {}, Landroid/app/ActivityThread;->currentPackageName()Ljava/lang/String;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_1
++
++    const-string v1, "com.instagram."
++
++    invoke-virtual {v0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_0
++
++    const-string v1, "com.facebook."
++
++    invoke-virtual {v0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_1
++
++    :cond_0
++    const/4 v0, 0x1
++
++    return v0
++
++    :cond_1
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++
+ # virtual methods
+ .method public final whitelist getCanonicalName()Ljava/lang/String;
+     .locals 0
+@@ -542,8 +589,19 @@
+ .end method
+ 
+ .method public final whitelist isHardwareAccelerated()Z
+-    .locals 0
++    .locals 1
+ 
++    invoke-direct {p0}, Landroid/media/MediaCodecInfo;->isMetaDav1d()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_meta
++
++    const/4 v0, 0x1
++
++    return v0
++
++    :cond_meta
+     iget p0, p0, Landroid/media/MediaCodecInfo;->mFlags:I
+ 
+     and-int/lit8 p0, p0, 0x8
+@@ -561,8 +619,19 @@
+ .end method
+ 
+ .method public final whitelist isSoftwareOnly()Z
+-    .locals 0
++    .locals 1
++
++    invoke-direct {p0}, Landroid/media/MediaCodecInfo;->isMetaDav1d()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_meta
++
++    const/4 v0, 0x0
++
++    return v0
+ 
++    :cond_meta
+     iget p0, p0, Landroid/media/MediaCodecInfo;->mFlags:I
+ 
+     and-int/lit8 p0, p0, 0x4
+-- 
+2.56.0
+

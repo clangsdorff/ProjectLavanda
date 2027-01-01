@@ -7,10 +7,11 @@ if [ ! "$(GET_FLOATING_FEATURE_CONFIG "$FW_DIR/$TARGET_FIRMWARE_PATH/system/syst
     done
 fi
 
-# No hardware VP9 decoder
-if ! grep -q -i -P 'name="(?!c2\.android\.|omx\.google\.)[^"]*(vp9[^"]*decoder|decoder[^"]*vp9)' "$WORK_DIR/vendor/etc/media_codecs"*.xml; then
+# No hardware AV1 decoder
+if ! grep -q -i -P 'name="(?!c2\.android\.|omx\.google\.)[^"]*(av1[^"]*decoder|decoder[^"]*av1)' "$WORK_DIR/vendor/etc/media_codecs"*.xml; then
     APPLY_PATCH "system" "system/framework/framework.jar" \
-        "$MODPATH/codec/framework.jar/0001-MediaCodecInfo-limit-VP9-and-AV1-to-720p-in-Meta-app.patch"
+        "$MODPATH/codec/framework.jar/0001-MediaCodecInfo-let-Meta-apps-use-the-platform-dav1d.patch"
+    SET_PROP "system" "debug.dav1d.numthreads" "6"
 fi
 
 if ! grep -q -r "mkdir /dev/cpuset/sf$" "$WORK_DIR/vendor/etc/init" "$WORK_DIR/system/system/etc/init"; then
